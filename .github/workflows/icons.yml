@@ -7,79 +7,49 @@ contents: write
 build-icons:
 runs-on: ubuntu-latest
 steps:
-- name: Checkout repository
-uses: actions/checkout@v4
-​- name: Generate PNG icons and commit
-env:
-GH_TOKEN: ${{ github.token }}
-REPO: ${{ github.repository }}
+- uses: actions/checkout@v4
+- name: Generate PNG icons and commit
 run: |
-node -e '
-const fs = require("fs");
-const zlib = require("zlib");
-​function crc32(buf) {
-let c = 0xffffffff;
-for (let i = 0; i < buf.length; i++) {
-c ^= buf[i];
-for (let k = 0; k < 8; k++) {
-c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
-}
-}
-return (c ^ 0xffffffff) >>> 0;
-}
-​function chunk(type, data) {
-const t = Buffer.from(type, "ascii");
-const len = Buffer.alloc(4);
-len.writeUInt32BE(data.length, 0);
-const crc = Buffer.alloc(4);
-crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
-return Buffer.concat([len, t, data, crc]);
-}
-​function makePng(size) {
-const glyph = [
+python3 - << 'PY'
+import zlib, struct, subprocess, os
+​def make_png(size):
+w = h = size
+glyph = [
 "01110",
 "10001",
 "10000",
 "10111",
 "10001",
 "10001",
-"01110"
-];
-const pad = Math.floor(size / 4);
-const cw = (size - pad * 2) / 5;
-const ch = (size - pad * 2) / 7;
-const raw = Buffer.alloc((size * 4 + 1) * size);
-let o = 0;
-for (let y = 0; y < size; y++) {
-raw[o++] = 0;
-const gy = Math.floor((y - pad) / ch);
-for (let x = 0; x < size; x++) {
-const gx = Math.floor((x - pad) / cw);
-const on = gy >= 0 && gy < 7 && gx >= 0 && gx < 5 && glyph[gy][gx] === "1";
-raw[o++] = on ? 0xff : 0x58;
-raw[o++] = on ? 0xff : 0xcc;
-raw[o++] = on ? 0xff : 0x02;
-raw[o++] = 0xff;
-}
-}
-const ihdr = Buffer.alloc(13);
-ihdr.writeUInt32BE(size, 0);
-ihdr.writeUInt32BE(size, 4);
-ihdr[8] = 8;
-ihdr[9] = 6;
-const idat = zlib.deflateSync(raw, { level: 9 });
-return Buffer.concat([
-Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-chunk("IHDR", ihdr),
-chunk("IDAT", idat),
-chunk("IEND", Buffer.alloc(0))
-]);
-}
-​fs.writeFileSync("icon-192.png", makePng(192));
-fs.writeFileSync("icon-512.png", makePng(512));
-'
+"01110",
+]
+pad = size // 4
+cw = (size - pad * 2) / 5.0
+ch = (size - pad * 2) / 7.0
+raw = bytearray()
+for y in range(h):
+raw.append(0)
+gy = int((y - pad) // ch)
+for x in range(w):
+gx = int((x - pad) // cw)
+on = (0 <= gy < 7) and (0 <= gx < 5) and (glyph[gy][gx] == "1")
+if on:
+raw.extend((255, 255, 255, 255))
+else:
+raw.extend((88, 204, 2, 255))
+def chunk(tag, data):
+crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+idat = zlib.compress(bytes(raw), 9)
+return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+​with open("icon-192.png", "wb") as f:
+f.write(make_png(192))
+with open("icon-512.png", "wb") as f:
+f.write(make_png(512))
+PY
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add icon-192.png icon-512.png
 git diff --cached --quiet || git commit -m "Add DuoGCSE PWA icons"
-git push "https://x-access-token:{GH_TOKEN}@github.com/{REPO}.git" HEAD:main
+git push
