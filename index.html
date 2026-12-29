@@ -346,6 +346,35 @@
       </div>
 
       <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Device Sync</h2>
+            <p class="text-[11px] text-muted">Auto-syncs across devices using your Sync Room ID, or use a manual code fallback.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btn-copy-sync" class="px-3.5 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Copy Sync Code</button>
+            <button type="button" id="btn-open-import-sync" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-ink text-xs font-bold">Paste Code</button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <input id="sync-room-input" type="text" placeholder="Sync Room ID (e.g. my-gcse-room)" class="flex-1 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 font-mono text-xs" />
+          <button type="button" id="btn-save-room" class="px-4 py-2 rounded-xl bg-[#F1FCE7] hover:bg-[#E5FAD1] border-2 border-[#A5E86A] text-[#2D6A00] text-xs font-extrabold shrink-0">Link Room</button>
+          <button type="button" id="btn-force-sync" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-ink text-xs font-bold shrink-0">Sync Now</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+          <span id="sync-status-label">Auto-sync: Connecting...</span>
+          <span id="sync-user-id" class="font-mono break-all"></span>
+        </div>
+        <div id="sync-import-box" class="hidden space-y-2 pt-2 border-t border-line">
+          <textarea id="sync-code-input" rows="3" placeholder="Paste sync code from your other device..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 font-mono text-[11px]"></textarea>
+          <div class="flex gap-2">
+            <button type="button" id="btn-apply-sync" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Apply Sync</button>
+            <button type="button" id="btn-cancel-sync" class="px-3.5 py-2 rounded-xl border-2 border-line text-xs font-bold text-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
         <h2 class="text-sm font-extrabold">Weakness Log</h2>
         <form id="weak-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
           <input id="weak-topic-input" type="text" required placeholder="Missed topic from mock..." class="sm:col-span-6 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
@@ -421,28 +450,27 @@
         <h3 class="text-base font-extrabold text-ink">Gemini API Key</h3>
         <button type="button" id="close-api-modal" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
       </div>
-      <p class="text-xs text-secondary">Paste your Gemini key (`AIzaSy...`). It stays strictly inside your browser.</p>
-      <input id="api-key-input" type="password" placeholder="AIzaSy..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 font-mono text-xs" />
-      <button type="button" id="save-api-key" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Save Key</button>
-    </div>
-  </div>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-  <!-- INSTALL APP MODAL -->
-  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-sm p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-line pb-3">
-        <h3 class="text-base font-extrabold text-ink">Install DuoGCSE</h3>
-        <button type="button" id="close-install-modal" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
-      </div>
-      <div class="text-xs text-secondary leading-relaxed space-y-2.5">
-        <p><strong>Android / Chrome:</strong> Tap the <strong>⋮</strong> menu (top-right) and select <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
-        <p><strong>iPad / iPhone (Safari):</strong> Tap the <strong>Share</strong> button (square with arrow pointing up) and choose <strong>Add to Home Screen</strong>.</p>
-        <p class="text-[11px] text-muted">Once added, DuoGCSE opens full-screen from your home screen like a real app.</p>
-      </div>
-      <button type="button" id="ok-install-modal" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Got it</button>
-    </div>
-  </div>
-
+    window.__duoCloud = {
+      initializeApp,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+    };
+    if (typeof window.__duoStartApp === 'function') {
+      window.__duoStartApp();
+    }
+  </script>
   <script>
     window.addEventListener('error', (e) => {
       const b = document.getElementById('err-banner');
@@ -458,6 +486,7 @@
         META: 'duo_meta_v2',
         PLANS: 'duo_plans_v2',
         KEY: 'duo_gemini_key',
+        ROOM: 'duo_sync_room_v1',
       };
 
       const load = (k, fb) => {
@@ -589,12 +618,12 @@
             const pct = Math.round((cur / RESTORE_TARGET_XP) * 100);
             banner.classList.remove('hidden');
             $('restore-target-days').textContent = meta.lostStreak;
-            $('restore-xp-needed').textContent = Math.max(0, RESTORE_TARGET_XP - cur);
-            $('restore-progress-label').textContent = `${cur} / ${RESTORE_TARGET_XP} XP`;
-            $('restore-progress-bar').style.width = `${pct}%`;
-          } else {
-            banner.classList.add('hidden');
-          }
+      function save(k, v) {
+        try {
+          if (typeof localStorage !== 'undefined') localStorage.setItem(k, JSON.stringify(v));
+        } catch {}
+        if (k !== STORE.KEY && k !== STORE.ROOM && typeof scheduleCloudPush === 'function') {
+          scheduleCloudPush();
         }
       }
 
@@ -883,152 +912,245 @@
         toast(`Streak Restore active! Earn ${RESTORE_TARGET_XP} XP today.`);
       });
 
-      function renderWeak() {
-        const l = $('weak-list'); l.innerHTML = '';
-        weaknesses.forEach(w => {
-          const d = document.createElement('div');
-          d.className = 'flex justify-between items-center bg-[#F7FBF2] border border-line rounded-xl px-3 py-2 text-xs';
-          d.innerHTML = `<span><strong class="text-brand">${getSubj(w.subjectId).name}:</strong> ${w.topic}</span><button type="button" class="text-rose-500 font-bold">✕</button>`;
-          d.querySelector('button').addEventListener('click', () => { weaknesses = weaknesses.filter(x => x.id !== w.id); save(STORE.WEAK, weaknesses); renderWeak(); });
-          l.appendChild(d);
-        });
+      function encodeSyncPayload() {
+        const payload = { v: 1, subjects, cards, weaknesses, plans, meta };
+        const json = JSON.stringify(payload);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
       }
 
-      const LEAGUES = [
-        { name: 'Bronze', min: 0, icon: '🥉' },
-        { name: 'Silver', min: 150, icon: '🥈' },
-        { name: 'Gold', min: 350, icon: '🥇' },
-        { name: 'Emerald', min: 650, icon: '💚' },
-        { name: 'Obsidian', min: 1000, icon: '🖤' },
-        { name: 'Diamond', min: 1500, icon: '💎' },
-      ];
+      function decodeSyncPayload(code) {
+        const bin = atob(code.trim());
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      }
 
-      const FAKE_RIVALS = [
-        { name: 'Maya K.', avatar: '🦊', xp: 45, streak: 4 },
-        { name: 'Noah T.', avatar: '🐼', xp: 110, streak: 7 },
-        { name: 'Priya S.', avatar: '🦉', xp: 185, streak: 12 },
-        { name: 'Leo B.', avatar: '🐸', xp: 260, streak: 9 },
-        { name: 'Chloe W.', avatar: '🐧', xp: 340, streak: 15 },
-        { name: 'Samir A.', avatar: '🐯', xp: 490, streak: 21 },
-        { name: 'Hannah R.', avatar: '🐨', xp: 680, streak: 28 },
-        { name: 'Daniel M.', avatar: '🦁', xp: 920, streak: 34 },
-        { name: 'Zara H.', avatar: '🦄', xp: 1250, streak: 42 },
-      ];
+      $('btn-copy-sync').addEventListener('click', () => {
+        try {
+          const code = encodeSyncPayload();
+          const helper = document.createElement('textarea');
+          helper.value = code;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand('copy');
+          helper.remove();
+          $('sync-import-box').classList.remove('hidden');
+          $('sync-code-input').value = code;
+          toast('Sync code copied!');
+        } catch {
+          toast('Could not generate sync code.');
+        }
+      });
 
-      function renderLeaderboard() {
-        const listEl = $('lb-list');
-        if (!listEl) return;
+      $('btn-open-import-sync').addEventListener('click', () => {
+        $('sync-import-box').classList.toggle('hidden');
+        $('sync-code-input').focus();
+      });
 
-        let curTier = LEAGUES[0], nextTier = LEAGUES[1];
-        for (let i = 0; i < LEAGUES.length; i++) {
-          if (meta.xp >= LEAGUES[i].min) {
-            curTier = LEAGUES[i];
-            nextTier = LEAGUES[i + 1] || null;
+      $('btn-cancel-sync').addEventListener('click', () => {
+        $('sync-import-box').classList.add('hidden');
+      });
+
+      $('btn-apply-sync').addEventListener('click', () => {
+        try {
+          const data = decodeSyncPayload($('sync-code-input').value);
+          if (!data || !data.meta) return toast('Invalid sync code.');
+          mergeIncomingState(data);
+          $('sync-import-box').classList.add('hidden');
+          toast('Progress synced!');
+        } catch {
+          toast('Invalid sync code.');
+        }
+      });
+
+      // =========================================================
+      // AUTOMATIC CLOUD SYNC (FIRESTORE)
+      // =========================================================
+      let cloudDb = null;
+      let cloudUser = null;
+      let cloudUnsub = null;
+      let pushTimer = null;
+      let applyingRemote = false;
+
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'duogcse-default';
+
+      function getSyncRoomId() {
+        try {
+          const saved = localStorage.getItem(STORE.ROOM);
+          if (saved && saved.trim()) return saved.trim();
+        } catch {}
+        const fallback = 'default-room';
+        try { localStorage.setItem(STORE.ROOM, fallback); } catch {}
+        return fallback;
+      }
+
+      function setSyncStatus(msg) {
+        const el = $('sync-status-label');
+        if (el) el.textContent = msg;
+      }
+
+      function mergeIncomingState(data) {
+        if (!data || !data.meta) return;
+        applyingRemote = true;
+        try {
+          if (Array.isArray(data.subjects) && data.subjects.length) {
+            subjects = data.subjects;
+            try { localStorage.setItem(STORE.SUBJ, JSON.stringify(subjects)); } catch {}
           }
+          if (Array.isArray(data.cards)) {
+            const byId = new Map(cards.map(c => [c.id, c]));
+            data.cards.forEach(c => byId.set(c.id, c));
+            cards = Array.from(byId.values());
+            try { localStorage.setItem(STORE.CARDS, JSON.stringify(cards)); } catch {}
+          }
+          if (Array.isArray(data.weaknesses)) {
+            const byId = new Map(weaknesses.map(w => [w.id, w]));
+            data.weaknesses.forEach(w => byId.set(w.id, w));
+            weaknesses = Array.from(byId.values());
+            try { localStorage.setItem(STORE.WEAK, JSON.stringify(weaknesses)); } catch {}
+          }
+          if (data.plans && typeof data.plans === 'object') {
+            plans = { ...plans, ...data.plans };
+            try { localStorage.setItem(STORE.PLANS, JSON.stringify(plans)); } catch {}
+          }
+
+          meta = {
+            ...meta,
+            ...data.meta,
+            xp: Math.max(meta.xp || 0, data.meta.xp || 0),
+            streak: Math.max(meta.streak || 0, data.meta.streak || 0),
+            completed: { ...(meta.completed || {}), ...(data.meta.completed || {}) },
+          };
+          try { localStorage.setItem(STORE.META, JSON.stringify(meta)); } catch {}
+
+          syncHdr();
+          fillSelects();
+          renderPath();
+          renderDecks();
+          renderManage();
+          renderWeak();
+          renderLeaderboard();
+        } finally {
+          applyingRemote = false;
         }
+      }
 
-        $('lb-league-name').textContent = `${curTier.icon} ${curTier.name} League`;
-        if (nextTier) {
-          const pct = Math.min(100, Math.round(((meta.xp - curTier.min) / (nextTier.min - curTier.min)) * 100));
-          $('lb-next-tier').textContent = `${nextTier.min - meta.xp} XP to reach ${nextTier.icon} ${nextTier.name} League`;
-          $('lb-league-bar').style.width = `${pct}%`;
-        } else {
-          $('lb-next-tier').textContent = 'Top league reached! Keep defending #1.';
-          $('lb-league-bar').style.width = '100%';
+      async function pushCloudState() {
+        if (!cloudDb || !cloudUser) return;
+        const roomId = getSyncRoomId();
+        const ref = window.__duoCloud.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'sync_rooms', roomId);
+        try {
+          setSyncStatus('Auto-sync: Saving...');
+          await window.__duoCloud.setDoc(ref, {
+            v: 1,
+            updatedAt: Date.now(),
+            updatedBy: cloudUser.uid,
+            subjects,
+            cards,
+            weaknesses,
+            plans,
+            meta,
+          }, { merge: true });
+          setSyncStatus(`Auto-sync: Saved to "${roomId}"`);
+        } catch (err) {
+          setSyncStatus('Auto-sync: Offline / Error');
         }
-
-        const board = [
-          ...FAKE_RIVALS.map(r => ({ ...r, isMe: false })),
-          { name: 'You', avatar: '⚡', xp: meta.xp, streak: meta.streak, isMe: true },
-        ].sort((a, b) => b.xp - a.xp);
-
-        const myRank = board.findIndex(p => p.isMe) + 1;
-        $('lb-my-rank-pill').textContent = `Rank #${myRank}`;
-
-        listEl.innerHTML = '';
-        board.forEach((p, idx) => {
-          const rank = idx + 1;
-          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-          const row = document.createElement('div');
-          row.className = `flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-xs transition ${
-            p.isMe
-              ? 'bg-[#F1FCE7] border-brand text-ink shadow-sm'
-              : 'bg-white border-line text-secondary'
-          }`;
-          row.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-7 text-center font-extrabold text-sm shrink-0">${medal}</span>
-              <span class="text-lg shrink-0">${p.avatar}</span>
-              <div class="truncate">
-                <div class="font-extrabold ${p.isMe ? 'text-[#2D6A00]' : 'text-ink'} truncate">${p.name} ${p.isMe ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-brand text-white text-[9px] uppercase">You</span>' : ''}</div>
-                <div class="text-[10px] font-semibold text-muted">🔥 ${p.streak}d streak</div>
-              </div>
-            </div>
-            <span class="font-extrabold tabular-nums ${p.isMe ? 'text-[#46A302]' : 'text-ink'} shrink-0">${p.xp} XP</span>
-          `;
-          listEl.appendChild(row);
-        });
-      }
-      $('weak-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        weaknesses.unshift({ id: 'w' + Date.now(), subjectId: $('weak-subj-input').value, topic: $('weak-topic-input').value.trim() });
-        save(STORE.WEAK, weaknesses); $('weak-topic-input').value = ''; renderWeak(); toast('Logged!');
-      });
-
-      // Full 5-Tab Guide Modal
-      const GUIDE_ORDER = ['path', 'cards', 'ai', 'more', 'api'];
-      const GUIDE_CONTENT = {
-        path: `<p class="font-extrabold text-ink text-sm">1. Quest Path &amp; Realms</p><ul class="list-disc pl-4 space-y-1.5"><li>Tap any <strong>Subject pill</strong> to switch your active realm.</li><li>The pulsing <strong>Duolingo green node</strong> is your next step. Tap it to open the Step Drawer and earn <strong>+25 XP</strong>.</li><li>Use <strong>AI Plan Steps</strong> to generate custom Mock Exams steps for your subject.</li></ul>`,
-        cards: `<p class="font-extrabold text-ink text-sm">2. SM-2 Flashcards</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Decks:</strong> Shows how many cards are due for each subject.</li><li><strong>Study:</strong> Tap a card to reveal the answer, then rate <em>Again / Hard / Good / Easy</em>. Every remembered card gives <strong>+10 XP</strong>.</li><li><strong>Add / Edit:</strong> Create Q&amp;A or Cloze cards (use <code>{{c1::answer}}</code> to hide a word).</li></ul>`,
-        ai: `<p class="font-extrabold text-ink text-sm">3. AI Tutor &amp; Generator</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>AI GCSE Tutor:</strong> Ask any question or paste a practice answer for mark-scheme feedback.</li><li><strong>Generate 3 Flashcards:</strong> Turn any topic or notes straight into study cards.</li><li><strong>Summary &amp; 3-Q Mock:</strong> One-tap bullet notes or a quick exam drill.</li></ul>`,
-        more: `<p class="font-extrabold text-ink text-sm">4. Focus Timer, Streak &amp; Leaderboard</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Focus Timer:</strong> Run a 25m Pomodoro or 5m break to earn <strong>+30 XP</strong>.</li><li><strong>Streak Restore:</strong> If you lose a streak, earn <strong>100 XP</strong> in one day to snap it back.</li><li><strong>Weekly League:</strong> Climb from Bronze to Diamond against GCSE rivals.</li></ul>`,
-        api: `<p class="font-extrabold text-ink text-sm">5. Setting Up Your Gemini API Key</p><ul class="list-disc pl-4 space-y-1.5"><li>Tap the <strong>API Key</strong> pill in the top-right corner.</li><li>Paste your Gemini key (<code>AIzaSy...</code>) and tap <strong>Save Key</strong>.</li><li>Your key stays strictly in your own browser on this device.</li></ul>`,
-      };
-      let guideIdx = 0;
-      function renderGuideStep(key) {
-        guideIdx = Math.max(0, GUIDE_ORDER.indexOf(key));
-        const curKey = GUIDE_ORDER[guideIdx];
-        $('guide-body').innerHTML = GUIDE_CONTENT[curKey];
-        document.querySelectorAll('.guide-tab-btn').forEach(b => {
-          const on = b.dataset.g === curKey;
-          b.className = on ? 'guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white shrink-0' : 'guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0';
-        });
-        $('guide-prev-btn').disabled = guideIdx === 0;
-        $('guide-prev-btn').classList.toggle('opacity-40', guideIdx === 0);
-        $('guide-next-btn').textContent = guideIdx === GUIDE_ORDER.length - 1 ? "Got it, let's study!" : 'Next →';
-      }
-      document.querySelectorAll('.guide-tab-btn').forEach(b => b.addEventListener('click', () => renderGuideStep(b.dataset.g)));
-      $('guide-prev-btn').addEventListener('click', () => { if (guideIdx > 0) renderGuideStep(GUIDE_ORDER[guideIdx - 1]); });
-      $('guide-next-btn').addEventListener('click', () => {
-        if (guideIdx < GUIDE_ORDER.length - 1) renderGuideStep(GUIDE_ORDER[guideIdx + 1]);
-        else { meta.seenGuide = true; save(STORE.META, meta); $('guide-modal').classList.add('hidden'); }
-      });
-      $('open-guide-btn').addEventListener('click', () => { renderGuideStep('path'); $('guide-modal').classList.remove('hidden'); });
-      $('close-guide-btn').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
-      $('guide-modal').addEventListener('click', (e) => { if (e.target === $('guide-modal')) $('guide-modal').classList.add('hidden'); });
-
-      $('open-api-modal').addEventListener('click', () => { $('api-key-input').value = localStorage.getItem(STORE.KEY) || ''; $('api-modal').classList.remove('hidden'); });
-      $('close-api-modal').addEventListener('click', () => $('api-modal').classList.add('hidden'));
-      $('api-modal').addEventListener('click', (e) => { if (e.target === $('api-modal')) $('api-modal').classList.add('hidden'); });
-      $('save-api-key').addEventListener('click', () => { localStorage.setItem(STORE.KEY, $('api-key-input').value.trim()); $('api-modal').classList.add('hidden'); syncHdr(); toast('API key saved!'); });
-
-      // Register Service Worker & Install App Button
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
       }
 
-      let deferredInstallPrompt = null;
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        if ($('btn-install-app')) $('btn-install-app').textContent = 'Install';
+      function scheduleCloudPush() {
+        if (applyingRemote || !cloudDb || !cloudUser) return;
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => { pushCloudState(); }, 600);
+      }
+
+      function subscribeSyncRoom() {
+        if (!cloudDb || !cloudUser || !window.__duoCloud) return;
+        if (typeof cloudUnsub === 'function') {
+          cloudUnsub();
+          cloudUnsub = null;
+        }
+        const roomId = getSyncRoomId();
+        if ($('sync-room-input')) $('sync-room-input').value = roomId;
+        if ($('sync-user-id')) $('sync-user-id').textContent = `ID: ${cloudUser.uid}`;
+
+        const ref = window.__duoCloud.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'sync_rooms', roomId);
+        setSyncStatus(`Auto-sync: Live (${roomId})`);
+
+        cloudUnsub = window.__duoCloud.onSnapshot(
+          ref,
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data && data.updatedBy !== cloudUser.uid) {
+                mergeIncomingState(data);
+                setSyncStatus(`Auto-sync: Updated from another device`);
+              }
+            } else {
+              pushCloudState();
+            }
+          },
+          () => {
+            setSyncStatus('Auto-sync: Unavailable (local only)');
+          }
+        );
+      }
+
+      async function initAutoSync() {
+        const sdk = window.__duoCloud;
+        if (!sdk || typeof __firebase_config === 'undefined') {
+          if ($('sync-room-input')) $('sync-room-input').value = getSyncRoomId();
+          setSyncStatus('Auto-sync: Local mode (use Sync Code)');
+          return;
+        }
+        try {
+          const config = JSON.parse(__firebase_config);
+          const app = sdk.initializeApp(config);
+          const auth = sdk.getAuth(app);
+          cloudDb = sdk.getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await sdk.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await sdk.signInAnonymously(auth);
+          }
+
+          sdk.onAuthStateChanged(auth, (user) => {
+            cloudUser = user;
+            if (user) {
+              subscribeSyncRoom();
+            } else {
+              setSyncStatus('Auto-sync: Signed out');
+            }
+          });
+        } catch {
+          setSyncStatus('Auto-sync: Local mode (use Sync Code)');
+        }
+      }
+
+      $('btn-save-room').addEventListener('click', () => {
+        const raw = ($('sync-room-input').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+        const roomId = raw || 'default-room';
+        try { localStorage.setItem(STORE.ROOM, roomId); } catch {}
+        $('sync-room-input').value = roomId;
+        subscribeSyncRoom();
+        pushCloudState();
+        toast(`Linked to room "${roomId}"`);
       });
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        if ($('btn-install-app')) $('btn-install-app').classList.add('hidden');
-        toast('DuoGCSE installed!');
+
+      $('btn-force-sync').addEventListener('click', () => {
+        pushCloudState();
+        toast('Syncing now...');
+      });
+
+      window.__duoStartApp = initAutoSync;
+      if (window.__duoCloud) initAutoSync();
       });
 
       const closeInstallModal = () => $('install-modal').classList.add('hidden');
