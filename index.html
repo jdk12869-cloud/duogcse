@@ -7,9 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
-    :root {
-      color-scheme: dark;
-    }
+    :root { color-scheme: dark; }
     html, body {
       margin: 0;
       padding: 0;
@@ -29,17 +27,25 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
     }
-    .mascot-bob {
-      animation: mascotBob 2.4s ease-in-out infinite;
-    }
+    .mascot-bob { animation: mascotBob 2.4s ease-in-out infinite; }
     @keyframes popIn {
-      0% { transform: scale(0.8); opacity: 0; }
-      70% { transform: scale(1.05); opacity: 1; }
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .pop-in {
-      animation: popIn 0.25s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+    .pop-in { animation: popIn 0.22s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
     }
+    .shake-wrong { animation: shakeWrong 0.25s ease-in-out; }
+    @keyframes pulseCombo {
+      0% { transform: scale(0.94); }
+      60% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    .combo-pop { animation: pulseCombo 0.26s ease-out; }
     .duo-banner-wrap {
       position: relative;
       margin-bottom: 22px;
@@ -75,7 +81,7 @@
       background: #131F24;
       border: 2px solid #243740;
       border-radius: 20px;
-      padding: 12px 16px;
+      padding: 13px 16px;
     }
     .duo-speech-bubble::before {
       content: "";
@@ -87,8 +93,8 @@
       border-color: transparent #243740 transparent transparent;
     }
     .path-node {
-      width: 74px;
-      height: 74px;
+      width: 76px;
+      height: 76px;
       border-radius: 999px;
       display: flex;
       align-items: center;
@@ -109,13 +115,12 @@
     }
     @keyframes snowFall {
       0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
-      15% { opacity: 0.7; }
-      100% { transform: translateY(110vh) translateX(18px); opacity: 0; }
+      15% { opacity: 0.72; }
+      100% { transform: translateY(110vh) translateX(20px); opacity: 0; }
     }
   </style>
 </head>
 <body class="bg-[#0B1218] text-slate-50 min-h-screen pb-28">
-  <!-- Subtle falling snow/confetti -->
   <div id="snow-layer" aria-hidden="true"></div>
 
   <!-- Top Bar -->
@@ -151,7 +156,7 @@
         <div class="duo-snow-cap"></div>
         <div id="unit-banner" class="rounded-3xl bg-[#58CC02] p-4 text-white shadow-[0_6px_0_#3E9400] flex items-center justify-between gap-3 relative z-[1]">
           <div class="flex items-center gap-3 min-w-0">
-            <button id="btn-banner-topics" type="button" class="w-10 h-10 rounded-2xl bg-black/20 hover:bg-black/30 flex items-center justify-center font-black text-base shrink-0 duo-btn" title="Topics & Grades">
+            <button id="btn-banner-topics" type="button" class="w-10 h-10 rounded-2xl bg-black/20 hover:bg-black/30 flex items-center justify-center font-black text-base shrink-0 duo-btn" title="Topics & Subjects">
               ←
             </button>
             <div class="min-w-0">
@@ -175,18 +180,22 @@
         <div class="flex items-center gap-2 text-xs font-bold text-[#94A3B8]">
           <span class="text-xl mascot-bob">🦉</span>
           <span id="path-progress-text">0 / 6 completed</span>
+          <span id="xp-badge" class="px-2 py-0.5 rounded-full bg-[#131F24] border border-[#243740] text-[#FFC800] text-[10px] font-black">0 XP</span>
         </div>
         <button id="btn-jump-current" type="button" class="px-3 py-1.5 rounded-xl bg-[#131F24] border border-[#243740] text-xs font-black text-[#1CB0F6] duo-btn">
           ↓ Jump
         </button>
       </div>
 
-      <!-- Winding Path Container -->
-      <div id="path-list" class="space-y-4 py-2"></div>
+      <!-- Winding Path -->
+      <div id="path-list" class="space-y-4 py-2 relative"></div>
 
       <!-- Topic Mini-Games -->
       <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 space-y-3">
-        <div class="text-[11px] font-black uppercase tracking-wider text-[#CE82FF]">Topic Mini-Games</div>
+        <div class="flex items-center justify-between">
+          <div class="text-[11px] font-black uppercase tracking-wider text-[#CE82FF]">Topic Mini-Games</div>
+          <div class="text-[10px] font-bold text-[#94A3B8]">Bonus XP + Gems</div>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <button id="btn-game-cash" type="button" class="p-3 rounded-2xl bg-[#10291B] border-2 border-[#58CC02] text-center duo-btn">
             <div class="text-xl">💵</div>
@@ -196,7 +205,7 @@
             <div class="text-xl">⚡</div>
             <div class="text-xs font-black text-white mt-1">Match</div>
           </button>
-          <button id="btn-game-tf" type="button" class="p-3 rounded-2xl bg-[#261F10] border border-[#5A3A16] text-center duo-btn">
+          <button id="btn-game-tf" type="button" class="p-3 rounded-2xl bg-[#261110] border border-[#5A3A16] text-center duo-btn">
             <div class="text-xl">🎯</div>
             <div class="text-xs font-black text-white mt-1">True/False</div>
           </button>
@@ -240,7 +249,7 @@
       <div class="rounded-3xl bg-[#131F24] border-2 border-[#243740] p-5 text-center space-y-2">
         <div class="text-5xl mascot-bob">🏆</div>
         <h2 class="text-xl font-black text-[#FF4B4B]">Ruby League</h2>
-        <p class="text-xs font-bold text-[#94A3B8]">Finish a lesson or mini-game to climb the promotion zone.</p>
+        <p class="text-xs font-bold text-[#94A3B8]">Top 3 promote · Finish lessons &amp; mini-games to climb.</p>
       </div>
       <div id="league-list" class="space-y-2"></div>
     </section>
@@ -299,7 +308,7 @@
           <input id="ai-assistant-input" type="text" placeholder='Try "add Binary Search", "rename step 2 to Cache", or "remove step 3"' class="flex-1 p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-xs font-semibold text-white" />
           <button id="btn-ai-assistant-send" type="button" class="px-4 rounded-2xl bg-[#58CC02] text-white text-xs font-black duo-btn">Edit</button>
         </div>
-        <div id="ai-assistant-reply" class="text-xs font-bold text-[#94A3B8]">Ready to edit your path steps.</div>
+        <div id="ai-assistant-reply" class="text-xs font-bold text-[#94A3B8]">Ready to edit your path steps (local + optional Gemini).</div>
       </div>
     </section>
 
@@ -319,6 +328,14 @@
           <div class="text-xs font-bold text-[#94A3B8]">CS, Biology, Chemistry, Physics, Maths</div>
         </div>
         <span class="text-[#58CC02] font-black">→</span>
+      </button>
+
+      <button id="btn-more-settings" type="button" class="w-full p-4 rounded-3xl bg-[#131F24] border-2 border-[#243740] flex items-center justify-between duo-btn">
+        <div class="text-left">
+          <div class="text-sm font-black text-white">⚙️ Settings</div>
+          <div class="text-xs font-bold text-[#94A3B8]">Exam board, target grade, sound, snow &amp; API key</div>
+        </div>
+        <span class="text-[#CE82FF] font-black">→</span>
       </button>
 
       <button id="btn-more-reset" type="button" class="w-full p-4 rounded-3xl bg-[#131F24] border-2 border-[#243740] flex items-center justify-between duo-btn">
@@ -438,6 +455,75 @@
     </div>
   </div>
 
+  <!-- Notebook Modal -->
+  <div id="notebook-modal" class="hidden fixed inset-0 z-50 bg-[#0B1218]/90 flex items-center justify-center p-4">
+    <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 max-w-md w-full space-y-3 pop-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#58CC02]">Guidebook</div>
+          <h3 id="notebook-title" class="text-base font-black text-white">Key Terms</h3>
+        </div>
+        <button id="notebook-close" type="button" class="w-9 h-9 rounded-xl bg-[#1A2B33] font-black">✕</button>
+      </div>
+      <div id="notebook-body" class="space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-[#0B1218]/90 flex items-center justify-center p-4">
+    <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 max-w-md w-full space-y-4 pop-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#CE82FF]">Preferences</div>
+          <h3 class="text-lg font-black text-white">Settings</h3>
+        </div>
+        <button id="settings-close" type="button" class="w-9 h-9 rounded-xl bg-[#1A2B33] font-black">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-black uppercase text-[#94A3B8] mb-1">Exam Board</label>
+          <select id="set-board" class="w-full p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-sm font-bold text-white">
+            <option value="AQA">AQA</option>
+            <option value="Edexcel">Edexcel</option>
+            <option value="OCR">OCR</option>
+            <option value="WJEC">WJEC</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-black uppercase text-[#94A3B8] mb-1">Target Grade</label>
+          <select id="set-grade" class="w-full p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-sm font-bold text-white">
+            <option value="9">9</option>
+            <option value="8">8</option>
+            <option value="7">7</option>
+            <option value="6">6</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-[#0B1218] border border-[#243740] cursor-pointer">
+          <span class="text-sm font-bold text-white">🔊 Sound Effects</span>
+          <input id="set-sound" type="checkbox" class="w-5 h-5 accent-[#58CC02]" />
+        </label>
+        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-[#0B1218] border border-[#243740] cursor-pointer">
+          <span class="text-sm font-bold text-white">❄️ Path Snow / Confetti</span>
+          <input id="set-snow" type="checkbox" class="w-5 h-5 accent-[#1CB0F6]" />
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-black uppercase text-[#94A3B8] mb-1">Gemini API Key (Optional)</label>
+        <input id="set-api-key" type="password" placeholder="AIza..." class="w-full p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-sm font-semibold text-white" />
+      </div>
+
+      <button id="settings-save" type="button" class="w-full py-3.5 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_4px_0_#3E9400]">
+        SAVE SETTINGS
+      </button>
+    </div>
+  </div>
+
   <script>
     const $ = (id) => document.getElementById(id);
 
@@ -449,7 +535,7 @@
       { id: 'maths', name: 'Maths', icon: '📐', color: '#FF4B4B', shadow: '#B52D2D', unit: 'Algebra, Graphs & Proof', steps: ['Expanding & Factorising', 'Completing the Square', 'Simultaneous Equations', 'Gradients & Tangents', 'Vectors & Collinearity', 'Conditional Probability'] },
     ];
 
-    const STORAGE_KEY = 'duogcse_clean_v1';
+    const STORAGE_KEY = 'duogcse_final_v1';
     const defaultState = () => ({
       subjectId: 'cs',
       board: 'AQA',
@@ -464,16 +550,21 @@
       customQuestions: {},
       mistakes: [],
       questsClaimed: {},
+      settings: { sound: true, snow: true, apiKey: '' },
     });
 
     let state = defaultState();
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved) state = { ...defaultState(), ...saved };
+      if (saved) state = { ...defaultState(), ...saved, settings: { ...defaultState().settings, ...(saved.settings || {}) } };
     } catch (_) {}
 
     function persist() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function applyVisualSettings() {
+      $('snow-layer').classList.toggle('hidden', !state.settings.snow);
     }
 
     function toast(msg) {
@@ -481,10 +572,11 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add('hidden'), 1800);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 1900);
     }
 
     function playTone(ok) {
+      if (!state.settings.sound) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
@@ -512,53 +604,62 @@
       return a;
     }
 
+    function shuffleMcq(q) {
+      const pairs = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+      const mixed = shuffle(pairs);
+      return { ...q, options: mixed.map((p) => p.text), answer: mixed.findIndex((p) => p.isCorrect) };
+    }
+
     function makeQuestions(sub, stepTitle) {
-      const baseMcq = [
-        {
-          type: 'mcq',
-          prompt: `[${state.board} · Grade ${state.targetGrade}] Which statement best explains ${stepTitle}?`,
-          options: [
-            `It links the core mechanism in ${sub.name} to a measurable exam outcome`,
-            'It replaces units with guesses to save time',
-            'It only applies when the CPU is turned off',
-            'It removes the need for a mark scheme',
-          ],
-          answer: 0,
-          markScheme: `Use ${sub.name} keywords and link cause -> effect.`,
-        },
-        {
-          type: 'mcq',
-          prompt: `[${stepTitle}] What loses marks most often on a 4-mark GCSE question?`,
-          options: [
-            'Omitting units, control variables, or the "because" link',
-            'Writing clear, concise bulleted steps',
-            'Checking significant figures',
-            'Labeling axes on a graph',
-          ],
-          answer: 0,
-          markScheme: 'Always state units, controls, and mechanism.',
-        },
-      ].map((q) => {
-        const pairs = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
-        const mixed = shuffle(pairs);
-        return { ...q, options: mixed.map((p) => p.text), answer: mixed.findIndex((p) => p.isCorrect) };
+      const q1 = shuffleMcq({
+        type: 'mcq',
+        prompt: `[${state.board} · Grade ${state.targetGrade}] Which statement best explains ${stepTitle}?`,
+        options: [
+          `Links the ${sub.name} mechanism to a measurable exam outcome`,
+          'Replaces SI units with guesses to save time',
+          'Only works when the power supply is disconnected',
+          'Removes the need for control variables',
+        ],
+        answer: 0,
+        markScheme: `State the ${sub.name} mechanism and link cause -> effect.`,
       });
 
-      return [
-        baseMcq[0],
-        {
-          type: 'tf',
-          prompt: `True or False: In ${state.board} ${sub.name}, repeating measurements and removing anomalies improves reliability in ${stepTitle}.`,
-          answer: true,
-          markScheme: 'Repeats + anomaly removal improves reliability.',
-        },
-        baseMcq[1],
-        {
-          type: 'short',
-          prompt: `Write 1–2 sentences explaining ${stepTitle} for Target Grade ${state.targetGrade}.`,
-          markScheme: `Include accurate ${sub.name} terminology and a clear cause/effect.`,
-        },
-      ];
+      const q2 = {
+        type: 'tf',
+        prompt: `True or False: In ${state.board} ${sub.name}, repeating measurements and discarding anomalies improves reliability in ${stepTitle}.`,
+        answer: true,
+        markScheme: 'Repeats + anomaly removal improves reliability.',
+      };
+
+      const orderTarget = ['Define', 'cause', 'and', 'units'];
+      const q3 = {
+        type: 'order',
+        prompt: `Order the exam-answer checklist for ${stepTitle}:`,
+        tokens: shuffle(orderTarget),
+        answer: orderTarget,
+        markScheme: 'Define -> cause -> and -> units.',
+      };
+
+      const q4 = shuffleMcq({
+        type: 'mcq',
+        prompt: `[${stepTitle}] What loses marks most often on a 4-mark GCSE question?`,
+        options: [
+          'Omitting units, controls, or the "because" link',
+          'Writing concise, accurate exam sentences',
+          'Checking significant figures at the end',
+          'Labeling axes with units on a graph',
+        ],
+        answer: 0,
+        markScheme: 'Always state units, control variables, and mechanism.',
+      });
+
+      const q5 = {
+        type: 'short',
+        prompt: `Write 1–2 sentences explaining ${stepTitle} for Target Grade ${state.targetGrade}.`,
+        markScheme: `Include accurate ${sub.name} terminology and a clear cause/effect.`,
+      };
+
+      return [q1, q2, q3, q4, q5];
     }
 
     function renderTop() {
@@ -569,6 +670,7 @@
       $('top-streak').textContent = state.streak;
       $('top-gems').textContent = state.gems;
       $('top-hearts').textContent = state.hearts;
+      $('xp-badge').textContent = `${state.xp} XP`;
       $('boost-count').textContent = state.boosts;
       $('mistakes-count').textContent = `${state.mistakes.length} saved mistakes`;
     }
@@ -600,12 +702,15 @@
           ? (state.questsClaimed[`path-${sub.id}`] ? '#243740' : '#FFC800')
           : isDone ? '#58CC02' : unlocked ? sub.color : '#1E2D35';
         const sh = n.isChest ? '#B58900' : isDone ? '#3E9400' : unlocked ? sub.shadow : '#11191F';
+        const badge = !n.isChest && unlocked && !isDone
+          ? '<span class="absolute -top-2.5 px-2 py-0.5 rounded-full bg-white text-[#1D291C] text-[10px] font-black shadow">START</span>'
+          : '';
         return `
           <div class="flex flex-col items-center ${offsets[idx % offsets.length]}">
             <button type="button" data-node="${n.id}" class="path-node duo-btn text-white ${unlocked ? '' : 'opacity-60'}" style="background:${bg};box-shadow:0 6px 0 ${sh}">
-              ${n.icon}
+              ${badge}${n.icon}
             </button>
-            <div class="mt-1.5 text-xs font-extrabold text-center max-w-[170px] ${unlocked ? 'text-slate-100' : 'text-[#64748B]'}">
+            <div class="mt-1.5 text-xs font-extrabold text-center max-w-[180px] ${unlocked ? 'text-slate-100' : 'text-[#64748B]'}">
               ${n.title}
             </div>
           </div>
@@ -653,8 +758,10 @@
     let session = null;
     function startLesson(node, overrideQs = null) {
       const sub = getSubject();
-      const qs = overrideQs || makeQuestions(sub, node.title);
-      session = { node, qs, idx: 0, selected: null, shortText: '', checked: false, okCount: 0, combo: 0, maxCombo: 0 };
+      const custom = (state.customQuestions[sub.id] || []).map((q) => q.type === 'mcq' ? shuffleMcq(q) : q);
+      const qs = overrideQs || (custom.length ? [...makeQuestions(sub, node.title).slice(0, 2), ...custom.slice(0, 3)] : makeQuestions(sub, node.title));
+      session = { node, qs, idx: 0, selected: null, pickedOrder: [], shortText: '', checked: false, okCount: 0, combo: 0, maxCombo: 0 };
+      $('lesson-feedback').textContent = '';
       $('lesson-modal').classList.remove('hidden');
       renderLesson();
     }
@@ -671,6 +778,19 @@
         controls = `<div class="grid grid-cols-2 gap-3">${[true, false].map((v) => `
           <button type="button" data-tf="${v}" class="p-4 rounded-2xl border-2 text-sm font-black duo-btn ${s.selected === v ? 'bg-[#0F2433] border-[#1CB0F6] text-white' : 'bg-[#131F24] border-[#243740] text-[#CBD5E1]'}">${v ? 'TRUE' : 'FALSE'}</button>
         `).join('')}</div>`;
+      } else if (q.type === 'order') {
+        const picked = s.pickedOrder.map((i) => q.tokens[i]);
+        controls = `
+          <div class="min-h-[54px] p-3 rounded-2xl bg-[#0B1218] border-2 border-[#243740] flex flex-wrap gap-2">
+            ${picked.length ? picked.map((w) => `<span class="px-3 py-1.5 rounded-xl bg-[#0F2433] border border-[#1CB0F6] text-xs font-black text-white">${w}</span>`).join('') : '<span class="text-xs text-[#64748B]">Tap chips in order…</span>'}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${q.tokens.map((w, i) => {
+              const used = s.pickedOrder.includes(i);
+              return `<button type="button" data-ord="${i}" class="px-3.5 py-2.5 rounded-xl border text-xs font-black duo-btn ${used ? 'bg-[#0B1218] border-[#1E2D35] text-[#475569]' : 'bg-[#131F24] border-[#243740] text-white'}">${w}</button>`;
+            }).join('')}
+          </div>
+        `;
       } else if (q.type === 'short') {
         controls = `<textarea id="short-box" rows="4" placeholder="Write your exam answer..." class="w-full p-4 rounded-2xl bg-[#131F24] border-2 border-[#243740] text-sm font-semibold text-white">${s.shortText}</textarea>`;
       } else {
@@ -696,6 +816,15 @@
       $('lesson-body').querySelectorAll('[data-tf]').forEach((b) => {
         b.addEventListener('click', () => { if (!s.checked) { s.selected = b.dataset.tf === 'true'; renderLesson(); } });
       });
+      $('lesson-body').querySelectorAll('[data-ord]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (s.checked) return;
+          const i = Number(b.dataset.ord);
+          if (s.pickedOrder.includes(i)) s.pickedOrder = s.pickedOrder.filter((x) => x !== i);
+          else s.pickedOrder.push(i);
+          renderLesson();
+        });
+      });
       const sb = $('short-box');
       if (sb) sb.addEventListener('input', (e) => { s.shortText = e.target.value; });
     }
@@ -709,6 +838,10 @@
           const txt = ($('short-box')?.value || s.shortText || '').trim();
           s.shortText = txt;
           ok = txt.length >= 15;
+        } else if (q.type === 'order') {
+          if (s.pickedOrder.length < q.answer.length) { toast('Tap all chips first'); return; }
+          const picked = s.pickedOrder.map((i) => q.tokens[i]);
+          ok = picked.every((w, i) => w === q.answer[i]);
         } else {
           if (s.selected === null) { toast('Pick an answer first'); return; }
           ok = s.selected === q.answer;
@@ -719,17 +852,19 @@
           s.okCount += 1;
           s.combo += 1;
           s.maxCombo = Math.max(s.maxCombo, s.combo);
-          $('lesson-feedback').textContent = `✓ ${q.markScheme || 'Correct!'}`;
-          $('lesson-feedback').className = 'text-xs font-bold text-[#58CC02] flex-1';
+          $('lesson-feedback').textContent = `✓ ${q.markScheme || 'Correct!'} · Combo x${s.combo}`;
+          $('lesson-feedback').className = 'text-xs font-black text-[#58CC02] flex-1 combo-pop';
         } else {
           s.combo = 0;
           state.hearts = Math.max(0, state.hearts - 1);
-          state.mistakes.unshift({ type: q.type, prompt: q.prompt, options: q.options, answer: q.answer, markScheme: q.markScheme });
-          state.mistakes = state.mistakes.slice(0, 20);
+          if (q.type === 'mcq' || q.type === 'tf') {
+            state.mistakes.unshift({ type: q.type, prompt: q.prompt, options: q.options, answer: q.answer, markScheme: q.markScheme });
+            state.mistakes = state.mistakes.slice(0, 20);
+          }
           persist();
           renderTop();
           $('lesson-feedback').textContent = `✕ ${q.markScheme || 'Check the mark scheme.'}`;
-          $('lesson-feedback').className = 'text-xs font-bold text-[#FB7185] flex-1';
+          $('lesson-feedback').className = 'text-xs font-black text-[#FB7185] flex-1 shake-wrong';
         }
         renderLesson();
         return;
@@ -738,6 +873,7 @@
       if (s.idx + 1 < s.qs.length) {
         s.idx += 1;
         s.selected = null;
+        s.pickedOrder = [];
         s.shortText = '';
         s.checked = false;
         $('lesson-feedback').textContent = '';
@@ -927,7 +1063,7 @@
 
     function renderQuests() {
       const quests = [
-        { key: 'q1', title: 'Earn 15 XP', cur: Math.min(15, state.xp), target: 15, reward: '+20 💎' },
+        { key: 'q1', title: 'Earn 15 XP', cur: Math.min(15, state.xp), target: 15, reward: '+30 💎' },
         { key: 'q2', title: 'Complete 1 lesson', cur: Object.keys(state.completed).length > 0 ? 1 : 0, target: 1, reward: '+1 🧪' },
       ];
       $('quests-list').innerHTML = quests.map((q) => {
@@ -982,34 +1118,87 @@
       const topics = raw.length ? raw : ['Exam Technique', 'Required Practical'];
       const sub = getSubject();
       const extra = state.extraSteps[sub.id] || [];
+      const builtQs = state.customQuestions[sub.id] || [];
+
       topics.forEach((t) => {
-        extra.push(`${t}: Key Definitions`, `${t}: Worked Example`, `${t}: Mark Scheme Drill`);
+        extra.push(`${t}: Definitions & Traps (${state.board} G${state.targetGrade})`, `${t}: Worked Example & Mark Scheme`);
+        builtQs.push(
+          {
+            type: 'mcq',
+            prompt: `[${state.board} · Grade ${state.targetGrade} · ${t}] Which response earns full marks?`,
+            options: [
+              `Clear mechanism using ${sub.name} terms + units/controls`,
+              'Vague guess without units or reasoning',
+              'Restating the question stem only',
+              'Unrelated formula from another course',
+            ],
+            answer: 0,
+            markScheme: `Include ${t} terminology and cause -> effect.`,
+          },
+          {
+            type: 'tf',
+            prompt: `True or False: ${t} exam questions reward stating control variables and units.`,
+            answer: true,
+            markScheme: 'Controls + units protect mark-scheme credit.',
+          }
+        );
       });
+
       state.extraSteps[sub.id] = extra.slice(0, 12);
+      state.customQuestions[sub.id] = builtQs.slice(0, 12);
       persist();
       renderTop();
       renderPath();
       switchTab('path');
-      toast(`Added ${topics.length * 3} curriculum steps`);
+      toast(`Added ${topics.length * 2} personalised steps`);
     }
 
-    function runAssistant() {
+    async function runAssistant() {
       const cmd = ($('ai-assistant-input').value || '').trim();
       if (!cmd) return;
       const sub = getSubject();
       const extra = state.extraSteps[sub.id] || [];
       const lower = cmd.toLowerCase();
 
-      if (lower.startsWith('add ')) {
+      if (state.settings.apiKey && lower.startsWith('ask ')) {
+        $('ai-assistant-reply').textContent = 'Asking Gemini…';
+        try {
+          const prompt = `You are a GCSE ${sub.name} (${state.board} Grade ${state.targetGrade}) tutor. Current custom steps: ${JSON.stringify(extra)}. User command: "${cmd.slice(4)}". Reply with a short 1-line tip and a single new step title.`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.settings.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          });
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (text) {
+            const firstLine = text.split('\n')[0].slice(0, 80);
+            extra.push(firstLine);
+            state.extraSteps[sub.id] = extra;
+            $('ai-assistant-input').value = '';
+            $('ai-assistant-reply').textContent = `Gemini added: "${firstLine}"`;
+            persist();
+            renderPath();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      if (lower === 'clear') {
+        state.extraSteps[sub.id] = [];
+        $('ai-assistant-reply').textContent = 'Cleared custom steps.';
+      } else if (lower.startsWith('add ')) {
         extra.push(cmd.slice(4).trim());
         $('ai-assistant-reply').textContent = `Added "${cmd.slice(4).trim()}".`;
       } else if (lower.startsWith('remove step ')) {
         const idx = Number(lower.replace('remove step ', '')) - 1;
         if (extra[idx]) { extra.splice(idx, 1); $('ai-assistant-reply').textContent = `Removed step ${idx + 1}.`; }
-      } else if (lower.match(/^rename step (\d+) to (.+)$/i)) {
+        else $('ai-assistant-reply').textContent = `Step ${idx + 1} not found.`;
+      } else if (cmd.match(/^rename step (\d+) to (.+)$/i)) {
         const m = cmd.match(/^rename step (\d+) to (.+)$/i);
         const idx = Number(m[1]) - 1;
         if (extra[idx]) { extra[idx] = m[2].trim(); $('ai-assistant-reply').textContent = `Renamed step ${idx + 1}.`; }
+        else $('ai-assistant-reply').textContent = `Step ${idx + 1} not found.`;
       } else {
         extra.push(cmd);
         $('ai-assistant-reply').textContent = `Added custom step "${cmd}".`;
@@ -1043,7 +1232,18 @@
     });
     $('subject-close').addEventListener('click', () => $('subject-modal').classList.add('hidden'));
     $('btn-banner-topics').addEventListener('click', () => $('btn-switch-subject').click());
-    $('btn-banner-notebook').addEventListener('click', () => toast(`${getSubject().name}: ${getSubject().unit}`));
+    $('btn-banner-notebook').addEventListener('click', () => {
+      const sub = getSubject();
+      $('notebook-title').textContent = `${sub.name} · ${state.board}`;
+      $('notebook-body').innerHTML = sub.steps.map((st, i) => `
+        <div class="p-3 rounded-2xl bg-[#0B1218] border border-[#243740]">
+          <div class="text-xs font-black text-white">${i + 1}. ${st}</div>
+          <div class="text-[11px] text-[#94A3B8] mt-0.5">Exam tip: State units, control variables, and cause → effect.</div>
+        </div>
+      `).join('');
+      $('notebook-modal').classList.remove('hidden');
+    });
+    $('notebook-close').addEventListener('click', () => $('notebook-modal').classList.add('hidden'));
     $('btn-add-steps').addEventListener('click', () => switchTab('ai'));
     $('btn-run-ai-coach').addEventListener('click', runAiPlan);
     $('btn-ai-assistant-send').addEventListener('click', runAssistant);
@@ -1094,10 +1294,33 @@
     });
     $('btn-more-mistakes').addEventListener('click', () => {
       const sub = getSubject();
-      const qs = state.mistakes.length ? state.mistakes.slice(0, 5) : makeQuestions(sub, 'Mistakes Drill');
+      const qs = state.mistakes.length ? state.mistakes.slice(0, 5).map((q) => q.type === 'mcq' ? shuffleMcq(q) : q) : makeQuestions(sub, 'Mistakes Drill');
       startLesson({ id: 'mistakes', title: 'Mistakes Review', xp: 15 }, qs);
     });
     $('btn-more-topics').addEventListener('click', () => $('btn-switch-subject').click());
+    $('btn-more-settings').addEventListener('click', () => {
+      $('set-board').value = state.board;
+      $('set-grade').value = state.targetGrade;
+      $('set-sound').checked = !!state.settings.sound;
+      $('set-snow').checked = !!state.settings.snow;
+      $('set-api-key').value = state.settings.apiKey || '';
+      $('settings-modal').classList.remove('hidden');
+    });
+    $('settings-close').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+    $('settings-save').addEventListener('click', () => {
+      state.board = $('set-board').value;
+      state.targetGrade = $('set-grade').value;
+      state.settings.sound = $('set-sound').checked;
+      state.settings.snow = $('set-snow').checked;
+      state.settings.apiKey = ($('set-api-key').value || '').trim();
+      $('ai-board').value = state.board;
+      $('ai-grade').value = state.targetGrade;
+      persist();
+      applyVisualSettings();
+      renderTop();
+      $('settings-modal').classList.add('hidden');
+      toast('Settings saved');
+    });
     $('btn-more-reset').addEventListener('click', () => {
       state = defaultState();
       persist();
@@ -1106,7 +1329,6 @@
       toast('Progress reset');
     });
 
-    // Snowflakes
     const snow = $('snow-layer');
     for (let i = 0; i < 16; i++) {
       const d = document.createElement('div');
@@ -1122,6 +1344,7 @@
 
     $('ai-board').value = state.board;
     $('ai-grade').value = state.targetGrade;
+    applyVisualSettings();
     renderTop();
     renderPath();
   </script>
