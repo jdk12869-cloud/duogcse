@@ -1,0 +1,57 @@
+name: Generate DuoGCSE Icons
+​on:
+workflow_dispatch:
+​permissions:
+contents: write
+​jobs:
+build-icons:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
+- name: Generate PNG icons
+run: |
+python3 - <<'EOF'
+import zlib, struct
+​def make_png(size, filename):
+w = h = size
+r_bg = (0x58, 0xCC, 0x02, 0xFF)
+fg = (0xFF, 0xFF, 0xFF, 0xFF)
+# Simple crisp "G" pixel glyph on 5x7 grid
+glyph = [
+"01110",
+"10001",
+"10000",
+"10111",
+"10001",
+"10001",
+"01110",
+]
+pad = size // 4
+cell_w = (size - 2 * pad) / 5
+cell_h = (size - 2 * pad) / 7
+​raw = bytearray()
+for y in range(h):
+raw.append(0)
+gy = int((y - pad) / cell_h)
+for x in range(w):
+gx = int((x - pad) / cell_w)
+on = (0 <= gy < 7 and 0 <= gx < 5 and glyph[gy][gx] == '1')
+px = fg if on else r_bg
+raw.extend(px)
+​def chunk(tag, data):
+return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+​ihdr = struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)
+idat = zlib.compress(bytes(raw), level=9)
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
+with open(filename, "wb") as f:
+f.write(png)
+​make_png(192, "icon-192.png")
+make_png(512, "icon-512.png")
+EOF
+- name: Commit icons
+run: |
+git config user.name "github-actions[bot]"
+git config user.email "github-actions[bot]@users.noreply.github.com"
+git add icon-192.png icon-512.png
+git commit -m "Add generated PWA icons" || exit 0
+git push
