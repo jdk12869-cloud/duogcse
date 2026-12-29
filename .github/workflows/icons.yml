@@ -7,25 +7,55 @@ contents: write
 build-icons:
 runs-on: ubuntu-latest
 steps:
-- uses: actions/checkout@v3
+- uses: actions/checkout@v4
 - name: Build icons
 run: |
-python3 -c 'import zlib, struct
-def make(size, path):
-w=h=size
-bg=(0x58,0xCC,0x02,0xFF); fg=(0xFF,0xFF,0xFF,0xFF)
-g=["01110","10001","10000","10111","10001","10001","01110"]
-pad=size//4; cw=(size-2pad)/5; ch=(size-2pad)/7
-raw=bytearray()
+python3 - <<'EOF'
+import zlib, struct
+​def make(size, path):
+w = h = size
+bg = (0x58, 0xCC, 0x02, 0xFF)
+fg = (0xFF, 0xFF, 0xFF, 0xFF)
+g = [
+"01110",
+"10001",
+"10000",
+"10111",
+"10001",
+"10001",
+"01110",
+]
+pad = size // 4
+cw = (size - 2 * pad) / 5
+ch = (size - 2 * pad) / 7
+raw = bytearray()
 for y in range(h):
-raw.append(0); gy=int((y-pad)/ch)
+raw.append(0)
+gy = int((y - pad) / ch)
 for x in range(w):
-gx=int((x-pad)/cw)
-raw.extend(fg if (0<=gy<7 and 0<=gx<5 and g[gy][gx]=="1") else bg)
-def chnk(t,d): return struct.pack("!I",len(d))+t+d+struct.pack("!I",zlib.crc32(t+d)&0xffffffff)
-png=b"\x89PNG\r\n\x1a\n"+chnk(b"IHDR",struct.pack("!IIBBBBB",w,h,8,6,0,0,0))+chnk(b"IDAT",zlib.compress(bytes(raw),9))+chnk(b"IEND",b"")
-open(path,"wb").write(png)
-make(192,"icon-192.png"); make(512,"icon-512.png")'
+gx = int((x - pad) / cw)
+if 0 <= gy < 7 and 0 <= gx < 5 and g[gy][gx] == "1":
+raw.extend(fg)
+else:
+raw.extend(bg)
+​def chnk(t, d):
+return (
+struct.pack("!I", len(d))
++ t
++ d
++ struct.pack("!I", zlib.crc32(t + d) & 0xFFFFFFFF)
+)
+​png = (
+b"\x89PNG\r\n\x1a\n"
++ chnk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0))
++ chnk(b"IDAT", zlib.compress(bytes(raw), 9))
++ chnk(b"IEND", b"")
+)
+with open(path, "wb") as f:
+f.write(png)
+​make(192, "icon-192.png")
+make(512, "icon-512.png")
+EOF
 git config user.name "bot"
 git config user.email "bot@users.noreply.github.com"
 git add icon-192.png icon-512.png
