@@ -1,1602 +1,1129 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuoGCSE — Personalized GCSE Path</title>
+  <title>DuoGCSE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .duo-btn { transition: transform 0.08s ease, filter 0.15s ease; }
-    .duo-btn:active { transform: translateY(3px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-
-    /* Duolingo-style 3D extruded circular path nodes */
-    .duo-node {
-      position: relative;
-      width: 78px;
-      height: 70px;
-      border-radius: 9999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.09s ease, filter 0.15s ease;
+    :root {
+      color-scheme: dark;
     }
-    .duo-node::before {
-      content: "";
-      position: absolute;
-      left: 4px;
-      right: 4px;
-      bottom: -9px;
-      height: 22px;
-      border-radius: 9999px;
-      z-index: -1;
-      pointer-events: none;
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #0B1218;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
     }
-    .duo-node::after {
-      content: "";
-      position: absolute;
-      inset: 5px 10px auto 10px;
-      height: 15px;
-      border-radius: 9999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04));
-      pointer-events: none;
+    .duo-btn {
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
-    .duo-node:active { transform: translateY(6px); }
-    .duo-node-done { background: #58CC02; box-shadow: 0 7px 0 #3E9400, 0 14px 20px rgba(0, 0, 0, 0.5); color: #fff; }
-    .duo-node-done::before { background: #2D6D00; }
-    .duo-node-active { background: #58CC02; box-shadow: 0 7px 0 #3E9400, 0 14px 24px rgba(88, 204, 2, 0.38); color: #fff; }
-    .duo-node-active::before { background: #2D6D00; }
-    .duo-node-locked { background: #334650; box-shadow: 0 7px 0 #1C2930, 0 10px 14px rgba(0, 0, 0, 0.45); color: #7C929E; }
-    .duo-node-locked::before { background: #162127; }
-    .duo-node-gold { background: #FFC800; box-shadow: 0 7px 0 #C49300, 0 14px 22px rgba(255, 200, 0, 0.35); color: #1E293B; }
-    .duo-node-gold::before { background: #946E00; }
-    .duo-node-stars {
-      display: flex;
-      gap: 3px;
-      margin-top: 6px;
-      font-size: 11px;
-      line-height: 1;
-      letter-spacing: 0.02em;
+    .duo-btn:active {
+      transform: translateY(3px);
     }
-
-    /* Duolingo-style 3D option cards & floating START pill */
-    .duo-option {
-      border-bottom-width: 4px;
-      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .duo-option:active { transform: translateY(2px); border-bottom-width: 2px; }
-    .duo-start-pill {
-      position: relative;
-      background: #58CC02;
-      color: #fff;
-      box-shadow: 0 4px 0 #3E9400, 0 8px 16px rgba(0, 0, 0, 0.35);
-    }
-    .duo-start-pill::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: -6px;
-      transform: translateX(-50%) rotate(45deg);
-      width: 12px;
-      height: 12px;
-      background: #58CC02;
-      border-radius: 2px;
-    }
-    .duo-nav-active {
-      background: #131F24;
-      border: 2px solid #2C4A58;
-      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    @keyframes chestPop {
-      0% { transform: scale(0.7) rotate(-10deg); }
-      45% { transform: scale(1.2) rotate(8deg); }
-      75% { transform: scale(0.95) rotate(-4deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-    @keyframes pulseRing {
-      0% { transform: scale(1); opacity: 0.75; }
-      100% { transform: scale(1.34); opacity: 0; }
-    }
-    @keyframes floatSoft {
+    @keyframes mascotBob {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+      50% { transform: translateY(-6px); }
     }
-    .chest-pop { animation: chestPop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes chestShake {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-9deg) scale(1.06); }
-      45% { transform: rotate(9deg) scale(1.1); }
-      70% { transform: rotate(-5deg) scale(1.04); }
+    .mascot-bob {
+      animation: mascotBob 2.4s ease-in-out infinite;
     }
-    @keyframes sparkleFloat {
-      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
-      40% { opacity: 1; }
-      100% { transform: translate(var(--dx, 0px), var(--dy, -46px)) scale(1.25); opacity: 0; }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
     }
-    .chest-shake { animation: chestShake 0.45s ease-in-out; }
-    .sparkle-dot {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 9px;
-      height: 9px;
-      border-radius: 9999px;
-      animation: sparkleFloat 0.75s ease-out forwards;
-      pointer-events: none;
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.2, 1.2, 0.4, 1) both;
     }
-    .pulse-ring { animation: pulseRing 1.4s ease-out infinite; }
-    .float-soft { animation: floatSoft 2.8s ease-in-out infinite; }
-
-    /* Reference-matched dark Duolingo surfaces & snow/star accents */
-    .duo-snow-bg {
-      background-color: #0D171D;
-      background-image:
-        radial-gradient(circle at 14% 12%, rgba(255,255,255,0.22) 0 2px, transparent 3px),
-        radial-gradient(circle at 86% 24%, rgba(255,255,255,0.18) 0 2.5px, transparent 3px),
-        radial-gradient(circle at 28% 58%, rgba(255,255,255,0.16) 0 2px, transparent 3px),
-        radial-gradient(circle at 78% 76%, rgba(255,255,255,0.2) 0 2px, transparent 3px);
-    }
-    .duo-banner-card {
+    .duo-banner-wrap {
       position: relative;
-      border-radius: 20px;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.42);
+      margin-bottom: 22px;
     }
-    .duo-banner-card::before {
-      content: "";
+    .duo-snow-cap {
       position: absolute;
       top: -10px;
       left: 14px;
       right: 14px;
-      height: 16px;
-      border-radius: 9999px;
-      background: #E2F1F8;
-      opacity: 0.92;
+      height: 18px;
+      background: #E8F4FA;
+      border-radius: 999px 999px 14px 14px;
+      box-shadow: inset 0 -3px 0 #C4DCE8;
+      z-index: 2;
       pointer-events: none;
     }
-    .duo-chest-box {
+    .duo-days-pill {
+      position: absolute;
+      left: 16px;
+      bottom: -14px;
+      z-index: 3;
+      background: #1CB0F6;
+      color: #FFFFFF;
+      border: 3px solid #0B1218;
+      border-radius: 14px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #0F8AC7;
+    }
+    .duo-speech-bubble {
       position: relative;
-      width: 96px;
-      height: 78px;
+      background: #131F24;
+      border: 2px solid #243740;
       border-radius: 20px;
-      background: linear-gradient(180deg, #E8B56A 0%, #C8893D 100%);
-      box-shadow: 0 7px 0 #7E4E1B, 0 12px 20px rgba(0,0,0,0.45);
+      padding: 12px 16px;
+    }
+    .duo-speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 16px;
+      border-width: 8px 10px 8px 0;
+      border-style: solid;
+      border-color: transparent #243740 transparent transparent;
+    }
+    .path-node {
+      width: 74px;
+      height: 74px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      position: relative;
+      z-index: 2;
     }
-    .duo-chest-box.locked {
-      background: linear-gradient(180deg, #43545E 0%, #2C3A42 100%);
-      box-shadow: 0 7px 0 #1A2329;
-      opacity: 0.72;
+    .snow-dot {
+      position: fixed;
+      top: -12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 1;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      100% { transform: translateY(110vh) translateX(18px); opacity: 0; }
     }
   </style>
 </head>
-<body class="duo-snow-bg text-[#F1F5F9] min-h-screen pb-24 selection:bg-[#58CC02]/30">
+<body class="bg-[#0B1218] text-slate-50 min-h-screen pb-28">
+  <!-- Subtle falling snow/confetti -->
+  <div id="snow-layer" aria-hidden="true"></div>
 
-  <!-- Top Duolingo-style Header & Subject Strip -->
-  <header class="sticky top-0 z-30 bg-[#0D171D]/95 backdrop-blur border-b-2 border-[#1E2E36]">
-    <div class="max-w-xl mx-auto px-4 pt-3 pb-2 space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <button id="btn-course-picker" type="button" class="flex items-center gap-2.5 min-w-0 text-left duo-btn">
-          <div id="course-flag" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 bg-[#1CB0F6]">💻</div>
-          <div class="min-w-0">
-            <div id="course-name" class="text-sm font-black text-white truncate">Computer Science</div>
-            <div id="course-meta" class="text-[10px] font-bold text-[#94A3B8] truncate">AQA · Target 8</div>
-          </div>
-        </button>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="px-2.5 py-1 rounded-full bg-[#2B2412] border border-[#6B5418] text-[#FACC15] text-xs font-black">🔥 <span id="stat-streak">0</span></div>
-          <div class="px-2.5 py-1 rounded-full bg-[#102A3A] border border-[#1E5270] text-[#38BDF8] text-xs font-black">💎 <span id="stat-gems">120</span></div>
-          <div class="px-2.5 py-1 rounded-full bg-[#33131E] border border-[#7A233D] text-[#FB7185] text-xs font-black">❤️ <span id="stat-hearts">5</span></div>
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-[#0B1218]/95 backdrop-blur border-b border-[#1E2E36]">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button id="btn-switch-subject" type="button" class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-[#131F24] border border-[#243740] duo-btn">
+        <span id="top-flag" class="text-xl">💻</span>
+        <div class="text-left leading-tight">
+          <div id="top-subject" class="text-xs font-black text-white">Computer Science</div>
+          <div id="top-meta" class="text-[10px] font-bold text-[#94A3B8]">AQA · Target 8</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 text-xs font-black">
+        <div class="px-2.5 py-1.5 rounded-xl bg-[#2A1D0E] border border-[#5A3A16] text-[#FF9600]">
+          🔥 <span id="top-streak">1</span>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-xl bg-[#0F2433] border border-[#1E4E6E] text-[#1CB0F6]">
+          💎 <span id="top-gems">120</span>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-xl bg-[#2D1219] border border-[#5C1F2D] text-[#FF4B4B]">
+          ❤️ <span id="top-hearts">5</span>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
-    <!-- PATH -->
-    <section id="view-path" class="space-y-5">
-      <!-- Sticky-style Unit Banner -->
-      <div id="unit-banner" class="duo-banner-card p-4 text-white flex items-center justify-between gap-3 bg-[#1CB0F6]">
-        <div class="min-w-0 relative z-10 flex items-center gap-3">
-          <button id="btn-banner-topics" type="button" class="w-9 h-9 rounded-xl bg-black/20 hover:bg-black/30 flex items-center justify-center text-lg font-black shrink-0 duo-btn" title="Browse Topics">←</button>
-          <div class="min-w-0">
-            <div id="unit-kicker" class="text-[11px] font-black uppercase tracking-wider opacity-90">SECTION 1, UNIT 1</div>
-            <div id="unit-title" class="text-base font-black truncate">Algorithms &amp; Computational Thinking</div>
+  <!-- Main Content -->
+  <main class="max-w-xl mx-auto px-4 pt-5 relative z-10">
+    <!-- TAB 1: PATH -->
+    <section id="tab-path" class="space-y-4">
+      <div class="duo-banner-wrap">
+        <div class="duo-snow-cap"></div>
+        <div id="unit-banner" class="rounded-3xl bg-[#58CC02] p-4 text-white shadow-[0_6px_0_#3E9400] flex items-center justify-between gap-3 relative z-[1]">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="btn-banner-topics" type="button" class="w-10 h-10 rounded-2xl bg-black/20 hover:bg-black/30 flex items-center justify-center font-black text-base shrink-0 duo-btn" title="Topics & Grades">
+              ←
+            </button>
+            <div class="min-w-0">
+              <div id="banner-unit-label" class="text-[11px] font-black uppercase tracking-wider opacity-95">SECTION 1, UNIT 1</div>
+              <div id="banner-unit-title" class="text-base font-black truncate">Systems Architecture &amp; Memory</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-add-steps" type="button" class="px-3 py-2 rounded-2xl bg-white text-[#2B6600] text-xs font-black duo-btn shadow-[0_3px_0_rgba(0,0,0,0.18)]">
+              ✨ AI Plan
+            </button>
+            <button id="btn-banner-notebook" type="button" class="w-10 h-10 rounded-2xl bg-black/20 hover:bg-black/30 flex items-center justify-center text-base duo-btn" title="Key Terms">
+              📓
+            </button>
           </div>
         </div>
-        <button id="btn-ai-personalize" type="button" class="relative z-10 px-3 py-2 rounded-2xl bg-black/25 hover:bg-black/35 text-xs font-black whitespace-nowrap duo-btn">
-          ✨ AI Personalize
-        </button>
+        <div id="banner-days-pill" class="duo-days-pill">4 days</div>
       </div>
 
-      <!-- AI Plan Summary Bar -->
-      <div class="bg-[#131F24] border-2 border-[#243740] rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8]">AI Study Plan</div>
-          <div id="plan-summary" class="text-xs font-bold text-[#CBD5E1] truncate">AQA Grade 8 · Balanced GCSE path</div>
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2 text-xs font-bold text-[#94A3B8]">
+          <span class="text-xl mascot-bob">🦉</span>
+          <span id="path-progress-text">0 / 6 completed</span>
         </div>
-        <button id="btn-add-steps" type="button" class="px-3.5 py-2 rounded-xl bg-[#58CC02] text-white text-xs font-black whitespace-nowrap duo-btn shadow-[0_3px_0_#3E9400]">
-          +3 Steps
+        <button id="btn-jump-current" type="button" class="px-3 py-1.5 rounded-xl bg-[#131F24] border border-[#243740] text-xs font-black text-[#1CB0F6] duo-btn">
+          ↓ Jump
         </button>
       </div>
 
-      <!-- Snake Path Units -->
-      <div id="path-container" class="space-y-5"></div>
+      <!-- Winding Path Container -->
+      <div id="path-list" class="space-y-4 py-2"></div>
+
+      <!-- Topic Mini-Games -->
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 space-y-3">
+        <div class="text-[11px] font-black uppercase tracking-wider text-[#CE82FF]">Topic Mini-Games</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button id="btn-game-cash" type="button" class="p-3 rounded-2xl bg-[#10291B] border-2 border-[#58CC02] text-center duo-btn">
+            <div class="text-xl">💵</div>
+            <div class="text-xs font-black text-white mt-1">Cash Bash</div>
+          </button>
+          <button id="btn-game-match" type="button" class="p-3 rounded-2xl bg-[#0F2433] border border-[#1E4E6E] text-center duo-btn">
+            <div class="text-xl">⚡</div>
+            <div class="text-xs font-black text-white mt-1">Match</div>
+          </button>
+          <button id="btn-game-tf" type="button" class="p-3 rounded-2xl bg-[#261F10] border border-[#5A3A16] text-center duo-btn">
+            <div class="text-xl">🎯</div>
+            <div class="text-xs font-black text-white mt-1">True/False</div>
+          </button>
+          <button id="btn-game-scramble" type="button" class="p-3 rounded-2xl bg-[#241336] border border-[#582B82] text-center duo-btn">
+            <div class="text-xl">abc</div>
+            <div class="text-xs font-black text-white mt-1">Scramble</div>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <!-- QUESTS -->
-    <section id="view-quests" class="hidden space-y-4">
-      <div class="bg-gradient-to-r from-[#58CC02] to-[#3A9A00] rounded-3xl p-5 text-white flex items-center justify-between">
+    <!-- TAB 2: QUESTS -->
+    <section id="tab-quests" class="hidden space-y-4">
+      <div class="rounded-3xl bg-gradient-to-r from-[#1CB0F6] to-[#0F8AC7] p-5 text-white shadow-[0_5px_0_#0A6491] flex items-center justify-between">
         <div>
-          <div class="text-xs font-black uppercase tracking-wider opacity-90">Daily Quests</div>
-          <div class="text-xl font-black">Hit your GCSE targets</div>
+          <div class="text-[11px] font-black uppercase tracking-wider opacity-90">Daily Quests</div>
+          <h2 class="text-xl font-black mt-0.5">Earn rewards &amp; chests</h2>
         </div>
-        <div class="text-4xl float-soft">🎯</div>
-      </div>
-      <div id="quests-container" class="space-y-3"></div>
-    </section>
-
-    <!-- LEAGUES -->
-    <section id="view-leagues" class="hidden space-y-4">
-      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 text-center space-y-1.5">
-        <div class="text-4xl">🛡️</div>
-        <div class="text-lg font-black text-white">Ruby League</div>
-        <div class="text-xs font-bold text-[#94A3B8]">Top 5 promote · Earn XP from lessons &amp; topic games</div>
-      </div>
-      <div id="league-container" class="bg-[#131F24] border-2 border-[#243740] rounded-3xl divide-y divide-[#243740] overflow-hidden"></div>
-    </section>
-
-    <!-- PRACTICE & AI COACH -->
-    <section id="view-practice" class="hidden space-y-4">
-      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
-        <div class="text-xs font-black uppercase tracking-wider text-[#38BDF8]">AI Coach &amp; Drills</div>
-        <div class="text-lg font-black text-white">Personalize Your GCSE Revision</div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-[11px] font-bold text-[#94A3B8]">Exam Board</label>
-            <select id="ai-board" class="mt-1 w-full px-3 py-2 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white">
-              <option>AQA</option>
-              <option>Edexcel</option>
-              <option>OCR</option>
-              <option>WJEC</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-bold text-[#94A3B8]">Target Grade</label>
-            <select id="ai-grade" class="mt-1 w-full px-3 py-2 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white">
-              <option>9</option>
-              <option selected>8</option>
-              <option>7</option>
-              <option>6</option>
-              <option>5</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-[#94A3B8]">Weak Topics / Focus Areas</label>
-          <input id="ai-weak-topics" type="text" placeholder="e.g. Recursion, Osmosis, Electrolysis, Quadratics" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white focus:outline-none focus:border-[#58CC02]" />
-        </div>
-        <button id="btn-run-ai-coach" type="button" class="w-full py-3 rounded-2xl bg-[#1CB0F6] text-white text-xs font-black duo-btn shadow-[0_4px_0_#0F8AC7]">
-          ✨ Generate Personalized Path &amp; Questions
-        </button>
-        <div id="ai-coach-status" class="text-xs font-semibold text-[#94A3B8]"></div>
+        <div class="text-4xl mascot-bob">🎁</div>
       </div>
 
-      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
-        <div class="text-xs font-black uppercase tracking-wider text-[#FACC15]">Topic Mini-Games</div>
-        <div class="grid grid-cols-3 gap-2">
-        <button id="btn-game-match" type="button" class="p-3 rounded-2xl bg-[#102A3A] border-2 border-[#1E5270] text-left duo-btn">
-          <div class="text-lg">⚡</div>
-          <div class="text-xs font-black mt-1">Match</div>
-        </button>
-        <button id="btn-game-tf" type="button" class="p-3 rounded-2xl bg-[#2B2412] border-2 border-[#6B5418] text-left duo-btn">
-          <div class="text-lg">🎯</div>
-          <div class="text-xs font-black mt-1">True/False</div>
-        </button>
-        <button id="btn-game-scramble" type="button" class="p-3 rounded-2xl bg-[#28193B] border-2 border-[#5D378A] text-left duo-btn">
-          <div class="text-lg">🔤</div>
-          <div class="text-xs font-black mt-1">Scramble</div>
-        </button>
-      </div>
+      <div id="quests-list" class="space-y-3"></div>
+
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 space-y-3">
+        <div class="text-[11px] font-black uppercase tracking-wider text-[#1CB0F6]">Shop &amp; Power-Ups</div>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btn-buy-hearts" type="button" class="p-3.5 rounded-2xl bg-[#1A2B33] border border-[#243740] text-left duo-btn">
+            <div class="text-lg">❤️ Refill Hearts</div>
+            <div class="text-xs font-bold text-[#1CB0F6] mt-1">20 Gems</div>
+          </button>
+          <button id="btn-buy-boost" type="button" class="p-3.5 rounded-2xl bg-[#1A2B33] border border-[#243740] text-left duo-btn">
+            <div class="text-lg">🧪 2× XP Boost</div>
+            <div class="text-xs font-bold text-[#CE82FF] mt-1">30 Gems · <span id="boost-count">0</span> left</div>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- MORE (Shop + Settings) -->
-    <section id="view-more" class="hidden space-y-4">
-      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
+    <!-- TAB 3: LEAGUE -->
+    <section id="tab-league" class="hidden space-y-4">
+      <div class="rounded-3xl bg-[#131F24] border-2 border-[#243740] p-5 text-center space-y-2">
+        <div class="text-5xl mascot-bob">🏆</div>
+        <h2 class="text-xl font-black text-[#FF4B4B]">Ruby League</h2>
+        <p class="text-xs font-bold text-[#94A3B8]">Finish a lesson or mini-game to climb the promotion zone.</p>
+      </div>
+      <div id="league-list" class="space-y-2"></div>
+    </section>
+
+    <!-- TAB 4: AI COACH -->
+    <section id="tab-ai" class="hidden space-y-4">
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <div class="text-xs font-black uppercase tracking-wider text-[#38BDF8]">Shop</div>
-            <div class="text-lg font-black text-white">Power-ups &amp; Refills</div>
+            <div class="text-[11px] font-black uppercase tracking-wider text-[#CE82FF]">Personalize GCSE Revision</div>
+            <h2 class="text-lg font-black text-white">Curriculum &amp; Step AI</h2>
           </div>
-          <div class="px-3 py-1 rounded-full bg-[#102A3A] border border-[#1E5270] text-[#38BDF8] text-xs font-black">
-            💎 <span id="shop-gems">120</span>
+          <span class="text-3xl mascot-bob">✨</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-black uppercase text-[#94A3B8] mb-1">Exam Board</label>
+            <select id="ai-board" class="w-full p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-sm font-bold text-white">
+              <option value="AQA">AQA</option>
+              <option value="Edexcel">Edexcel</option>
+              <option value="OCR">OCR</option>
+              <option value="WJEC">WJEC</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-black uppercase text-[#94A3B8] mb-1">Target Grade</label>
+            <select id="ai-grade" class="w-full p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-sm font-bold text-white">
+              <option value="9">9</option>
+              <option value="8" selected>8</option>
+              <option value="7">7</option>
+              <option value="6">6</option>
+              <option value="5">5</option>
+            </select>
           </div>
         </div>
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#0B1218] border border-[#243740]">
-            <div>
-              <div class="text-xs font-black">❤️ Heart Refill</div>
-              <div class="text-[11px] text-[#94A3B8]">Restore all 5 hearts</div>
-            </div>
-            <button id="shop-hearts" type="button" class="px-3.5 py-2 rounded-xl bg-[#58CC02] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#46A302]">30 💎</button>
-          </div>
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#0B1218] border border-[#243740]">
-            <div>
-              <div class="text-xs font-black">🧊 Streak Freeze (<span id="inv-freeze">0</span>)</div>
-              <div class="text-[11px] text-[#94A3B8]">Protect your streak</div>
-            </div>
-            <button id="shop-freeze" type="button" class="px-3.5 py-2 rounded-xl bg-[#1CB0F6] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#0F8AC7]">50 💎</button>
-          </div>
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#0B1218] border border-[#243740]">
-            <div>
-              <div class="text-xs font-black">🚀 XP Boost (<span id="inv-boost">0</span>)</div>
-              <div class="text-[11px] text-[#94A3B8]">+15 XP on next lesson</div>
-            </div>
-            <button id="shop-boost" type="button" class="px-3.5 py-2 rounded-xl bg-[#FF9600] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#D17A00]">40 💎</button>
-          </div>
+
+        <div>
+          <label class="block text-[11px] font-black uppercase text-[#94A3B8] mb-1">Weak Topics / Focus Areas</label>
+          <input id="ai-topics" type="text" placeholder="e.g. Recursion, Osmosis, Electrolysis" class="w-full p-3.5 rounded-2xl bg-[#0B1218] border border-[#243740] text-sm font-semibold text-white" />
         </div>
+
+        <button id="btn-run-ai-coach" type="button" class="w-full py-3.5 rounded-2xl bg-[#1CB0F6] text-white text-sm font-black duo-btn shadow-[0_4px_0_#0F8AC7]">
+          ✨ Generate Personalized Path &amp; Questions
+        </button>
       </div>
 
+      <!-- AI Step Editor Assistant -->
       <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
-        <div class="text-xs font-black uppercase tracking-wider text-[#94A3B8]">Settings</div>
-        <div class="text-base font-black text-white">Gemini API Key</div>
-        <input id="cfg-api-key" type="password" placeholder="AIzaSy... (optional for live AI)" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white focus:outline-none focus:border-[#58CC02]" />
-        <div class="flex gap-2">
-          <button id="btn-save-cfg" type="button" class="flex-1 py-2.5 rounded-2xl bg-[#58CC02] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#46A302]">Save Key</button>
-          <button id="btn-reset-all" type="button" class="px-4 py-2.5 rounded-2xl bg-[#33131E] border border-[#7A233D] text-[#FB7185] text-xs font-extrabold duo-btn">Reset All</button>
+        <div class="flex items-center justify-between">
+          <div class="text-[11px] font-black uppercase tracking-wider text-[#58CC02]">AI Step Assistant</div>
+          <button id="btn-ai-clear-steps" type="button" class="text-xs font-black text-[#FB7185]">Clear custom</button>
         </div>
+        <div id="ai-step-list" class="space-y-2"></div>
+        <div class="flex gap-2">
+          <input id="ai-assistant-input" type="text" placeholder='Try "add Binary Search", "rename step 2 to Cache", or "remove step 3"' class="flex-1 p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-xs font-semibold text-white" />
+          <button id="btn-ai-assistant-send" type="button" class="px-4 rounded-2xl bg-[#58CC02] text-white text-xs font-black duo-btn">Edit</button>
+        </div>
+        <div id="ai-assistant-reply" class="text-xs font-bold text-[#94A3B8]">Ready to edit your path steps.</div>
       </div>
+    </section>
+
+    <!-- TAB 5: MORE -->
+    <section id="tab-more" class="hidden space-y-3">
+      <button id="btn-more-mistakes" type="button" class="w-full p-4 rounded-3xl bg-[#131F24] border-2 border-[#243740] flex items-center justify-between duo-btn">
+        <div class="text-left">
+          <div class="text-sm font-black text-white">🔁 Review Mistakes</div>
+          <div id="mistakes-count" class="text-xs font-bold text-[#94A3B8]">0 saved mistakes</div>
+        </div>
+        <span class="text-[#1CB0F6] font-black">→</span>
+      </button>
+
+      <button id="btn-more-topics" type="button" class="w-full p-4 rounded-3xl bg-[#131F24] border-2 border-[#243740] flex items-center justify-between duo-btn">
+        <div class="text-left">
+          <div class="text-sm font-black text-white">📚 Switch GCSE Subject</div>
+          <div class="text-xs font-bold text-[#94A3B8]">CS, Biology, Chemistry, Physics, Maths</div>
+        </div>
+        <span class="text-[#58CC02] font-black">→</span>
+      </button>
+
+      <button id="btn-more-reset" type="button" class="w-full p-4 rounded-3xl bg-[#131F24] border-2 border-[#243740] flex items-center justify-between duo-btn">
+        <div class="text-left">
+          <div class="text-sm font-black text-[#FB7185]">Reset Progress</div>
+          <div class="text-xs font-bold text-[#94A3B8]">Clear completed nodes &amp; custom steps</div>
+        </div>
+        <span class="text-[#FB7185] font-black">↺</span>
+      </button>
     </section>
   </main>
 
-  <!-- Single Bottom Navigation Bar -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0D171D]/95 backdrop-blur border-t-2 border-[#1E2E36]">
-    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1 px-2 py-2">
-      <button data-view="path" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-black text-[#7CE02A] duo-nav-active">
-        <span class="text-lg leading-none mb-0.5">🏠</span><span>Path</span>
-      </button>
-      <button data-view="quests" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
-        <span class="text-lg leading-none mb-0.5">🎯</span><span>Quests</span>
-      </button>
-      <button data-view="leagues" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
-        <span class="text-lg leading-none mb-0.5">🛡️</span><span>Leagues</span>
-      </button>
-      <button data-view="practice" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
-        <span class="text-lg leading-none mb-0.5">✨</span><span>AI Coach</span>
-      </button>
-      <button data-view="more" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
-        <span class="text-lg leading-none mb-0.5">⋯</span><span>More</span>
-      </button>
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0B1218]/95 backdrop-blur border-t border-[#1E2E36]">
+    <div class="max-w-xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-center">
+      <button data-tab="path" type="button" class="nav-btn py-2 rounded-2xl bg-[#131F24] border border-[#58CC02] text-[#58CC02] text-[11px] font-black">🏠 Path</button>
+      <button data-tab="quests" type="button" class="nav-btn py-2 rounded-2xl text-[#94A3B8] text-[11px] font-black">🎁 Quests</button>
+      <button data-tab="league" type="button" class="nav-btn py-2 rounded-2xl text-[#94A3B8] text-[11px] font-black">🏆 League</button>
+      <button data-tab="ai" type="button" class="nav-btn py-2 rounded-2xl text-[#94A3B8] text-[11px] font-black">✨ AI</button>
+      <button data-tab="more" type="button" class="nav-btn py-2 rounded-2xl text-[#94A3B8] text-[11px] font-black">••• More</button>
     </div>
   </nav>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg bg-[#131F24] border border-[#2C4450]"></div>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-2xl bg-[#1A2B33] border-2 border-[#58CC02] text-xs font-black text-white shadow-xl pop-in"></div>
 
-  <!-- Course Switcher Modal -->
-  <div id="course-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#131F24] border-t-2 sm:border-2 border-[#243740] rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 space-y-3 max-h-[82vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-2 border-b border-[#243740]">
-        <div>
-          <div class="text-[11px] font-black uppercase tracking-wider text-[#38BDF8]">GCSE Courses</div>
-          <div class="text-lg font-black text-white">Switch Subject</div>
-        </div>
-        <button id="course-x" type="button" class="text-[#94A3B8] hover:text-white text-xl font-black px-2">✕</button>
+  <!-- Lesson Modal -->
+  <div id="lesson-modal" class="hidden fixed inset-0 z-50 bg-[#0B1218] flex flex-col">
+    <div class="max-w-xl w-full mx-auto px-4 py-4 flex items-center gap-3">
+      <button id="lesson-close" type="button" class="w-10 h-10 rounded-2xl bg-[#131F24] border border-[#243740] font-black">✕</button>
+      <div class="flex-1 h-3.5 rounded-full bg-[#1A2B33] overflow-hidden">
+        <div id="lesson-progress" class="h-full bg-[#58CC02] transition-all duration-300" style="width:0%"></div>
       </div>
-      <div id="course-list" class="space-y-2"></div>
+      <div class="px-3 py-1 rounded-xl bg-[#2D1219] text-[#FF4B4B] text-xs font-black">❤️ <span id="lesson-hearts">5</span></div>
     </div>
-  </div>
-
-  <!-- Topics / Grades Picker Modal (video-matched) -->
-  <div id="topics-modal" class="hidden fixed inset-0 z-50 bg-[#0D171D] flex flex-col">
-    <div class="max-w-xl w-full mx-auto px-4 pt-4 pb-2 flex items-center justify-between border-b border-[#1E2E36]">
-      <button id="topics-x" type="button" class="text-[#94A3B8] hover:text-white text-xl font-black px-2">✕</button>
-      <div id="topics-title" class="text-base font-black text-white">GCSE Topics</div>
-      <button id="topics-search-toggle" type="button" class="text-[#94A3B8] hover:text-white text-lg font-black px-2" title="Search topics">🔍</button>
-    </div>
-    <div id="topics-search-wrap" class="hidden max-w-xl w-full mx-auto px-4 py-2 border-b border-[#1E2E36] bg-[#0B1218]">
-      <input id="topics-search-input" type="text" placeholder="Search topics or steps..." class="w-full px-3.5 py-2 rounded-xl bg-[#131F24] border border-[#243740] text-xs font-bold text-white focus:outline-none focus:border-[#38BDF8]" />
-    </div>
-    <div class="max-w-xl w-full mx-auto grid grid-cols-2 border-b-2 border-[#1E2E36] text-xs font-black uppercase tracking-wider">
-      <button id="topics-tab-grades" type="button" class="py-3 text-[#7C929E] border-b-2 border-transparent">GRADES</button>
-      <button id="topics-tab-topics" type="button" class="py-3 text-[#38BDF8] border-b-2 border-[#38BDF8]">TOPICS</button>
-    </div>
-    <div id="topics-list" class="flex-1 max-w-xl w-full mx-auto px-4 py-4 space-y-3 overflow-y-auto"></div>
-  </div>
-
-  <!-- Loading Splash Overlay -->
-  <div id="loading-splash" class="hidden fixed inset-0 z-50 bg-[#0D171D] flex flex-col items-center justify-center px-6 text-center space-y-4">
-    <div class="w-24 h-24 rounded-3xl bg-[#1A3316] border-2 border-[#58CC02]/50 flex items-center justify-center text-5xl float-soft">🦉</div>
-    <div id="loading-title" class="text-sm font-black uppercase tracking-widest text-[#7C929E]">LOADING GCSE...</div>
-    <div class="text-xs font-bold text-[#94A3B8] max-w-xs">Learners who hit a 50 day streak are <span class="text-[#7CE02A] font-black">9x</span> more likely to finish their course!</div>
-  </div>
-
-  <!-- Chest Modal -->
-  <div id="chest-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-5">
-    <div id="chest-card" class="bg-gradient-to-b from-[#1A2D38] to-[#111C22] border-2 border-[#2D4654] rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
-      <div id="chest-tier" class="inline-block px-3 py-1 rounded-full bg-[#FFC800]/20 border border-[#FFC800]/50 text-[#FFC800] text-[11px] font-black uppercase tracking-wider">COMMON</div>
-      <div class="relative flex items-center justify-center h-24">
-        <div id="chest-sparkles" class="absolute inset-0 pointer-events-none"></div>
-        <div id="chest-icon" class="text-6xl chest-pop select-none relative z-10">🧰</div>
-      </div>
-      <div>
-        <div id="chest-title" class="text-lg font-black text-white">Chest Unlocked!</div>
-        <div id="chest-sub" class="text-xs font-bold text-[#94A3B8]">Tap Upgrade or Claim</div>
-      </div>
-      <div id="chest-items" class="grid grid-cols-2 gap-2.5"></div>
-      <div id="chest-bonus-note" class="text-xs font-extrabold text-[#7CE02A]"></div>
-      <div class="flex gap-2">
-        <button id="chest-upgrade" type="button" class="px-4 py-3 rounded-2xl bg-[#1CB0F6] text-white text-xs font-black duo-btn shadow-[0_4px_0_#0B7BB3]">UPGRADE</button>
-        <button id="chest-ok" type="button" class="flex-1 py-3 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_4px_0_#3E9400]">CLAIM</button>
+    <div id="lesson-body" class="flex-1 max-w-xl w-full mx-auto px-4 py-2 overflow-y-auto space-y-4"></div>
+    <div class="border-t border-[#1E2E36] bg-[#0B1218] p-4">
+      <div class="max-w-xl mx-auto flex items-center gap-3">
+        <div id="lesson-feedback" class="text-xs font-bold text-[#94A3B8] flex-1"></div>
+        <button id="lesson-check" type="button" class="px-6 py-3.5 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_4px_0_#3E9400]">CHECK</button>
       </div>
     </div>
-  </div>
-
-  <!-- Duolingo Node Preview Popover -->
-  <div id="node-sheet" class="hidden fixed inset-x-0 bottom-20 z-40 px-4">
-    <div id="node-sheet-card" class="max-w-xl mx-auto bg-[#58CC02] text-white rounded-3xl p-4 shadow-[0_8px_0_#3E9400] flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div id="node-sheet-kicker" class="text-[10px] font-black uppercase tracking-wider opacity-90">LESSON 1 OF 3</div>
-        <div id="node-sheet-title" class="text-base font-black truncate">Algorithms</div>
-      </div>
-      <button id="node-sheet-start" type="button" class="px-5 py-3 rounded-2xl bg-white text-[#2F7A00] text-xs font-black uppercase tracking-wider duo-btn shadow-[0_4px_0_#CBEF9E] shrink-0">
-        START +25 XP
-      </button>
-    </div>
-  </div>
-
-  <!-- Full-Screen Lesson Runner -->
-  <div id="lesson-modal" class="hidden fixed inset-0 z-40 bg-[#0B1218] flex flex-col">
-    <div class="max-w-xl w-full mx-auto px-4 pt-4 pb-2 flex items-center gap-3">
-      <button id="lesson-x" type="button" class="text-[#94A3B8] hover:text-white text-xl font-black px-2">✕</button>
-      <div class="flex-1 h-3.5 rounded-full bg-[#1E2E36] overflow-hidden">
-        <div id="lesson-prog" class="h-full bg-[#58CC02] transition-all duration-300 w-0"></div>
-      </div>
-      <div id="lesson-combo" class="hidden px-2.5 py-0.5 rounded-full bg-[#2B2412] border border-[#6B5418] text-[#FACC15] text-xs font-black">COMBO x2</div>
-    </div>
-    <div id="lesson-stage" class="flex-1 max-w-xl w-full mx-auto px-4 py-6 flex flex-col justify-between overflow-y-auto"></div>
   </div>
 
   <!-- Mini-Game Modal -->
-  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl max-w-md w-full p-5 space-y-4">
+  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-[#0B1218]/95 flex items-center justify-center p-4">
+    <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 max-w-md w-full space-y-4 pop-in">
       <div class="flex items-center justify-between">
         <div>
-          <div id="game-kicker" class="text-[11px] font-black uppercase tracking-wider text-[#38BDF8]">Between-Lesson Game</div>
-          <div id="game-title" class="text-lg font-black text-white">Topic Challenge</div>
+          <div id="game-label" class="text-[11px] font-black uppercase tracking-wider text-[#CE82FF]">MINI-GAME</div>
+          <h3 id="game-title" class="text-lg font-black text-white">Match</h3>
         </div>
-        <button id="game-x" type="button" class="text-[#94A3B8] hover:text-white font-black px-2">✕</button>
+        <div class="flex items-center gap-2">
+          <div id="game-timer-pill" class="hidden px-3 py-1 rounded-full bg-[#2A220B] border border-[#FFC800] text-xs font-black text-[#FFC800]">
+            ⏱ <span id="game-timer">0:60</span>
+          </div>
+          <button id="game-close" type="button" class="w-9 h-9 rounded-xl bg-[#1A2B33] text-white font-black">✕</button>
+        </div>
       </div>
       <div id="game-body" class="space-y-3"></div>
+      <div id="game-status" class="text-xs font-bold text-[#94A3B8] min-h-[18px]"></div>
+    </div>
+  </div>
+
+  <!-- Chest Upgrade Modal -->
+  <div id="chest-modal" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#1CB0F6] via-[#58CC02] to-[#0B1218] flex flex-col items-center justify-between p-6 text-center">
+    <div class="w-full max-w-md flex justify-end">
+      <button id="chest-close" type="button" class="w-10 h-10 rounded-2xl bg-black/25 text-white font-black">✕</button>
+    </div>
+    <div class="space-y-4 pop-in">
+      <div id="chest-tier" class="inline-block px-4 py-1 rounded-full bg-black/25 text-xs font-black uppercase tracking-widest text-white">COMMON</div>
+      <div id="chest-icon" class="text-8xl mascot-bob select-none">🧰</div>
+      <div id="chest-prompt" class="text-xl font-black text-white">Tap for a chance to upgrade!</div>
+    </div>
+    <button id="chest-action" type="button" class="w-full max-w-md py-4 rounded-2xl bg-white text-[#1D291C] text-sm font-black duo-btn shadow-[0_5px_0_rgba(0,0,0,0.22)]">
+      UPGRADE CHEST
+    </button>
+  </div>
+
+  <!-- Lesson Complete Modal -->
+  <div id="complete-modal" class="hidden fixed inset-0 z-50 bg-[#0B1218] flex flex-col items-center justify-between p-6 text-center">
+    <div></div>
+    <div class="w-full max-w-md space-y-5 pop-in">
+      <div class="text-7xl mascot-bob">🦉</div>
+      <div>
+        <div class="text-3xl font-black text-[#FFC800]">Lesson complete!</div>
+        <div id="complete-sub" class="text-xs font-bold text-[#94A3B8] mt-1">Mark-scheme mastery</div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="p-3.5 rounded-2xl bg-[#131F24] border-2 border-[#FFC800]">
+          <div class="text-[10px] font-black uppercase text-[#FFC800]">TOTAL XP</div>
+          <div id="complete-xp" class="text-xl font-black text-white mt-0.5">+15</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#131F24] border-2 border-[#58CC02]">
+          <div class="text-[10px] font-black uppercase text-[#58CC02]">ACCURACY</div>
+          <div id="complete-acc" class="text-xl font-black text-white mt-0.5">100%</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#131F24] border-2 border-[#1CB0F6]">
+          <div class="text-[10px] font-black uppercase text-[#1CB0F6]">COMBO</div>
+          <div id="complete-combo" class="text-xl font-black text-white mt-0.5">x1</div>
+        </div>
+      </div>
+    </div>
+    <button id="complete-claim" type="button" class="w-full max-w-md py-4 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_5px_0_#3E9400]">
+      CLAIM XP
+    </button>
+  </div>
+
+  <!-- Subject Picker Modal -->
+  <div id="subject-modal" class="hidden fixed inset-0 z-50 bg-[#0B1218]/90 flex items-center justify-center p-4">
+    <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 max-w-md w-full space-y-3 pop-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">Choose GCSE Subject</h3>
+        <button id="subject-close" type="button" class="w-9 h-9 rounded-xl bg-[#1A2B33] font-black">✕</button>
+      </div>
+      <div id="subject-list" class="space-y-2"></div>
     </div>
   </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const MAX_HEARTS = 5;
-    const STORAGE_KEY = 'duogcse_one_of_one_v1';
 
     const SUBJECTS = [
-      {
-        id: 'cs', name: 'Computer Science', icon: '💻', color: '#1CB0F6',
-        term: 'ALGORITHM', wrongTerm: 'COMPILER', scramble: 'BINARY',
-        fact: 'Binary search requires a sorted list and halves the search space each step.',
-        wrongFact: 'Bubble sort is always faster than merge sort on huge lists.',
-        units: [
-          { title: 'Algorithms & Computational Thinking', steps: ['Decomposition', 'Flowcharts', 'Binary Search', 'Trace Tables', 'Unit Checkpoint'] },
-          { title: 'Computer Systems & Memory', steps: ['CPU Fetch-Decode', 'RAM vs ROM', 'Secondary Storage', 'Hexadecimal', 'Systems Exam'] },
-        ],
-        qs: [
-          { prompt: 'Fill in the blank', sentence: 'A step-by-step set of instructions is an ________.', options: ['ALGORITHM', 'REGISTER', 'PROTOCOL'], answer: 'ALGORITHM' },
-          { prompt: 'Exam check', sentence: 'Binary search requires the list to be sorted first.', options: ['True — halves search space', 'False — works unsorted'], answer: 'True — halves search space' },
-          { prompt: 'Fill in the blank', sentence: 'Volatile memory that clears on shutdown is ________.', options: ['RAM', 'ROM', 'SSD'], answer: 'RAM' },
-        ],
-      },
-      {
-        id: 'bio', name: 'Biology', icon: '🧬', color: '#58CC02',
-        term: 'OSMOSIS', wrongTerm: 'MITOSIS', scramble: 'ENZYME',
-        fact: 'Osmosis is water diffusion across a partially permeable membrane.',
-        wrongFact: 'Xylem transports sugars from leaves down to roots.',
-        units: [
-          { title: 'Cell Biology & Transport', steps: ['Eukaryotes', 'Diffusion', 'Osmosis', 'Active Transport', 'Cell Checkpoint'] },
-          { title: 'Bioenergetics & Ecology', steps: ['Photosynthesis', 'Respiration', 'Limiting Factors', 'Food Webs', 'Bio Exam'] },
-        ],
-        qs: [
-          { prompt: 'Fill in the blank', sentence: 'Water movement across a semi-permeable membrane is ________.', options: ['OSMOSIS', 'TRANSPIRATION', 'RESPIRATION'], answer: 'OSMOSIS' },
-          { prompt: 'Exam check', sentence: 'Active transport requires ATP energy.', options: ['True — against gradient', 'False — passive flow'], answer: 'True — against gradient' },
-          { prompt: 'Fill in the blank', sentence: 'Biological catalysts are called ________.', options: ['ENZYMES', 'ANTIBODIES', 'HORMONES'], answer: 'ENZYMES' },
-        ],
-      },
-      {
-        id: 'chem', name: 'Chemistry', icon: '⚗️', color: '#FF9600',
-        term: 'ISOTOPE', wrongTerm: 'POLYMER', scramble: 'IONIC',
-        fact: 'Isotopes share proton count but differ in neutron count.',
-        wrongFact: 'Ionic bonds always share electron pairs between non-metals.',
-        units: [
-          { title: 'Atomic Structure & Bonding', steps: ['Subatomic Particles', 'Isotopes', 'Ionic Bonding', 'Covalent Bonding', 'Bonding Checkpoint'] },
-          { title: 'Quantitative & Energetics', steps: ['Relative Mass', 'Moles', 'Exothermic', 'Endothermic', 'Chem Exam'] },
-        ],
-        qs: [
-          { prompt: 'Fill in the blank', sentence: 'Atoms with different neutron numbers are ________.', options: ['ISOTOPES', 'ALLOTROPES', 'CATALYSTS'], answer: 'ISOTOPES' },
-          { prompt: 'Exam check', sentence: 'Elements in the same group share outer electrons.', options: ['True — similar reactivity', 'False — same mass'], answer: 'True — similar reactivity' },
-          { prompt: 'Fill in the blank', sentence: 'Electrostatic attraction between ions is ________ bonding.', options: ['IONIC', 'COVALENT', 'METALLIC'], answer: 'IONIC' },
-        ],
-      },
-      {
-        id: 'phys', name: 'Physics', icon: '⚛️', color: '#CE82FF',
-        term: 'MOMENTUM', wrongTerm: 'VOLTAGE', scramble: 'CURRENT',
-        fact: 'Momentum equals mass × velocity and is conserved in closed systems.',
-        wrongFact: 'Waves transfer matter from source to receiver.',
-        units: [
-          { title: 'Forces & Motion', steps: ['Scalars & Vectors', 'Velocity-Time', 'Newton’s Laws', 'Momentum', 'Forces Checkpoint'] },
-          { title: 'Electricity & Waves', steps: ['V = I × R', 'Series Circuits', 'Wave Speed', 'EM Spectrum', 'Physics Exam'] },
-        ],
-        qs: [
-          { prompt: 'Fill in the blank', sentence: 'Mass multiplied by velocity equals ________.', options: ['MOMENTUM', 'INERTIA', 'PRESSURE'], answer: 'MOMENTUM' },
-          { prompt: 'Exam check', sentence: 'Series circuits have the same current everywhere.', options: ['True — single loop', 'False — splits'], answer: 'True — single loop' },
-          { prompt: 'Fill in the blank', sentence: 'Wave speed equals frequency × ________.', options: ['WAVELENGTH', 'AMPLITUDE', 'PERIOD'], answer: 'WAVELENGTH' },
-        ],
-      },
-      {
-        id: 'maths', name: 'Maths', icon: '📐', color: '#FF4B4B',
-        term: 'GRADIENT', wrongTerm: 'MEDIAN', scramble: 'HYPOTENUSE',
-        fact: 'Gradient is Δy / Δx along a straight line.',
-        wrongFact: 'Interior angles of a triangle add up to 360°.',
-        units: [
-          { title: 'Algebra & Graphs', steps: ['Expanding Brackets', 'Quadratics', 'Gradients', 'Simultaneous Eq', 'Algebra Checkpoint'] },
-          { title: 'Geometry & Probability', steps: ['Pythagoras', 'SOHCAHTOA', 'Circle Theorems', 'Tree Diagrams', 'Maths Exam'] },
-        ],
-        qs: [
-          { prompt: 'Fill in the blank', sentence: 'Change in y over change in x is the ________.', options: ['GRADIENT', 'INTERCEPT', 'PERIMETER'], answer: 'GRADIENT' },
-          { prompt: 'Exam check', sentence: 'Parallel lines have equal gradients.', options: ['True — same slope', 'False — negative reciprocals'], answer: 'True — same slope' },
-          { prompt: 'Fill in the blank', sentence: 'Longest side of a right triangle is the ________.', options: ['HYPOTENUSE', 'TANGENT', 'RADIUS'], answer: 'HYPOTENUSE' },
-        ],
-      },
+      { id: 'cs', name: 'Computer Science', icon: '💻', color: '#58CC02', shadow: '#3E9400', unit: 'Systems Architecture & Memory', steps: ['CPU Fetch-Decode-Execute', 'RAM, ROM & Cache', 'Binary & Hexadecimal', 'Boolean Logic & Truth Tables', 'SQL & Databases', 'Algorithm Trace & Big O'] },
+      { id: 'bio', name: 'Biology', icon: '🧬', color: '#1CB0F6', shadow: '#0F8AC7', unit: 'Cell Biology & Transport', steps: ['Eukaryotic vs Prokaryotic Cells', 'Microscopy Calculations', 'Mitosis & Cell Cycle', 'Diffusion & Osmosis Practical', 'Active Transport', 'Enzymes & Lock-and-Key'] },
+      { id: 'chem', name: 'Chemistry', icon: '🧪', color: '#CE82FF', shadow: '#8C4BC2', unit: 'Atomic Structure & Bonding', steps: ['Atoms, Isotopes & RAM', 'Ionic Bonding & Lattices', 'Covalent Molecules', 'Electrolysis Half-Equations', 'Moles & Titration Maths', 'Exothermic vs Endothermic'] },
+      { id: 'phys', name: 'Physics', icon: '⚛️', color: '#FF9600', shadow: '#B86A00', unit: 'Energy, Circuits & Waves', steps: ['Energy Stores & Transfers', 'I-V Characteristic Curves', 'Series vs Parallel Circuits', 'Wave Equation v = fλ', 'Electromagnetic Spectrum', 'Radioactivity & Half-Life'] },
+      { id: 'maths', name: 'Maths', icon: '📐', color: '#FF4B4B', shadow: '#B52D2D', unit: 'Algebra, Graphs & Proof', steps: ['Expanding & Factorising', 'Completing the Square', 'Simultaneous Equations', 'Gradients & Tangents', 'Vectors & Collinearity', 'Conditional Probability'] },
     ];
 
+    const STORAGE_KEY = 'duogcse_clean_v1';
     const defaultState = () => ({
-      activeSubject: 'cs',
+      subjectId: 'cs',
       board: 'AQA',
       targetGrade: '8',
-      weakTopics: '',
-      apiKey: '',
       xp: 0,
       gems: 120,
-      streak: 0,
-      hearts: MAX_HEARTS,
-      freezes: 0,
+      hearts: 5,
+      streak: 1,
       boosts: 0,
-      lessonsDone: 0,
-      gamesDone: 0,
       completed: {},
-      claimedChests: [],
       extraSteps: {},
-      aiQuestions: {},
-      subjectXp: { cs: 0, bio: 0, chem: 0, phys: 0, maths: 0 },
-      xpBoostUntil: 0,
-      gameRot: 0,
+      customQuestions: {},
+      mistakes: [],
+      questsClaimed: {},
     });
 
-    let state = Object.assign(defaultState(), (() => {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-    })());
+    let state = defaultState();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved) state = { ...defaultState(), ...saved };
+    } catch (_) {}
 
-    const persist = () => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    };
-
-    function toast(msg, bad = false) {
-      const el = $('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-opacity duration-200 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-100 border ${bad ? 'bg-[#450A0A] border-[#991B1B]' : 'bg-[#131F24] border-[#2C4450]'}`;
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    function playTone(ok = true) {
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function playTone(ok) {
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        const ctx = new Ctx();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(ok ? 587 : 220, ctx.currentTime);
-        if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
-        g.gain.setValueAtTime(0.08, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.25);
-      } catch {}
+        osc.frequency.value = ok ? 660 : 210;
+        g.gain.value = 0.06;
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 130);
+      } catch (_) {}
     }
 
-    const getSubject = () => SUBJECTS.find((s) => s.id === state.activeSubject) || SUBJECTS[0];
+    function getSubject() {
+      return SUBJECTS.find((s) => s.id === state.subjectId) || SUBJECTS[0];
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function makeQuestions(sub, stepTitle) {
+      const baseMcq = [
+        {
+          type: 'mcq',
+          prompt: `[${state.board} · Grade ${state.targetGrade}] Which statement best explains ${stepTitle}?`,
+          options: [
+            `It links the core mechanism in ${sub.name} to a measurable exam outcome`,
+            'It replaces units with guesses to save time',
+            'It only applies when the CPU is turned off',
+            'It removes the need for a mark scheme',
+          ],
+          answer: 0,
+          markScheme: `Use ${sub.name} keywords and link cause -> effect.`,
+        },
+        {
+          type: 'mcq',
+          prompt: `[${stepTitle}] What loses marks most often on a 4-mark GCSE question?`,
+          options: [
+            'Omitting units, control variables, or the "because" link',
+            'Writing clear, concise bulleted steps',
+            'Checking significant figures',
+            'Labeling axes on a graph',
+          ],
+          answer: 0,
+          markScheme: 'Always state units, controls, and mechanism.',
+        },
+      ].map((q) => {
+        const pairs = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+        const mixed = shuffle(pairs);
+        return { ...q, options: mixed.map((p) => p.text), answer: mixed.findIndex((p) => p.isCorrect) };
+      });
+
+      return [
+        baseMcq[0],
+        {
+          type: 'tf',
+          prompt: `True or False: In ${state.board} ${sub.name}, repeating measurements and removing anomalies improves reliability in ${stepTitle}.`,
+          answer: true,
+          markScheme: 'Repeats + anomaly removal improves reliability.',
+        },
+        baseMcq[1],
+        {
+          type: 'short',
+          prompt: `Write 1–2 sentences explaining ${stepTitle} for Target Grade ${state.targetGrade}.`,
+          markScheme: `Include accurate ${sub.name} terminology and a clear cause/effect.`,
+        },
+      ];
+    }
 
     function renderTop() {
       const sub = getSubject();
-      $('course-flag').textContent = sub.icon;
-      $('course-flag').style.background = sub.color;
-      $('course-name').textContent = sub.name;
-      $('course-meta').textContent = `${state.board} · Target ${state.targetGrade}`;
-      $('stat-streak').textContent = state.streak;
-      $('stat-gems').textContent = state.gems;
-      $('stat-hearts').textContent = state.hearts;
-      $('shop-gems').textContent = state.gems;
-      $('inv-freeze').textContent = state.freezes;
-      $('inv-boost').textContent = state.boosts;
-
-      $('unit-banner').style.background = sub.color;
-      const u0 = sub.units[0];
-      $('unit-kicker').textContent = 'SECTION 1, UNIT 1';
-      $('unit-title').textContent = u0.title;
-      $('plan-summary').textContent = state.weakTopics
-        ? `${state.board} Grade ${state.targetGrade} · Focus: ${state.weakTopics}`
-        : `${state.board} Grade ${state.targetGrade} · Balanced GCSE path`;
-    }
-
-    function selectSubject(id) {
-      state.activeSubject = id;
-      persist();
-      renderTop();
-      renderPath();
-      $('course-modal').classList.add('hidden');
-    }
-
-    function openCourseModal() {
-      const sub = getSubject();
-      $('course-list').innerHTML = SUBJECTS.map((s) => {
-        const active = s.id === sub.id;
-        const sxp = (state.subjectXp && state.subjectXp[s.id]) || 0;
-        const doneCount = Object.keys(state.completed || {}).filter((k) => k.startsWith(`${s.id}-`) && state.completed[k]).length;
-        return `
-          <button type="button" data-select-subject="${s.id}" class="w-full p-3.5 rounded-2xl border-2 flex items-center justify-between gap-3 text-left duo-btn ${active ? 'bg-[#1A3316] border-[#58CC02]' : 'bg-[#0B1218] border-[#243740] hover:border-[#38BDF8]'}">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${s.color}">${s.icon}</div>
-              <div class="min-w-0">
-                <div class="text-sm font-black text-white truncate">${s.name}</div>
-                <div class="text-[11px] font-bold text-[#94A3B8]">${doneCount} steps completed</div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-xs font-black text-[#FACC15]">${sxp} XP</div>
-              ${active ? '<div class="text-[10px] font-black text-[#7CE02A]">ACTIVE</div>' : ''}
-            </div>
-          </button>
-        `;
-      }).join('');
-      $('course-modal').classList.remove('hidden');
+      $('top-flag').textContent = sub.icon;
+      $('top-subject').textContent = sub.name;
+      $('top-meta').textContent = `${state.board} · Target ${state.targetGrade}`;
+      $('top-streak').textContent = state.streak;
+      $('top-gems').textContent = state.gems;
+      $('top-hearts').textContent = state.hearts;
+      $('boost-count').textContent = state.boosts;
+      $('mistakes-count').textContent = `${state.mistakes.length} saved mistakes`;
     }
 
     function renderPath() {
       const sub = getSubject();
+      const banner = $('unit-banner');
+      banner.style.background = sub.color;
+      banner.style.boxShadow = `0 6px 0 ${sub.shadow}`;
+      $('banner-unit-title').textContent = sub.unit;
+
       const extra = state.extraSteps[sub.id] || [];
-      const allNodes = [];
-      const offsets = ['translate-x-0', 'translate-x-16', 'translate-x-6', '-translate-x-16', '-translate-x-6'];
-      const kindSvg = (kind, sIdx, total) => {
-        if (sIdx === total - 1) return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h12v3a6 6 0 0 1-5 5.91V16h3v2H8v-2h3v-3.09A6 6 0 0 1 6 7V4zm-2 1h1v4a1 1 0 0 1-1-1V5zm15 0h1v3a1 1 0 0 1-1 1V5z"/></svg>';
-        if (kind === 'book') return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h11a3 3 0 0 1 3 3v13a1 1 0 0 1-1.5.86L12 17.6l-5.5 3.26A1 1 0 0 1 5 20V4z"/></svg>';
-        if (kind === 'gym') return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10h2v4H3v-4zm3-2h2v8H6V8zm10 0h2v8h-2V8zm3 2h2v4h-2v-4zM8 11h8v2H8v-2z"/></svg>';
-        if (kind === 'puzzle') return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v2h1a2 2 0 1 1 0 4h-1v2a2 2 0 0 1-2 2h-2v1a2 2 0 1 1-4 0v-1H8a2 2 0 0 1-2-2v-2H5a2 2 0 1 1 0-4h1V8a2 2 0 0 1 2-2h2V5a2 2 0 0 1 2-2z"/></svg>';
-        return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 2.8z"/></svg>';
-      };
-      const kinds = ['star', 'book', 'puzzle', 'gym', 'star'];
-      const gameModes = ['match', 'tf', 'scramble'];
-      const gameLabels = { match: 'Match Game', tf: 'True/False Game', scramble: 'Scramble Game' };
+      const nodes = [
+        ...sub.steps.map((t, i) => ({ id: `${sub.id}-core-${i}`, title: t, icon: i % 3 === 0 ? '★' : i % 3 === 1 ? '📖' : '🏋️', xp: 15 })),
+        ...extra.map((t, i) => ({ id: `${sub.id}-ai-${i}`, title: t, icon: '✨', xp: 20 })),
+        { id: `${sub.id}-chest`, title: 'Bonus Chest', icon: '🧰', isChest: true, xp: 0 },
+      ];
 
-      const unitsHtml = sub.units.map((u, uIdx) => {
-        const steps = uIdx === 0 ? [...u.steps, ...extra] : [...u.steps];
-        const nodesHtml = steps.map((title, sIdx) => {
-          const id = `${sub.id}-u${uIdx}-s${sIdx}`;
-          allNodes.push(id);
-          const done = !!state.completed[id];
-          const prevDone = allNodes.length === 1 || !!state.completed[allNodes[allNodes.length - 2]];
-          const isStart = !done && prevDone;
-          const isTrophy = sIdx === steps.length - 1;
-          const isMiniGame = !isTrophy && (sIdx === 2 || sIdx === 5);
-          const gameMode = gameModes[(uIdx + sIdx) % gameModes.length];
-          const stepLabel = isMiniGame ? `${title} · ${gameLabels[gameMode]}` : title;
-          const cls = done
-            ? (isTrophy ? 'duo-node-gold' : 'duo-node-done')
-            : isStart
-              ? 'duo-node-active'
-              : 'duo-node-locked';
-          const starsHtml = done
-            ? `<div class="duo-node-stars text-[#FFC800]"><span>★</span><span>★</span><span>★</span></div>`
-            : !isStart && !isTrophy
-              ? `<div class="duo-node-stars text-[#334650]"><span>★</span><span>★</span><span>★</span></div>`
-              : '';
-          return `
-            <div class="relative flex flex-col items-center ${offsets[sIdx % offsets.length]}">
-              ${isStart ? `<div class="absolute -top-11 px-3.5 py-1 rounded-2xl duo-start-pill text-[11px] font-black tracking-wider z-10">START</div>` : ''}
-              <button type="button" data-node-id="${id}" data-node-title="${encodeURIComponent(title)}" data-node-step="${sIdx + 1}" data-node-total="${steps.length}" data-node-game="${isMiniGame ? gameMode : ''}" class="duo-node ${cls}">
-                ${isStart ? `
-                  <svg class="absolute -inset-2.5 w-[98px] h-[90px] pointer-events-none" viewBox="0 0 98 90">
-                    <ellipse cx="49" cy="45" rx="44" ry="39" fill="none" stroke="#7CE02A" stroke-width="3.2" stroke-dasharray="10 7" class="opacity-95" />
-                  </svg>
-                  <span class="absolute -inset-1 rounded-full border-2 border-[#7CE02A] pulse-ring pointer-events-none"></span>
-                ` : ''}
-                ${done ? '<span class="text-2xl font-black">✓</span>' : kindSvg(isMiniGame ? 'puzzle' : kinds[sIdx % kinds.length], sIdx, steps.length)}
-              </button>
-              ${starsHtml}
-              <div class="mt-1.5 text-[11px] font-extrabold text-[#CBD5E1] text-center max-w-[132px] leading-tight">${stepLabel}</div>
-            </div>
-          `;
-        }).join('');
+      const doneCount = nodes.filter((n) => !n.isChest && state.completed[n.id]).length;
+      const totalCore = nodes.length - 1;
+      $('path-progress-text').textContent = `${doneCount} / ${totalCore} completed`;
 
-        const chestId = `${sub.id}-chest-${uIdx}`;
-        const claimed = state.claimedChests.includes(chestId);
-        const unitDoneCount = steps.filter((_, i) => state.completed[`${sub.id}-u${uIdx}-s${i}`]).length;
-        const unitUnlocked = unitDoneCount >= Math.max(1, steps.length - 1);
-        const nextUnit = sub.units[uIdx + 1];
-
+      const offsets = ['justify-center', 'justify-start pl-8', 'justify-end pr-8', 'justify-center'];
+      $('path-list').innerHTML = nodes.map((n, idx) => {
+        const isDone = !!state.completed[n.id];
+        const prevDone = idx === 0 || !!state.completed[nodes[idx - 1].id];
+        const unlocked = n.isChest ? prevDone : prevDone || isDone;
+        const bg = n.isChest
+          ? (state.questsClaimed[`path-${sub.id}`] ? '#243740' : '#FFC800')
+          : isDone ? '#58CC02' : unlocked ? sub.color : '#1E2D35';
+        const sh = n.isChest ? '#B58900' : isDone ? '#3E9400' : unlocked ? sub.shadow : '#11191F';
         return `
-          <div class="space-y-6 py-2">
-            <div class="flex items-center gap-3 px-1">
-              <div class="h-[2px] flex-1 bg-[#243740] rounded-full"></div>
-              <div class="text-[11px] font-black uppercase tracking-wider text-[#94A3B8] whitespace-nowrap">Unit ${uIdx + 1} · ${unitDoneCount}/${steps.length}</div>
-              <div class="h-[2px] flex-1 bg-[#243740] rounded-full"></div>
+          <div class="flex flex-col items-center ${offsets[idx % offsets.length]}">
+            <button type="button" data-node="${n.id}" class="path-node duo-btn text-white ${unlocked ? '' : 'opacity-60'}" style="background:${bg};box-shadow:0 6px 0 ${sh}">
+              ${n.icon}
+            </button>
+            <div class="mt-1.5 text-xs font-extrabold text-center max-w-[170px] ${unlocked ? 'text-slate-100' : 'text-[#64748B]'}">
+              ${n.title}
             </div>
-            <div class="flex flex-col items-center gap-7 py-2">${nodesHtml}</div>
-            <div class="flex flex-col items-center pt-1 gap-1.5">
-              <button type="button" data-chest-id="${chestId}" data-chest-idx="${uIdx}" data-chest-unlocked="${unitUnlocked}" class="duo-chest-box duo-btn ${unitUnlocked ? '' : 'locked'} ${claimed ? 'opacity-60' : ''}">
-                <span class="text-3xl">${claimed ? '✓' : unitUnlocked ? '🧰' : '🔒'}</span>
-              </button>
-              <span class="text-[10px] font-black uppercase tracking-wider ${claimed ? 'text-[#7CE02A]' : unitUnlocked ? 'text-[#FFC800]' : 'text-[#7C929E]'}">
-                ${claimed ? 'Claimed' : unitUnlocked ? 'Tap to Open' : `Locked (${unitDoneCount}/${Math.max(1, steps.length - 1)})`}
-              </span>
-            </div>
-            ${nextUnit ? `
-              <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 text-center space-y-3 mt-2">
-                <div class="text-[10px] font-black uppercase tracking-widest text-[#7C929E]">UP NEXT</div>
-                <div class="text-base font-black text-white">${nextUnit.title}</div>
-                <button type="button" data-jump-unit="${uIdx + 1}" class="w-full py-3 rounded-2xl bg-[#131F24] border-2 border-[#2D4654] text-xs font-black uppercase tracking-wider text-[#E2E8F0] duo-btn hover:border-[#38BDF8]">
-                  JUMP HERE?
-                </button>
-                <button type="button" data-open-topics="topics" class="text-[11px] font-black uppercase tracking-wider text-[#7C929E] hover:text-white">
-                  SEE MORE TOPICS
-                </button>
-              </div>
-            ` : `
-              <div class="text-center pt-1">
-                <button type="button" data-open-topics="topics" class="text-[11px] font-black uppercase tracking-wider text-[#38BDF8] hover:underline">
-                  SEE MORE TOPICS
-                </button>
-              </div>
-            `}
           </div>
         `;
       }).join('');
 
-      $('path-container').innerHTML = unitsHtml;
-    }
-    function triggerChestSparkles(colors = ['#FFC800', '#38BDF8', '#58CC02', '#E879F9']) {
-      const box = $('chest-sparkles');
-      if (!box) return;
-      const dirs = [
-        ['-46px', '-42px'], ['46px', '-42px'], ['-56px', '-6px'],
-        ['56px', '-6px'], ['-32px', '-58px'], ['32px', '-58px'],
-        ['0px', '-64px'], ['-24px', '24px'], ['24px', '24px'],
-      ];
-      box.innerHTML = dirs.map(([dx, dy], i) => {
-        const c = colors[i % colors.length];
-        return `<span class="sparkle-dot" style="--dx:${dx};--dy:${dy};background:${c};box-shadow:0 0 8px ${c};"></span>`;
-      }).join('');
-    }
+      $('path-list').querySelectorAll('[data-node]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const node = nodes.find((x) => x.id === btn.dataset.node);
+          if (!node) return;
+          if (node.isChest) {
+            claimBonusChest(`path-${sub.id}`);
+            return;
+          }
+          startLesson(node);
+        });
+      });
 
-    function renderChestModal() {
-      if (!activeChest) return;
-      const tier = CHEST_TIERS[activeChest.tierIdx];
-      const rewardPack = activeChest.rewardPack || CHEST_REWARD_PACKS[activeChest.idx % CHEST_REWARD_PACKS.length];
-      const el = $('chest-icon');
-      el.textContent = tier.icon;
-      el.classList.remove('chest-pop', 'chest-shake');
-      void el.offsetWidth;
-      el.classList.add(activeChest.upgraded ? 'chest-shake' : 'chest-pop');
-      triggerChestSparkles(
-        activeChest.tierIdx === 2
-          ? ['#E879F9', '#FACC15', '#38BDF8', '#F472B6']
-          : activeChest.tierIdx === 1
-            ? ['#38BDF8', '#7CE02A', '#FACC15', '#FFFFFF']
-            : ['#FFC800', '#58CC02', '#38BDF8', '#FDE047']
-      );
-      const badge = $('chest-tier');
-      badge.textContent = tier.name;
-      badge.className = `inline-block px-3 py-1 rounded-full border text-[11px] font-black uppercase tracking-wider ${tier.badge}`;
-      $('chest-title').textContent = `${tier.name} Chest!`;
-      $('chest-sub').textContent = `${getSubject().name} · Unit ${activeChest.idx + 1}`;
-      const bonusGems = Math.round(tier.gems * rewardPack.gemMult);
-      const bonusXp = Math.round(tier.xp * rewardPack.xpMult);
-      $('chest-items').innerHTML = `
-        <div class="p-3 rounded-2xl bg-[#0B1218] border border-[#243740] flex items-center gap-2 chest-pop"><span class="text-xl">💎</span><span class="text-xs font-extrabold">+${bonusGems} Gems</span></div>
-        <div class="p-3 rounded-2xl bg-[#0B1218] border border-[#243740] flex items-center gap-2 chest-pop"><span class="text-xl">⚡</span><span class="text-xs font-extrabold">+${bonusXp} XP</span></div>
-      `;
-      $('chest-bonus-note').textContent = rewardPack.label;
-      const upBtn = $('chest-upgrade');
-      if (activeChest.tierIdx < CHEST_TIERS.length - 1) {
-        upBtn.classList.remove('hidden');
-        upBtn.textContent = `UPGRADE (15 💎)`;
-      } else {
-        upBtn.classList.add('hidden');
-      }
+      renderAiStepList();
     }
 
-    function openChest(chestId, idx, unlocked = true) {
-      if (state.claimedChests.includes(chestId)) { toast('Chest already claimed!'); return; }
-      if (!unlocked) { toast('Complete the unit steps to unlock this chest!', true); return; }
-      const rewardPack = CHEST_REWARD_PACKS[(idx + state.claimedChests.length) % CHEST_REWARD_PACKS.length];
-      activeChest = { chestId, idx, tierIdx: idx % 2, upgraded: false, rewardPack };
-      renderChestModal();
-      $('chest-modal').classList.remove('hidden');
-    }
-
-    const CHEST_TIERS = [
-      { name: 'COMMON', icon: '🧰', gems: 20, xp: 15, badge: 'bg-[#FFC800]/20 border-[#FFC800]/50 text-[#FFC800]' },
-      { name: 'RARE', icon: '🎁', gems: 35, xp: 25, badge: 'bg-[#38BDF8]/20 border-[#38BDF8]/50 text-[#38BDF8]' },
-      { name: 'EPIC', icon: '👑', gems: 60, xp: 45, badge: 'bg-[#E879F9]/20 border-[#E879F9]/50 text-[#E879F9]' },
-    ];
-    const CHEST_REWARD_PACKS = [
-      { id: 'boost', label: 'Bonus: 1.5x XP Boost for 10 mins!', gemMult: 1, xpMult: 1.2, boostMins: 10 },
-      { id: 'freeze', label: 'Bonus: +1 🧊 Streak Freeze!', gemMult: 1, xpMult: 1, freezes: 1 },
-      { id: 'hearts', label: 'Bonus: Full ❤️ Hearts Refill!', gemMult: 1.15, xpMult: 1, refillHearts: true },
-      { id: 'jackpot', label: 'Bonus: Gem Cache + XP Surge!', gemMult: 1.4, xpMult: 1.35 },
-    ];
-    let activeChest = null;
-    let pendingNode = null;
-    let activeGameNodeId = null;
-    let lesson = null;
-
-    function openMiniGame(mode = 'match', nodeId = null) {
-      activeGameNodeId = nodeId;
+    function renderAiStepList() {
       const sub = getSubject();
-      const modal = $('game-modal');
-      const kicker = $('game-kicker');
-      const title = $('game-title');
-      const body = $('game-body');
-      modal.classList.remove('hidden');
+      const extra = state.extraSteps[sub.id] || [];
+      $('ai-step-list').innerHTML = extra.length
+        ? extra.map((t, i) => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0B1218] border border-[#243740] text-xs font-bold">
+              <span>${i + 1}. ${t}</span>
+              <button type="button" data-rm="${i}" class="text-[#FB7185] font-black">✕</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-[#64748B]">No custom AI steps yet.</div>';
 
-      const finishGame = (earnedXp = 15, earnedGems = 10, msg = 'Mini-game cleared!') => {
-        const boosted = state.xpBoostUntil && Date.now() < state.xpBoostUntil;
-        const xp = boosted ? Math.round(earnedXp * 1.5) : earnedXp;
-        state.xp += xp;
-        state.gems += earnedGems;
-        state.gamesDone += 1;
-        state.subjectXp = state.subjectXp || {};
-        state.subjectXp[sub.id] = (state.subjectXp[sub.id] || 0) + xp;
-        if (activeGameNodeId) {
-          state.completed[activeGameNodeId] = true;
-          activeGameNodeId = null;
+      $('ai-step-list').querySelectorAll('[data-rm]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.rm);
+          extra.splice(idx, 1);
+          state.extraSteps[sub.id] = extra;
+          persist();
+          renderPath();
+        });
+      });
+    }
+
+    let session = null;
+    function startLesson(node, overrideQs = null) {
+      const sub = getSubject();
+      const qs = overrideQs || makeQuestions(sub, node.title);
+      session = { node, qs, idx: 0, selected: null, shortText: '', checked: false, okCount: 0, combo: 0, maxCombo: 0 };
+      $('lesson-modal').classList.remove('hidden');
+      renderLesson();
+    }
+
+    function renderLesson() {
+      const s = session;
+      const q = s.qs[s.idx];
+      $('lesson-progress').style.width = `${Math.round((s.idx / s.qs.length) * 100)}%`;
+      $('lesson-hearts').textContent = state.hearts;
+      $('lesson-check').textContent = s.checked ? (s.idx + 1 >= s.qs.length ? 'FINISH' : 'CONTINUE') : 'CHECK';
+
+      let controls = '';
+      if (q.type === 'tf') {
+        controls = `<div class="grid grid-cols-2 gap-3">${[true, false].map((v) => `
+          <button type="button" data-tf="${v}" class="p-4 rounded-2xl border-2 text-sm font-black duo-btn ${s.selected === v ? 'bg-[#0F2433] border-[#1CB0F6] text-white' : 'bg-[#131F24] border-[#243740] text-[#CBD5E1]'}">${v ? 'TRUE' : 'FALSE'}</button>
+        `).join('')}</div>`;
+      } else if (q.type === 'short') {
+        controls = `<textarea id="short-box" rows="4" placeholder="Write your exam answer..." class="w-full p-4 rounded-2xl bg-[#131F24] border-2 border-[#243740] text-sm font-semibold text-white">${s.shortText}</textarea>`;
+      } else {
+        controls = `<div class="space-y-2.5">${q.options.map((opt, i) => `
+          <button type="button" data-opt="${i}" class="w-full p-4 rounded-2xl border-2 text-left text-sm font-bold duo-btn ${s.selected === i ? 'bg-[#0F2433] border-[#1CB0F6] text-white' : 'bg-[#131F24] border-[#243740] text-[#CBD5E1]'}">${opt}</button>
+        `).join('')}</div>`;
+      }
+
+      $('lesson-body').innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-[#1A2B33] border-2 border-[#243740] flex items-center justify-center text-3xl mascot-bob shrink-0">🦉</div>
+          <div class="duo-speech-bubble flex-1">
+            <div class="text-[10px] font-black uppercase text-[#1CB0F6]">${s.node.title} · ${q.type.toUpperCase()}</div>
+            <div class="text-base font-black text-white mt-0.5">${q.prompt}</div>
+          </div>
+        </div>
+        ${controls}
+      `;
+
+      $('lesson-body').querySelectorAll('[data-opt]').forEach((b) => {
+        b.addEventListener('click', () => { if (!s.checked) { s.selected = Number(b.dataset.opt); renderLesson(); } });
+      });
+      $('lesson-body').querySelectorAll('[data-tf]').forEach((b) => {
+        b.addEventListener('click', () => { if (!s.checked) { s.selected = b.dataset.tf === 'true'; renderLesson(); } });
+      });
+      const sb = $('short-box');
+      if (sb) sb.addEventListener('input', (e) => { s.shortText = e.target.value; });
+    }
+
+    function handleCheck() {
+      const s = session;
+      const q = s.qs[s.idx];
+      if (!s.checked) {
+        let ok = false;
+        if (q.type === 'short') {
+          const txt = ($('short-box')?.value || s.shortText || '').trim();
+          s.shortText = txt;
+          ok = txt.length >= 15;
+        } else {
+          if (s.selected === null) { toast('Pick an answer first'); return; }
+          ok = s.selected === q.answer;
         }
+        s.checked = true;
+        playTone(ok);
+        if (ok) {
+          s.okCount += 1;
+          s.combo += 1;
+          s.maxCombo = Math.max(s.maxCombo, s.combo);
+          $('lesson-feedback').textContent = `✓ ${q.markScheme || 'Correct!'}`;
+          $('lesson-feedback').className = 'text-xs font-bold text-[#58CC02] flex-1';
+        } else {
+          s.combo = 0;
+          state.hearts = Math.max(0, state.hearts - 1);
+          state.mistakes.unshift({ type: q.type, prompt: q.prompt, options: q.options, answer: q.answer, markScheme: q.markScheme });
+          state.mistakes = state.mistakes.slice(0, 20);
+          persist();
+          renderTop();
+          $('lesson-feedback').textContent = `✕ ${q.markScheme || 'Check the mark scheme.'}`;
+          $('lesson-feedback').className = 'text-xs font-bold text-[#FB7185] flex-1';
+        }
+        renderLesson();
+        return;
+      }
+
+      if (s.idx + 1 < s.qs.length) {
+        s.idx += 1;
+        s.selected = null;
+        s.shortText = '';
+        s.checked = false;
+        $('lesson-feedback').textContent = '';
+        renderLesson();
+      } else {
+        state.completed[s.node.id] = true;
+        const mult = state.boosts > 0 ? 2 : 1;
+        if (state.boosts > 0) state.boosts -= 1;
+        const earned = (s.node.xp || 15) * mult;
+        state.xp += earned;
+        state.gems += 10;
         persist();
-        playTone(true);
         renderTop();
         renderPath();
-        renderQuests();
-        renderLeague();
-        modal.classList.add('hidden');
-        toast(`${msg} +${xp} XP & +${earnedGems} 💎`);
-      };
-
-      if (mode === 'tf') {
-        kicker.textContent = `${sub.name} · True / False`;
-        title.textContent = 'Exam Statement Sprint';
-        const statements = [
-          { text: sub.fact, answer: true },
-          { text: sub.wrongFact, answer: false },
-        ];
-        let idx = 0;
-        let score = 0;
-        const renderTF = () => {
-          const item = statements[idx];
-          body.innerHTML = `
-            <div class="text-xs font-bold text-[#94A3B8]">Statement ${idx + 1} of ${statements.length}</div>
-            <div class="p-4 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-sm font-black text-white leading-relaxed">${item.text}</div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" data-tf="true" class="py-3 rounded-2xl bg-[#58CC02] text-white text-xs font-black duo-btn shadow-[0_4px_0_#3E9400]">TRUE</button>
-              <button type="button" data-tf="false" class="py-3 rounded-2xl bg-[#FF4B4B] text-white text-xs font-black duo-btn shadow-[0_4px_0_#B82B2B]">FALSE</button>
-            </div>
-          `;
-          body.querySelectorAll('[data-tf]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const picked = btn.dataset.tf === 'true';
-              const ok = picked === item.answer;
-              if (ok) { score++; playTone(true); toast('Correct!'); }
-              else { playTone(false); toast('Not quite — check mark scheme!', true); }
-              idx++;
-              if (idx >= statements.length) {
-                finishGame(score >= 1 ? 15 : 8, score >= 1 ? 10 : 5, `Score ${score}/${statements.length}`);
-              } else {
-                renderTF();
-              }
-            });
-          });
-        };
-        renderTF();
-        return;
+        $('lesson-modal').classList.add('hidden');
+        $('complete-sub').textContent = `${s.node.title} · ${state.board} Grade ${state.targetGrade}`;
+        $('complete-xp').textContent = `+${earned}`;
+        $('complete-acc').textContent = `${Math.round((s.okCount / s.qs.length) * 100)}%`;
+        $('complete-combo').textContent = `x${Math.max(1, s.maxCombo)}`;
+        $('complete-modal').classList.remove('hidden');
       }
-
-      if (mode === 'scramble') {
-        const target = (sub.scramble || 'EXAM').toUpperCase();
-        const letters = target.split('').sort(() => Math.random() - 0.5);
-        let built = [];
-        kicker.textContent = `${sub.name} · Scramble`;
-        title.textContent = 'Unscramble Key Term';
-        const renderScramble = () => {
-          body.innerHTML = `
-            <div class="text-xs font-bold text-[#94A3B8]">Spell the ${sub.name} GCSE keyword</div>
-            <div class="min-h-[48px] p-3 rounded-2xl bg-[#0B1218] border-2 border-[#38BDF8]/50 flex items-center justify-center gap-1.5 flex-wrap">
-              ${built.length ? built.map((ch) => `<span class="px-2.5 py-1 rounded-lg bg-[#1CB0F6] text-white text-xs font-black">${ch}</span>`).join('') : '<span class="text-xs text-[#7C929E]">Tap letters below</span>'}
-            </div>
-            <div class="flex flex-wrap gap-2 justify-center">
-              ${letters.map((ch, i) => `<button type="button" data-idx="${i}" class="px-3 py-2 rounded-xl bg-[#131F24] border-2 border-[#243740] text-xs font-black text-white duo-btn">${ch}</button>`).join('')}
-            </div>
-            <div class="flex gap-2 pt-1">
-              <button type="button" id="scramble-clear" class="px-4 py-2.5 rounded-xl bg-[#1E2E36] text-xs font-black text-[#CBD5E1] duo-btn">Clear</button>
-              <button type="button" id="scramble-check" class="flex-1 py-2.5 rounded-xl bg-[#58CC02] text-white text-xs font-black duo-btn shadow-[0_3px_0_#3E9400]">Check Word</button>
-            </div>
-          `;
-          body.querySelectorAll('[data-idx]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const i = Number(btn.dataset.idx);
-              built.push(letters[i]);
-              letters.splice(i, 1);
-              renderScramble();
-            });
-          });
-          $('scramble-clear').addEventListener('click', () => {
-            openMiniGame('scramble', activeGameNodeId);
-          });
-          $('scramble-check').addEventListener('click', () => {
-            const guess = built.join('');
-            if (guess === target) {
-              finishGame(18, 12, `Solved ${target}!`);
-            } else {
-              playTone(false);
-              toast(`Hint: starts with "${target[0]}"`, true);
-            }
-          });
-        };
-        renderScramble();
-        return;
-      }
-
-      // Default: Match pairs
-      kicker.textContent = `${sub.name} · Match`;
-      title.textContent = 'Pair Term & Exam Meaning';
-      const pairs = [
-        { id: 'a', left: sub.term, right: 'Core GCSE concept' },
-        { id: 'b', left: sub.wrongTerm, right: 'Contrast term' },
-      ];
-      let pickedLeft = null;
-      let matched = new Set();
-      const renderMatch = () => {
-        body.innerHTML = `
-          <div class="text-xs font-bold text-[#94A3B8]">Match both pairs to clear (${matched.size}/${pairs.length})</div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="space-y-2">
-              ${pairs.map((p) => {
-                const done = matched.has(p.id);
-                const sel = pickedLeft === p.id;
-                return `<button type="button" data-left="${p.id}" ${done ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-xs font-black text-left duo-btn ${done ? 'bg-[#1A3316] border-[#58CC02] text-[#7CE02A]' : sel ? 'bg-[#102A3A] border-[#38BDF8] text-white' : 'bg-[#0B1218] border-[#243740] text-white'}">${p.left}</button>`;
-              }).join('')}
-            </div>
-            <div class="space-y-2">
-              ${pairs.map((p) => {
-                const done = matched.has(p.id);
-                return `<button type="button" data-right="${p.id}" ${done ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-xs font-bold text-left duo-btn ${done ? 'bg-[#1A3316] border-[#58CC02] text-[#7CE02A]' : 'bg-[#0B1218] border-[#243740] text-[#CBD5E1] hover:border-[#38BDF8]'}">${p.right}</button>`;
-              }).join('')}
-            </div>
-          </div>
-        `;
-        body.querySelectorAll('[data-left]').forEach((b) => b.addEventListener('click', () => {
-          pickedLeft = b.dataset.left;
-          renderMatch();
-        }));
-        body.querySelectorAll('[data-right]').forEach((b) => b.addEventListener('click', () => {
-          if (!pickedLeft) { toast('Pick a term on the left first', true); return; }
-          if (pickedLeft === b.dataset.right) {
-            matched.add(pickedLeft);
-            pickedLeft = null;
-            playTone(true);
-            if (matched.size === pairs.length) {
-              finishGame(15, 10, 'All pairs matched!');
-            } else {
-              renderMatch();
-            }
-          } else {
-            pickedLeft = null;
-            playTone(false);
-            toast('Mismatch — try again!', true);
-            renderMatch();
-          }
-        }));
-      };
-      renderMatch();
     }
 
-    function openNodeSheet(id, title, stepNum, totalSteps, gameMode = '') {
-      pendingNode = { id, title, gameMode };
-      $('node-sheet-kicker').textContent = gameMode
-        ? `MINI-GAME · STEP ${stepNum} OF ${totalSteps}`
-        : `LESSON ${stepNum} OF ${totalSteps}`;
-      $('node-sheet-title').textContent = title;
-      $('node-sheet-start').textContent = gameMode ? 'PLAY +15 XP' : 'START +25 XP';
-      $('node-sheet').classList.remove('hidden');
-    }
+    let timerRef = null;
+    function openGame(type) {
+      clearInterval(timerRef);
+      const modal = $('game-modal');
+      const body = $('game-body');
+      const status = $('game-status');
+      $('game-timer-pill').classList.add('hidden');
+      status.textContent = '';
+      modal.classList.remove('hidden');
 
-    function startLesson(nodeId, title) {
-      if (state.hearts <= 0) {
-        toast('Out of ❤️ hearts! Refill in More → Shop.', true);
-        return;
-      }
-      const sub = getSubject();
-      const custom = state.aiQuestions[sub.id] || [];
-      const bank = [...custom, ...sub.qs];
-      lesson = {
-        nodeId,
-        title,
-        idx: 0,
-        correct: 0,
-        combo: 0,
-        picked: null,
-        checked: false,
-        qs: bank.slice(0, 3),
-      };
-      $('lesson-modal').classList.remove('hidden');
-      renderLessonStep();
-    }
-
-    function renderLessonStep() {
-      if (!lesson) return;
-      const total = lesson.qs.length;
-      $('lesson-prog').style.width = `${Math.round((lesson.idx / total) * 100)}%`;
-      const comboEl = $('lesson-combo');
-      if (lesson.combo >= 2) {
-        comboEl.textContent = `COMBO x${lesson.combo}`;
-        comboEl.classList.remove('hidden');
-      } else {
-        comboEl.classList.add('hidden');
-      }
-
-      if (lesson.idx >= total) {
-        renderLessonSummary();
-        return;
-      }
-
-      const q = lesson.qs[lesson.idx];
-      $('lesson-stage').innerHTML = `
-        <div class="space-y-5">
-          <div class="space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-[#38BDF8]">${lesson.title} · ${q.prompt}</div>
-            <div class="flex items-start gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-[#1A3316] border-2 border-[#58CC02]/50 flex items-center justify-center text-2xl shrink-0">🦉</div>
-              <div class="relative flex-1 bg-[#131F24] border-2 border-[#243740] rounded-3xl px-4 py-3.5 text-lg font-black text-white leading-snug">${q.sentence}</div>
-            </div>
-          </div>
-          <div class="space-y-2.5">
-            ${q.options.map((o) => `<button type="button" data-lesson-opt="${encodeURIComponent(o)}" class="duo-option w-full p-4 rounded-2xl border-2 text-left text-sm font-extrabold duo-btn ${lesson.picked === o ? 'bg-[#102A3A] border-[#1CB0F6] text-white' : 'bg-[#131F24] border-[#243740] text-[#E2E8F0]'}">${o}</button>`).join('')}
-          </div>
-        </div>
-        <div class="pt-4">
-          <div id="lesson-fb" class="hidden mb-3 p-4 rounded-2xl font-extrabold text-sm"></div>
-          <button id="lesson-check-btn" type="button" class="w-full py-3.5 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_5px_0_#3E9400]">${lesson.checked ? 'CONTINUE' : 'CHECK'}</button>
-        </div>
-      `;
-      $('lesson-check-btn').addEventListener('click', submitLesson);
-    }
-
-    function pickOpt(opt) {
-      if (!lesson || lesson.checked) return;
-      lesson.picked = opt;
-      renderLessonStep();
-    }
-
-    function submitLesson() {
-      if (!lesson) return;
-      if (lesson.checked) {
-        lesson.idx++;
-        lesson.picked = null;
-        lesson.checked = false;
-        renderLessonStep();
-        return;
-      }
-      if (!lesson.picked) {
-        toast('Pick an answer first!', true);
-        return;
-      }
-      const q = lesson.qs[lesson.idx];
-      const ok = lesson.picked === q.answer;
-      lesson.checked = true;
-      const fb = $('lesson-fb');
-      fb.classList.remove('hidden');
-      if (ok) {
-        lesson.correct++;
-        lesson.combo++;
-        playTone(true);
-        fb.className = 'mb-3 p-4 rounded-2xl font-extrabold text-sm bg-[#1A3316] border border-[#58CC02] text-[#7CE02A]';
-        fb.textContent = '✓ Nice job! Keep your combo going.';
-      } else {
-        lesson.combo = 0;
-        state.hearts = Math.max(0, state.hearts - 1);
+      const doneGame = (msg) => {
+        clearInterval(timerRef);
+        state.xp += 15;
+        state.gems += 5;
         persist();
         renderTop();
-        playTone(false);
-        fb.className = 'mb-3 p-4 rounded-2xl font-extrabold text-sm bg-[#33131E] border border-[#FB7185] text-[#FDA4AF]';
-        fb.textContent = `✕ Answer: ${q.answer}`;
-      }
-      const btn = $('lesson-check-btn');
-      if (btn) btn.textContent = 'CONTINUE';
-    }
+        playTone(true);
+        status.textContent = `${msg} (+15 XP, +5 💎)`;
+        setTimeout(() => modal.classList.add('hidden'), 950);
+      };
 
-    function renderLessonSummary() {
-      if (!lesson) return;
-      $('lesson-prog').style.width = '100%';
-      const passed = lesson.correct >= Math.ceil(lesson.qs.length / 2);
-      $('lesson-stage').innerHTML = `
-        <div class="my-auto text-center space-y-4">
-          <div class="text-6xl">${passed ? '🦉' : '💪'}</div>
-          <div class="text-2xl font-black text-white">${passed ? 'Lesson complete!' : 'Keep practising!'}</div>
-          <div class="text-sm font-bold text-[#94A3B8]">Score: ${lesson.correct} / ${lesson.qs.length}</div>
-        </div>
-        <div class="pt-4">
-          <button id="after-lesson-btn" type="button" class="w-full py-3.5 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_4px_0_#46A302]">
-            ${passed ? 'CLAIM & PLAY MINI-GAME' : 'BACK TO PATH'}
-          </button>
-        </div>
-      `;
-      $('after-lesson-btn').addEventListener('click', () => afterLesson(passed));
-    }
-
-    function afterLesson(passed) {
-      if (!lesson) { $('lesson-modal').classList.add('hidden'); return; }
-      const sub = getSubject();
-      if (passed) {
-        const boosted = state.xpBoostUntil && Date.now() < state.xpBoostUntil;
-        let earnedXp = boosted ? 38 : 25;
-        if (state.boosts > 0) {
-          state.boosts--;
-          earnedXp += 15;
-        }
-        state.xp += earnedXp;
-        state.gems += 15;
-        state.streak += 1;
-        state.lessonsDone += 1;
-        state.completed[lesson.nodeId] = true;
-        state.subjectXp = state.subjectXp || {};
-        state.subjectXp[sub.id] = (state.subjectXp[sub.id] || 0) + earnedXp;
-      }
-      const nextMode = ['match', 'tf', 'scramble'][(state.gameRot++) % 3];
-      lesson = null;
-      persist();
-      renderTop();
-      renderPath();
-      renderQuests();
-      renderLeague();
-      $('lesson-modal').classList.add('hidden');
-      if (passed) openMiniGame(nextMode);
-    }
-
-    // Event delegation for dynamically rendered path, chests & subject pickers
-    document.addEventListener('click', (e) => {
-      const subBtn = e.target.closest('[data-select-subject]');
-      if (subBtn) { selectSubject(subBtn.dataset.selectSubject); return; }
-      const nodeBtn = e.target.closest('[data-node-id]');
-      if (nodeBtn) {
-        openNodeSheet(
-          nodeBtn.dataset.nodeId,
-          decodeURIComponent(nodeBtn.dataset.nodeTitle || ''),
-          Number(nodeBtn.dataset.nodeStep || 1),
-          Number(nodeBtn.dataset.nodeTotal || 1),
-          nodeBtn.dataset.nodeGame || ''
-        );
-        return;
-      }
-      const chestBtn = e.target.closest('[data-chest-id]');
-      if (chestBtn) {
-        openChest(
-          chestBtn.dataset.chestId,
-          Number(chestBtn.dataset.chestIdx || 0),
-          chestBtn.dataset.chestUnlocked === 'true'
-        );
-        return;
-      }
-      const jumpBtn = e.target.closest('[data-jump-unit]');
-      if (jumpBtn) {
-        jumpToUnit(Number(jumpBtn.dataset.jumpUnit || 0));
-        return;
-      }
-      const topicsBtn = e.target.closest('[data-open-topics]');
-      if (topicsBtn) {
-        openTopicsModal(topicsBtn.dataset.openTopics || 'topics');
-        return;
-      }
-      const optBtn = e.target.closest('[data-lesson-opt]');
-      if (optBtn) {
-        pickOpt(decodeURIComponent(optBtn.dataset.lessonOpt || ''));
-      }
-    });
-
-    let topicsTab = 'topics';
-    let expandedTopicUnit = 0;
-    let topicsFilter = '';
-
-    function showLoadingSplash(label, cb) {
-      const el = $('loading-splash');
-      $('loading-title').textContent = `LOADING ${label.toUpperCase()}...`;
-      el.classList.remove('hidden');
-      setTimeout(() => {
-        el.classList.add('hidden');
-        if (typeof cb === 'function') cb();
-      }, 650);
-    }
-
-    function jumpToUnit(uIdx) {
-      const sub = getSubject();
-      const unit = sub.units[uIdx] || sub.units[0];
-      showLoadingSplash(sub.name, () => {
-        $('unit-kicker').textContent = `SECTION 1, UNIT ${uIdx + 1}`;
-        $('unit-title').textContent = unit.title;
-        toast(`Jumped to ${unit.title}`);
-      });
-    }
-
-    function openTopicsModal(tab = 'topics') {
-      topicsTab = tab;
-      expandedTopicUnit = 0;
-      topicsFilter = '';
-      if ($('topics-search-input')) $('topics-search-input').value = '';
-      renderTopicsModal();
-      $('topics-modal').classList.remove('hidden');
-    }
-
-    function renderTopicsModal() {
-      const sub = getSubject();
-      $('topics-title').textContent = `${sub.icon} ${sub.name} · ${state.board}`;
-      const gTab = $('topics-tab-grades');
-      const tTab = $('topics-tab-topics');
-      gTab.className = `py-3 border-b-2 ${topicsTab === 'grades' ? 'text-[#38BDF8] border-[#38BDF8]' : 'text-[#7C929E] border-transparent'}`;
-      tTab.className = `py-3 border-b-2 ${topicsTab === 'topics' ? 'text-[#38BDF8] border-[#38BDF8]' : 'text-[#7C929E] border-transparent'}`;
-
-      if (topicsTab === 'grades') {
-        const tiers = [
-          { grade: 'Grades 1–3', desc: `${sub.name} foundations & core definitions`, target: '5' },
-          { grade: 'Grades 4–6', desc: `${sub.name} standard ${state.board} exam methods`, target: '6' },
-          { grade: 'Grades 7–9', desc: `${sub.name} higher-tier reasoning & proofs`, target: '9' },
+      if (type === 'cash') {
+        $('game-label').textContent = 'CASH BASH · 1:00';
+        $('game-title').textContent = 'Score Bash';
+        $('game-timer-pill').classList.remove('hidden');
+        let sec = 60, score = 100, combo = 1, r = 0;
+        const rounds = [
+          { a: { t: '+£25', v: 25, m: false }, b: { t: '+£10', v: 10, m: false }, win: 'a' },
+          { a: { t: '×2.0', v: 2, m: true }, b: { t: '×1.2', v: 1.2, m: true }, win: 'a' },
+          { a: { t: '-£15', v: -15, m: false }, b: { t: '-£35', v: -35, m: false }, win: 'a' },
         ];
-        $('topics-list').innerHTML = tiers.map((t) => {
-          const active = state.targetGrade === t.target;
-          return `
-            <button type="button" data-pick-grade="${t.target}" class="w-full p-4 rounded-2xl border-2 text-left duo-btn ${active ? 'bg-[#102A3A] border-[#38BDF8]' : 'bg-[#131F24] border-[#243740]'}">
-              <div class="flex items-center justify-between">
-                <div class="text-sm font-black text-white">${t.grade}</div>
-                ${active ? '<span class="text-[10px] font-black text-[#38BDF8]">SELECTED</span>' : ''}
-              </div>
-              <div class="text-xs font-bold text-[#94A3B8] mt-1">${t.desc}</div>
-            </button>
+        const draw = () => {
+          const cur = rounds[r % rounds.length];
+          body.innerHTML = `
+            <div class="rounded-2xl bg-[#58CC02] p-4 text-center shadow-[0_5px_0_#3E9400]">
+              <div class="text-3xl font-black text-white">£${Math.round(score)}</div>
+              <div class="text-xs font-black text-[#FFF59D]">CHA-CHING! x${combo}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${['a', 'b'].map((k) => `<button type="button" data-c="${k}" class="p-5 rounded-2xl bg-[#1A2B33] border-2 border-[#243740] text-2xl font-black duo-btn">${cur[k].t}</button>`).join('')}
+            </div>
           `;
-        }).join('');
-        $('topics-list').querySelectorAll('[data-pick-grade]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.targetGrade = btn.dataset.pickGrade;
-            if ($('ai-grade')) $('ai-grade').value = state.targetGrade;
-            persist();
-            renderTop();
-            $('topics-modal').classList.add('hidden');
-            toast(`${sub.name}: Target set to Grade ${state.targetGrade}`);
-          });
-        });
+          body.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
+            const pick = b.dataset.c;
+            const opt = cur[pick];
+            if (pick === cur.win) {
+              combo = Math.min(7, combo + 1);
+              score = opt.m ? score * opt.v : score + opt.v * combo;
+              playTone(true);
+            } else {
+              combo = 1;
+              score = Math.max(0, score * 0.8);
+              playTone(false);
+            }
+            r += 1;
+            if (r >= 5) doneGame(`Final score £${Math.round(score)}`);
+            else draw();
+          }));
+        };
+        draw();
+        timerRef = setInterval(() => {
+          sec -= 1;
+          $('game-timer').textContent = `0:${String(Math.max(0, sec)).padStart(2, '0')}`;
+          if (sec <= 0) doneGame(`Time up! £${Math.round(score)}`);
+        }, 1000);
         return;
       }
 
-      const extra = state.extraSteps[sub.id] || [];
-      const qFilter = (topicsFilter || '').trim().toLowerCase();
-      const unitsToShow = sub.units.map((u, uIdx) => ({
-        title: u.title,
-        steps: uIdx === 0 && extra.length ? [...u.steps, ...extra] : [...u.steps],
-        uIdx,
-      })).filter((u) => {
-        if (!qFilter) return true;
-        return u.title.toLowerCase().includes(qFilter) || u.steps.some((s) => s.toLowerCase().includes(qFilter));
-      });
-
-      const unitsHtml = unitsToShow.map((u) => {
-        const uIdx = u.uIdx;
-        const doneCount = u.steps.filter((_, i) => state.completed[`${sub.id}-u${uIdx}-s${i}`]).length;
-        const pct = Math.round((doneCount / u.steps.length) * 100);
-        const isOpen = !!qFilter || expandedTopicUnit === uIdx;
-        const nextIdx = u.steps.findIndex((_, i) => !state.completed[`${sub.id}-u${uIdx}-s${i}`]);
-        return `
-          <div class="bg-[#131F24] border-2 ${isOpen ? 'border-[#38BDF8]' : 'border-[#243740]'} rounded-2xl overflow-hidden">
-            <button type="button" data-toggle-unit="${uIdx}" class="w-full p-4 flex items-center gap-3 text-left">
-              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${sub.color}">${sub.icon}</div>
-              <div class="flex-1 min-w-0">
-                <div class="text-sm font-black text-white truncate">${u.title}</div>
-                <div class="mt-1.5 flex items-center gap-2">
-                  <div class="flex-1 h-2 rounded-full bg-[#0B1218] overflow-hidden">
-                    <div class="h-full bg-[#58CC02]" style="width:${Math.max(8, pct)}%"></div>
-                  </div>
-                  <span class="text-[11px] font-bold text-[#94A3B8]">${doneCount}/${u.steps.length}</span>
-                </div>
-              </div>
-            </button>
-            ${isOpen ? `
-              <div class="divide-y divide-[#243740] border-t border-[#243740] bg-[#0F191E]">
-                ${u.steps.map((step, sIdx) => {
-                  if (qFilter && !step.toLowerCase().includes(qFilter) && !u.title.toLowerCase().includes(qFilter)) return '';
-                  const id = `${sub.id}-u${uIdx}-s${sIdx}`;
-                  const done = !!state.completed[id];
-                  const isCurrent = !done && sIdx === nextIdx;
-                  return `
-                    <button type="button" data-launch-step="${id}" data-launch-title="${encodeURIComponent(step)}" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#16242B] ${isCurrent ? 'bg-[#162A20] border-l-4 border-[#58CC02]' : ''}">
-                      <span class="text-xs font-extrabold ${isCurrent ? 'text-white' : 'text-[#E2E8F0]'}">${step}</span>
-                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${done ? 'bg-[#58CC02] text-white' : isCurrent ? 'border-2 border-[#58CC02] text-[#7CE02A]' : 'border-2 border-[#38BDF8] text-[#38BDF8]'}">${done ? '✓' : isCurrent ? '◎' : '›'}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      const refreshCard = `
-        <button type="button" data-refresh-topic="1" class="w-full p-4 rounded-2xl bg-[#131F24] border-2 border-[#243740] hover:border-[#38BDF8] flex items-center gap-3 text-left duo-btn">
-          <div class="w-11 h-11 rounded-xl bg-[#1E2E36] flex items-center justify-center text-xl shrink-0">↻</div>
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-black text-white">Daily Refresh</div>
-            <div class="text-[11px] font-bold text-[#94A3B8]">Mixed ${sub.name} exam review</div>
-          </div>
-        </button>
-      `;
-
-      $('topics-list').innerHTML = (unitsHtml || '<div class="text-center text-xs font-bold text-[#7C929E] py-6">No matching topics found.</div>') + refreshCard;
-
-      $('topics-list').querySelectorAll('[data-toggle-unit]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          expandedTopicUnit = Number(btn.dataset.toggleUnit);
-          renderTopicsModal();
-        });
-      });
-      $('topics-list').querySelectorAll('[data-launch-step]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.launchStep;
-          const title = decodeURIComponent(btn.dataset.launchTitle || '');
-          $('topics-modal').classList.add('hidden');
-          showLoadingSplash(sub.name, () => startLesson(id, title));
-        });
-      });
-      const refBtn = $('topics-list').querySelector('[data-refresh-topic]');
-      if (refBtn) {
-        refBtn.addEventListener('click', () => {
-          $('topics-modal').classList.add('hidden');
-          showLoadingSplash(sub.name, () => startLesson(`${sub.id}-refresh`, `${sub.name} Daily Refresh`));
-        });
+      if (type === 'tf') {
+        $('game-label').textContent = 'TRUE / FALSE';
+        $('game-title').textContent = 'Rapid Check';
+        const items = [
+          { q: 'Cache is faster than RAM.', a: true },
+          { q: 'Binary 1010 equals 15 in denary.', a: false },
+        ];
+        let i = 0;
+        const draw = () => {
+          body.innerHTML = `
+            <div class="p-4 rounded-2xl bg-[#0B1218] border border-[#243740] text-sm font-bold">${items[i].q}</div>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" data-v="true" class="p-4 rounded-2xl bg-[#10291B] border-2 border-[#58CC02] font-black duo-btn">TRUE</button>
+              <button type="button" data-v="false" class="p-4 rounded-2xl bg-[#2D1219] border-2 border-[#FF4B4B] font-black duo-btn">FALSE</button>
+            </div>
+          `;
+          body.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => {
+            const ok = (b.dataset.v === 'true') === items[i].a;
+            playTone(ok);
+            status.textContent = ok ? 'Correct!' : 'Not quite!';
+            i += 1;
+            if (i >= items.length) doneGame('True/False cleared');
+            else draw();
+          }));
+        };
+        draw();
+        return;
       }
-    }
 
-    async function personalizeWithAI() {
-      const status = $('ai-coach-status');
-      const boardEl = $('ai-board');
-      const gradeEl = $('ai-grade');
-      const weakEl = $('ai-weak-topics');
-      if (boardEl) state.board = boardEl.value;
-      if (gradeEl) state.targetGrade = gradeEl.value;
-      if (weakEl) state.weakTopics = weakEl.value.trim();
-
-      const sub = getSubject();
-      const rawTopics = (state.weakTopics || `${sub.term}, ${sub.scramble}, Exam Technique`)
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean);
-
-      if (state.apiKey) {
-        if (status) status.textContent = 'Generating live Gemini GCSE questions...';
-        try {
-          const prompt = `Create 1 GCSE ${sub.name} multiple-choice question for ${state.board} target grade ${state.targetGrade} focusing on ${rawTopics.join(', ')}. Return ONLY JSON: {"prompt":"...","sentence":"...","options":["...","...","..."],"answer":"..."}`;
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-              }),
+      if (type === 'scramble') {
+        $('game-label').textContent = 'SCRAMBLE';
+        $('game-title').textContent = 'Unscramble Key Term';
+        const word = 'PIPELINE';
+        const letters = shuffle(word.split(''));
+        let picked = '';
+        const draw = () => {
+          body.innerHTML = `
+            <div class="p-3 rounded-2xl bg-[#0B1218] border border-[#243740] text-center text-lg font-black tracking-widest text-[#1CB0F6]">${picked || '___'}</div>
+            <div class="flex flex-wrap gap-2 justify-center">
+              ${letters.map((ch, idx) => `<button type="button" data-l="${idx}" class="px-3.5 py-2.5 rounded-xl bg-[#1A2B33] border border-[#243740] font-black duo-btn">${ch}</button>`).join('')}
+            </div>
+          `;
+          body.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => {
+            picked += letters[Number(b.dataset.l)];
+            b.disabled = true;
+            b.classList.add('opacity-30');
+            if (picked.length === word.length) {
+              if (picked === word) doneGame(`Solved ${word}!`);
+              else { picked = ''; draw(); status.textContent = 'Try again!'; }
             }
-          );
-          if (res.ok) {
-            const data = await res.json();
-            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-            if (jsonMatch) {
-              const parsed = JSON.parse(jsonMatch[0]);
-              if (parsed?.sentence && Array.isArray(parsed?.options) && parsed?.answer) {
-                state.aiQuestions[sub.id] = [parsed, ...(state.aiQuestions[sub.id] || [])].slice(0, 12);
-              }
-            }
-          }
-        } catch (err) {
-          if (status) status.textContent = 'Using offline GCSE curriculum generator...';
+          }));
+        };
+        draw();
+        return;
+      }
+
+      $('game-label').textContent = 'MATCH';
+      $('game-title').textContent = 'Term Match';
+      const pairs = [['CPU', 'FDE Cycle'], ['RAM', 'Volatile']];
+      let first = null, matched = 0;
+      const cards = shuffle(pairs.flatMap((p, idx) => [{ id: idx, txt: p[0] }, { id: idx, txt: p[1] }]));
+      body.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${cards.map((c, idx) => `<button type="button" data-m="${idx}" class="p-3.5 rounded-2xl bg-[#1A2B33] border border-[#243740] text-xs font-black duo-btn">${c.txt}</button>`).join('')}</div>`;
+      body.querySelectorAll('[data-m]').forEach((btn) => btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.m);
+        const card = cards[idx];
+        if (!first) { first = { idx, card, btn }; btn.classList.add('border-[#1CB0F6]'); return; }
+        if (first.idx === idx) return;
+        if (first.card.id === card.id) {
+          btn.classList.add('bg-[#10291B]', 'border-[#58CC02]');
+          first.btn.classList.add('bg-[#10291B]', 'border-[#58CC02]');
+          matched += 1;
+          playTone(true);
+          if (matched >= pairs.length) doneGame('All pairs matched!');
+        } else {
+          playTone(false);
+          first.btn.classList.remove('border-[#1CB0F6]');
         }
-      }
-
-      const added = rawTopics.slice(0, 3).flatMap((t) => [
-        `${t}: Key Definitions`,
-        `${t}: Worked Example`,
-        `${t}: Required Practical / Trace`,
-        `${t}: Exam Question & Mark Scheme`,
-      ]);
-      state.extraSteps[sub.id] = [...(state.extraSteps[sub.id] || []), ...added];
-      const generatedQs = rawTopics.slice(0, 3).flatMap((t) => [
-        {
-          prompt: `${state.board} Grade ${state.targetGrade} · Definition`,
-          sentence: `Which statement accurately defines ${t} for ${sub.name}?`,
-          options: [
-            `Core ${state.board} specification principle & units`,
-            'Unrelated everyday slang',
-            'Deprecated syllabus rule',
-          ],
-          answer: `Core ${state.board} specification principle & units`,
-        },
-        {
-          prompt: `${state.board} Grade ${state.targetGrade} · Mark Scheme`,
-          sentence: `To earn full marks on a ${t} calculation/explanation, you must:`,
-          options: [
-            'Show working, formula & SI units',
-            'Write only a final number',
-            'Skip the conclusion',
-          ],
-          answer: 'Show working, formula & SI units',
-        },
-      ]);
-      state.aiQuestions[sub.id] = [...generatedQs, ...(state.aiQuestions[sub.id] || [])].slice(0, 12);
-      persist();
-      renderTop();
-      renderPath();
-      if (status) status.textContent = `✓ Added ${added.length} curriculum lessons & ${generatedQs.length} exam questions across ${rawTopics.join(', ')}.`;
-      toast(`Added ${added.length} AI curriculum lessons!`);
+        first = null;
+      }));
     }
 
-    function buyShop(type, cost) {
-      if (state.gems < cost) { toast('Not enough 💎 Gems!', true); return; }
-      state.gems -= cost;
-      if (type === 'hearts') state.hearts = MAX_HEARTS;
-      if (type === 'freeze') state.freezes++;
-      if (type === 'boost') state.boosts++;
-      persist(); playTone(true); renderTop(); toast('Purchased!');
+    let chest = { tier: 0, taps: 3, key: 'daily' };
+    function claimBonusChest(key) {
+      if (state.questsClaimed[key]) { toast('Already claimed!'); return; }
+      chest = { tier: 0, taps: 3, key };
+      syncChest();
+      $('chest-modal').classList.remove('hidden');
+    }
+    function syncChest() {
+      const tiers = ['COMMON', 'RARE', 'EPIC'];
+      const icons = ['🧰', '🟨', '👑'];
+      $('chest-tier').textContent = tiers[chest.tier];
+      $('chest-icon').textContent = icons[chest.tier];
+      $('chest-action').textContent = chest.taps > 0 && chest.tier < 2 ? `UPGRADE (${chest.taps} left)` : 'OPEN CHEST';
     }
 
     function renderQuests() {
-      const qs = [
-        { title: 'Complete 2 GCSE lessons', cur: Math.min(2, state.lessonsDone), goal: 2, reward: '+30 💎' },
-        { title: 'Win 1 topic mini-game', cur: Math.min(1, state.gamesDone), goal: 1, reward: '+20 💎' },
-        { title: 'Open 1 treasure chest', cur: Math.min(1, state.claimedChests.length), goal: 1, reward: '+25 XP' },
+      const quests = [
+        { key: 'q1', title: 'Earn 15 XP', cur: Math.min(15, state.xp), target: 15, reward: '+20 💎' },
+        { key: 'q2', title: 'Complete 1 lesson', cur: Object.keys(state.completed).length > 0 ? 1 : 0, target: 1, reward: '+1 🧪' },
       ];
-      $('quests-container').innerHTML = qs.map((q) => `
-        <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 space-y-2">
-          <div class="flex justify-between text-sm font-extrabold"><span>${q.title}</span><span class="text-[#38BDF8]">${q.reward}</span></div>
-          <div class="h-3 rounded-full bg-[#0B1218] overflow-hidden"><div class="h-full bg-[#58CC02]" style="width:${Math.round((q.cur / q.goal) * 100)}%"></div></div>
-          <div class="text-[11px] font-bold text-[#94A3B8]">${q.cur} / ${q.goal}</div>
-        </div>
-      `).join('');
+      $('quests-list').innerHTML = quests.map((q) => {
+        const done = q.cur >= q.target;
+        const claimed = !!state.questsClaimed[q.key];
+        return `
+          <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-black text-white">${q.title}</div>
+              <div class="text-xs font-bold text-[#94A3B8]">${q.cur}/${q.target} · ${q.reward}</div>
+            </div>
+            <button type="button" data-q="${q.key}" class="px-4 py-2 rounded-2xl text-xs font-black duo-btn ${claimed ? 'bg-[#1E2D35] text-[#64748B]' : done ? 'bg-[#58CC02] text-white' : 'bg-[#1A2B33] text-[#94A3B8]'}">
+              ${claimed ? 'Claimed' : done ? 'Claim' : 'In progress'}
+            </button>
+          </div>
+        `;
+      }).join('');
+      $('quests-list').querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => claimBonusChest(b.dataset.q)));
     }
 
     function renderLeague() {
       const rows = [
-        { name: 'You', xp: state.xp, me: true },
-        { name: 'AQA_Ace', xp: 160 },
-        { name: 'Bio_9', xp: 110 },
-        { name: 'Calc_Sam', xp: 75 },
+        { name: 'Maya', xp: 240 },
+        { name: 'Liam', xp: 185 },
+        { name: 'You', xp: state.xp + 90, me: true },
+        { name: 'Chloe', xp: 70 },
       ].sort((a, b) => b.xp - a.xp);
-      $('league-container').innerHTML = rows.map((r, i) => `
-        <div class="px-4 py-3 flex justify-between ${r.me ? 'bg-[#1A3316]' : ''}">
-          <div class="flex gap-3"><span class="w-5 font-black text-[#94A3B8]">${i + 1}</span><span class="font-extrabold text-sm">${r.name}</span></div>
-          <span class="font-black text-xs text-[#7CE02A]">${r.xp} XP</span>
+      $('league-list').innerHTML = rows.map((r, i) => `
+        <div class="p-3.5 rounded-2xl border flex items-center justify-between ${r.me ? 'bg-[#10291B] border-[#58CC02]' : 'bg-[#131F24] border-[#243740]'}">
+          <div class="text-sm font-black">#${i + 1} ${r.name}</div>
+          <div class="text-xs font-black text-[#FFC800]">${r.xp} XP</div>
         </div>
       `).join('');
     }
 
-    // Wiring
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const v = btn.dataset.view;
-        ['path', 'quests', 'leagues', 'practice', 'more'].forEach((id) => $(`view-${id}`).classList.toggle('hidden', id !== v));
-        document.querySelectorAll('.nav-tab').forEach((b) => {
-          const on = b.dataset.view === v;
-          b.className = `nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] ${on ? 'font-black text-[#7CE02A] duo-nav-active' : 'font-bold text-[#7C929E]'}`;
-        });
+    function switchTab(tab) {
+      ['path', 'quests', 'league', 'ai', 'more'].forEach((t) => {
+        $(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
-    });
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = `nav-btn py-2 rounded-2xl text-[11px] font-black ${active ? 'bg-[#131F24] border border-[#58CC02] text-[#58CC02]' : 'text-[#94A3B8]'}`;
+      });
+      if (tab === 'quests') renderQuests();
+      if (tab === 'league') renderLeague();
+    }
 
-    $('btn-course-picker').addEventListener('click', openCourseModal);
-    $('course-x').addEventListener('click', () => $('course-modal').classList.add('hidden'));
-    $('topics-x').addEventListener('click', () => $('topics-modal').classList.add('hidden'));
-    $('topics-search-toggle').addEventListener('click', () => {
-      const wrap = $('topics-search-wrap');
-      wrap.classList.toggle('hidden');
-      if (!wrap.classList.contains('hidden')) $('topics-search-input').focus();
-    });
-    $('topics-search-input').addEventListener('input', (e) => {
-      topicsFilter = e.target.value || '';
-      renderTopicsModal();
-    });
-    $('topics-tab-grades').addEventListener('click', () => { topicsTab = 'grades'; renderTopicsModal(); });
-    $('topics-tab-topics').addEventListener('click', () => { topicsTab = 'topics'; renderTopicsModal(); });
-    $('btn-banner-topics').addEventListener('click', (e) => {
-      e.stopPropagation();
-      openTopicsModal('topics');
-    });
-    $('unit-banner').addEventListener('click', (e) => {
-      if (e.target.closest('#btn-ai-personalize')) return;
-      openTopicsModal('topics');
-    });
-    $('btn-ai-personalize').addEventListener('click', () => {
-      document.querySelector('[data-view="practice"]').click();
-    });
-    $('btn-add-steps').addEventListener('click', personalizeWithAI);
-    $('btn-run-ai-coach').addEventListener('click', personalizeWithAI);
-    $('btn-game-match').addEventListener('click', () => openMiniGame('match'));
-    $('btn-game-tf').addEventListener('click', () => openMiniGame('tf'));
-    $('btn-game-scramble').addEventListener('click', () => openMiniGame('scramble'));
-    $('shop-hearts').addEventListener('click', () => buyShop('hearts', 30));
-    $('shop-freeze').addEventListener('click', () => buyShop('freeze', 50));
-    $('shop-boost').addEventListener('click', () => buyShop('boost', 40));
-    $('cfg-api-key').value = state.apiKey || '';
-    $('ai-board').value = state.board || 'AQA';
-    $('ai-grade').value = state.targetGrade || '8';
-    $('ai-weak-topics').value = state.weakTopics || '';
-    $('btn-save-cfg').addEventListener('click', () => {
-      state.apiKey = $('cfg-api-key').value.trim();
-      persist(); toast('Gemini API key saved');
-    });
-    $('btn-reset-all').addEventListener('click', () => {
-      state = defaultState(); persist(); renderTop(); renderPath(); renderQuests(); renderLeague(); toast('Reset complete');
-    });
-    $('node-sheet-start').addEventListener('click', () => {
-      $('node-sheet').classList.add('hidden');
-      if (!pendingNode) return;
-      if (pendingNode.gameMode) {
-        openMiniGame(pendingNode.gameMode, pendingNode.id);
+    function runAiPlan() {
+      state.board = $('ai-board').value;
+      state.targetGrade = $('ai-grade').value;
+      const raw = ($('ai-topics').value || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const topics = raw.length ? raw : ['Exam Technique', 'Required Practical'];
+      const sub = getSubject();
+      const extra = state.extraSteps[sub.id] || [];
+      topics.forEach((t) => {
+        extra.push(`${t}: Key Definitions`, `${t}: Worked Example`, `${t}: Mark Scheme Drill`);
+      });
+      state.extraSteps[sub.id] = extra.slice(0, 12);
+      persist();
+      renderTop();
+      renderPath();
+      switchTab('path');
+      toast(`Added ${topics.length * 3} curriculum steps`);
+    }
+
+    function runAssistant() {
+      const cmd = ($('ai-assistant-input').value || '').trim();
+      if (!cmd) return;
+      const sub = getSubject();
+      const extra = state.extraSteps[sub.id] || [];
+      const lower = cmd.toLowerCase();
+
+      if (lower.startsWith('add ')) {
+        extra.push(cmd.slice(4).trim());
+        $('ai-assistant-reply').textContent = `Added "${cmd.slice(4).trim()}".`;
+      } else if (lower.startsWith('remove step ')) {
+        const idx = Number(lower.replace('remove step ', '')) - 1;
+        if (extra[idx]) { extra.splice(idx, 1); $('ai-assistant-reply').textContent = `Removed step ${idx + 1}.`; }
+      } else if (lower.match(/^rename step (\d+) to (.+)$/i)) {
+        const m = cmd.match(/^rename step (\d+) to (.+)$/i);
+        const idx = Number(m[1]) - 1;
+        if (extra[idx]) { extra[idx] = m[2].trim(); $('ai-assistant-reply').textContent = `Renamed step ${idx + 1}.`; }
       } else {
-        startLesson(pendingNode.id, pendingNode.title);
+        extra.push(cmd);
+        $('ai-assistant-reply').textContent = `Added custom step "${cmd}".`;
       }
-    });
-    $('chest-upgrade').addEventListener('click', () => {
-      if (!activeChest || activeChest.tierIdx >= CHEST_TIERS.length - 1) return;
-      if (state.gems < 15) { toast('Need 15 💎 to upgrade chest!', true); return; }
-      state.gems -= 15;
-      activeChest.tierIdx++;
-      activeChest.upgraded = true;
-      persist(); playTone(true); renderTop(); renderChestModal();
-    });
-    $('chest-ok').addEventListener('click', () => {
-      if (activeChest) {
-        const tier = CHEST_TIERS[activeChest.tierIdx];
-        const pack = activeChest.rewardPack || CHEST_REWARD_PACKS[0];
-        const bonusGems = Math.round(tier.gems * pack.gemMult);
-        const bonusXp = Math.round(tier.xp * pack.xpMult);
-        state.gems += bonusGems;
-        state.xp += bonusXp;
-        state.subjectXp = state.subjectXp || {};
-        state.subjectXp[getSubject().id] = (state.subjectXp[getSubject().id] || 0) + bonusXp;
-        if (pack.boostMins) state.xpBoostUntil = Math.max(state.xpBoostUntil || 0, Date.now() + pack.boostMins * 60 * 1000);
-        if (pack.freezes) state.freezes = (state.freezes || 0) + pack.freezes;
-        if (pack.refillHearts) state.hearts = MAX_HEARTS;
-        if (!state.claimedChests.includes(activeChest.chestId)) state.claimedChests.push(activeChest.chestId);
-        activeChest = null;
-        persist(); playTone(true); renderTop(); renderPath(); renderQuests(); renderLeague();
-        toast(`Claimed +${bonusGems} 💎 & +${bonusXp} XP!`);
-      }
-      $('chest-modal').classList.add('hidden');
-    });
-    $('lesson-x').addEventListener('click', () => $('lesson-modal').classList.add('hidden'));
-    $('game-x').addEventListener('click', () => $('game-modal').classList.add('hidden'));
+      state.extraSteps[sub.id] = extra;
+      $('ai-assistant-input').value = '';
+      persist();
+      renderPath();
+    }
 
-    renderTop(); renderPath(); renderQuests(); renderLeague();
+    // Wire events
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    $('btn-switch-subject').addEventListener('click', () => {
+      $('subject-list').innerHTML = SUBJECTS.map((s) => `
+        <button type="button" data-sub="${s.id}" class="w-full p-3.5 rounded-2xl bg-[#0B1218] border border-[#243740] flex items-center gap-3 text-left duo-btn">
+          <span class="text-2xl">${s.icon}</span>
+          <div>
+            <div class="text-sm font-black text-white">${s.name}</div>
+            <div class="text-xs text-[#94A3B8]">${s.unit}</div>
+          </div>
+        </button>
+      `).join('');
+      $('subject-list').querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => {
+        state.subjectId = b.dataset.sub;
+        persist();
+        renderTop();
+        renderPath();
+        $('subject-modal').classList.add('hidden');
+      }));
+      $('subject-modal').classList.remove('hidden');
+    });
+    $('subject-close').addEventListener('click', () => $('subject-modal').classList.add('hidden'));
+    $('btn-banner-topics').addEventListener('click', () => $('btn-switch-subject').click());
+    $('btn-banner-notebook').addEventListener('click', () => toast(`${getSubject().name}: ${getSubject().unit}`));
+    $('btn-add-steps').addEventListener('click', () => switchTab('ai'));
+    $('btn-run-ai-coach').addEventListener('click', runAiPlan);
+    $('btn-ai-assistant-send').addEventListener('click', runAssistant);
+    $('btn-ai-clear-steps').addEventListener('click', () => {
+      state.extraSteps[getSubject().id] = [];
+      persist();
+      renderPath();
+      toast('Custom steps cleared');
+    });
+    $('btn-jump-current').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    $('btn-game-cash').addEventListener('click', () => openGame('cash'));
+    $('btn-game-match').addEventListener('click', () => openGame('match'));
+    $('btn-game-tf').addEventListener('click', () => openGame('tf'));
+    $('btn-game-scramble').addEventListener('click', () => openGame('scramble'));
+
+    $('lesson-close').addEventListener('click', () => $('lesson-modal').classList.add('hidden'));
+    $('lesson-check').addEventListener('click', handleCheck);
+    $('game-close').addEventListener('click', () => { clearInterval(timerRef); $('game-modal').classList.add('hidden'); });
+    $('chest-close').addEventListener('click', () => $('chest-modal').classList.add('hidden'));
+    $('chest-action').addEventListener('click', () => {
+      if (chest.taps > 0 && chest.tier < 2) {
+        chest.taps -= 1;
+        chest.tier += 1;
+        playTone(true);
+        syncChest();
+      } else {
+        state.questsClaimed[chest.key] = true;
+        state.gems += 30;
+        state.boosts += 1;
+        persist();
+        renderTop();
+        renderQuests();
+        renderPath();
+        $('chest-modal').classList.add('hidden');
+        toast('👑 Epic Chest: +30 💎 & 2× XP Boost!');
+      }
+    });
+    $('complete-claim').addEventListener('click', () => { $('complete-modal').classList.add('hidden'); toast('XP claimed!'); });
+
+    $('btn-buy-hearts').addEventListener('click', () => {
+      if (state.gems < 20) { toast('Need 20 gems'); return; }
+      state.gems -= 20; state.hearts = 5; persist(); renderTop(); toast('Hearts refilled!');
+    });
+    $('btn-buy-boost').addEventListener('click', () => {
+      if (state.gems < 30) { toast('Need 30 gems'); return; }
+      state.gems -= 30; state.boosts += 1; persist(); renderTop(); toast('2× XP Boost bought!');
+    });
+    $('btn-more-mistakes').addEventListener('click', () => {
+      const sub = getSubject();
+      const qs = state.mistakes.length ? state.mistakes.slice(0, 5) : makeQuestions(sub, 'Mistakes Drill');
+      startLesson({ id: 'mistakes', title: 'Mistakes Review', xp: 15 }, qs);
+    });
+    $('btn-more-topics').addEventListener('click', () => $('btn-switch-subject').click());
+    $('btn-more-reset').addEventListener('click', () => {
+      state = defaultState();
+      persist();
+      renderTop();
+      renderPath();
+      toast('Progress reset');
+    });
+
+    // Snowflakes
+    const snow = $('snow-layer');
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement('div');
+      d.className = 'snow-dot';
+      const size = 3 + (i % 4);
+      d.style.width = `${size}px`;
+      d.style.height = `${size}px`;
+      d.style.left = `${(i * 6.5) % 100}%`;
+      d.style.animationDuration = `${7 + (i % 6)}s`;
+      d.style.animationDelay = `${-(i % 5)}s`;
+      snow.appendChild(d);
+    }
+
+    $('ai-board').value = state.board;
+    $('ai-grade').value = state.targetGrade;
+    renderTop();
+    renderPath();
   </script>
 </body>
 </html>
