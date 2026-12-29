@@ -1,1620 +1,1602 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#58CC02" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>DuoGCSE — GCSE Study Path</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoGCSE — Personalized GCSE Path</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            canvas: '#F7FBF2',
-            surface: '#FFFFFF',
-            ink: '#1D291C',
-            secondary: '#4B5B4A',
-            muted: '#7A8C79',
-            line: '#DCE8D6',
-            brand: '#58CC02',
-            'brand-hover': '#46A302',
-            'brand-dark': '#46A302',
-          },
-          boxShadow: {
-            card: '0 2px 0 rgba(220, 232, 214, 0.9), 0 4px 12px rgba(29, 41, 28, 0.04)',
-            elevated: '0 14px 32px -8px rgba(29, 41, 28, 0.14), 0 4px 12px -2px rgba(29, 41, 28, 0.06)',
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    html, body {
-      overflow-x: clip;
-      max-width: 100%;
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .duo-btn { transition: transform 0.08s ease, filter 0.15s ease; }
+    .duo-btn:active { transform: translateY(3px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Duolingo-style 3D extruded circular path nodes */
+    .duo-node {
+      position: relative;
+      width: 78px;
+      height: 70px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.09s ease, filter 0.15s ease;
     }
-    body {
-      background: #F7FBF2;
-      color: #1D291C;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: env(safe-area-inset-bottom);
-      touch-action: pan-y;
-    }
-    button, a, [role="button"], .path-node-btn, #study-card-box {
-      touch-action: manipulation;
-    }
-    .cloze-blank {
-      display: inline-block;
-      min-width: 72px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 2px dashed #58CC02;
-      background: #F1FCE7;
-      color: #46A302;
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      margin: 0 3px;
-    }
-    .cloze-revealed {
-      display: inline-block;
-      padding: 0 8px;
-      border-radius: 8px;
-      border: 2px solid #A5E86A;
-      background: #E5FAD1;
-      color: #2D6A00;
-      font-weight: 700;
-      margin: 0 3px;
-    }
-    .duo-btn {
-      box-shadow: 0 4px 0 #46A302;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-    .duo-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #46A302;
-    }
-    .path-node-btn {
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
-    }
-    .path-node-btn:hover { transform: translateY(-3px) scale(1.06); }
-    .path-node-btn:active { transform: translateY(2px) scale(0.96); }
-    .path-node-current { animation: duo-pulse 2s infinite ease-in-out; }
-    @keyframes duo-pulse {
-      0%, 100% { box-shadow: 0 6px 0 #46A302, 0 0 0 0 rgba(88, 204, 2, 0.45); }
-      50% { box-shadow: 0 6px 0 #46A302, 0 0 0 12px rgba(88, 204, 2, 0); }
-    }
-    @keyframes fade-slide-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .tab-animate { animation: fade-slide-in 0.22s ease-out; }
-    @keyframes modal-pop {
-      from { opacity: 0; transform: scale(0.92) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-pop { animation: modal-pop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @keyframes xp-float {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
-      30% { opacity: 1; transform: translate(-50%, -24px) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
-    }
-    .xp-burst {
-      position: fixed;
-      z-index: 90;
+    .duo-node::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: -9px;
+      height: 22px;
+      border-radius: 9999px;
+      z-index: -1;
       pointer-events: none;
-      font-weight: 800;
-      font-size: 16px;
-      color: #58CC02;
-      text-shadow: 0 2px 0 #FFFFFF, 0 3px 8px rgba(70, 163, 2, 0.35);
-      animation: xp-float 0.95s ease-out forwards;
     }
-    @keyframes flame-flicker {
-      0%, 100% { transform: scale(1) rotate(-3deg); }
-      50% { transform: scale(1.15) rotate(3deg); }
+    .duo-node::after {
+      content: "";
+      position: absolute;
+      inset: 5px 10px auto 10px;
+      height: 15px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04));
+      pointer-events: none;
     }
-    .flame-anim { display: inline-block; animation: flame-flicker 1.4s infinite ease-in-out; }
-    .dot-live { box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.28); }
+    .duo-node:active { transform: translateY(6px); }
+    .duo-node-done { background: #58CC02; box-shadow: 0 7px 0 #3E9400, 0 14px 20px rgba(0, 0, 0, 0.5); color: #fff; }
+    .duo-node-done::before { background: #2D6D00; }
+    .duo-node-active { background: #58CC02; box-shadow: 0 7px 0 #3E9400, 0 14px 24px rgba(88, 204, 2, 0.38); color: #fff; }
+    .duo-node-active::before { background: #2D6D00; }
+    .duo-node-locked { background: #334650; box-shadow: 0 7px 0 #1C2930, 0 10px 14px rgba(0, 0, 0, 0.45); color: #7C929E; }
+    .duo-node-locked::before { background: #162127; }
+    .duo-node-gold { background: #FFC800; box-shadow: 0 7px 0 #C49300, 0 14px 22px rgba(255, 200, 0, 0.35); color: #1E293B; }
+    .duo-node-gold::before { background: #946E00; }
+    .duo-node-stars {
+      display: flex;
+      gap: 3px;
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    /* Duolingo-style 3D option cards & floating START pill */
+    .duo-option {
+      border-bottom-width: 4px;
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .duo-option:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .duo-start-pill {
+      position: relative;
+      background: #58CC02;
+      color: #fff;
+      box-shadow: 0 4px 0 #3E9400, 0 8px 16px rgba(0, 0, 0, 0.35);
+    }
+    .duo-start-pill::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px;
+      height: 12px;
+      background: #58CC02;
+      border-radius: 2px;
+    }
+    .duo-nav-active {
+      background: #131F24;
+      border: 2px solid #2C4A58;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    @keyframes chestPop {
+      0% { transform: scale(0.7) rotate(-10deg); }
+      45% { transform: scale(1.2) rotate(8deg); }
+      75% { transform: scale(0.95) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.34); opacity: 0; }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .chest-pop { animation: chestPop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-9deg) scale(1.06); }
+      45% { transform: rotate(9deg) scale(1.1); }
+      70% { transform: rotate(-5deg) scale(1.04); }
+    }
+    @keyframes sparkleFloat {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translate(var(--dx, 0px), var(--dy, -46px)) scale(1.25); opacity: 0; }
+    }
+    .chest-shake { animation: chestShake 0.45s ease-in-out; }
+    .sparkle-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      animation: sparkleFloat 0.75s ease-out forwards;
+      pointer-events: none;
+    }
+    .pulse-ring { animation: pulseRing 1.4s ease-out infinite; }
+    .float-soft { animation: floatSoft 2.8s ease-in-out infinite; }
+
+    /* Reference-matched dark Duolingo surfaces & snow/star accents */
+    .duo-snow-bg {
+      background-color: #0D171D;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(255,255,255,0.22) 0 2px, transparent 3px),
+        radial-gradient(circle at 86% 24%, rgba(255,255,255,0.18) 0 2.5px, transparent 3px),
+        radial-gradient(circle at 28% 58%, rgba(255,255,255,0.16) 0 2px, transparent 3px),
+        radial-gradient(circle at 78% 76%, rgba(255,255,255,0.2) 0 2px, transparent 3px);
+    }
+    .duo-banner-card {
+      position: relative;
+      border-radius: 20px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.42);
+    }
+    .duo-banner-card::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 14px;
+      right: 14px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #E2F1F8;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    .duo-chest-box {
+      position: relative;
+      width: 96px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #E8B56A 0%, #C8893D 100%);
+      box-shadow: 0 7px 0 #7E4E1B, 0 12px 20px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .duo-chest-box.locked {
+      background: linear-gradient(180deg, #43545E 0%, #2C3A42 100%);
+      box-shadow: 0 7px 0 #1A2329;
+      opacity: 0.72;
+    }
   </style>
 </head>
-<body class="bg-canvas text-ink font-sans min-h-screen flex flex-col">
+<body class="duo-snow-bg text-[#F1F5F9] min-h-screen pb-24 selection:bg-[#58CC02]/30">
 
-  <!-- ERROR BANNER -->
-  <div id="err-banner" class="hidden fixed top-16 inset-x-4 z-50 bg-rose-50 border-2 border-rose-300 text-rose-800 text-xs font-semibold px-4 py-2.5 rounded-xl shadow-elevated"></div>
-
-  <!-- HEADER -->
-  <header class="bg-surface/95 backdrop-blur-md border-b-2 border-line sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-brand duo-btn text-white font-extrabold text-base flex items-center justify-center shrink-0">G</div>
-        <span class="font-extrabold text-[16px] tracking-tight">DuoGCSE</span>
-      </div>
-
-      <nav class="hidden md:flex items-center p-1 bg-[#F1FCE7] border-2 border-line rounded-2xl gap-1">
-        <button type="button" data-tab="path" class="nav-btn px-4 py-1.5 text-xs font-semibold rounded-xl bg-white text-ink shadow-sm">Path</button>
-        <button type="button" data-tab="cards" class="nav-btn px-4 py-1.5 text-xs font-medium rounded-xl text-secondary">Cards</button>
-        <button type="button" data-tab="ai" class="nav-btn px-4 py-1.5 text-xs font-medium rounded-xl text-secondary">AI</button>
-        <button type="button" data-tab="more" class="nav-btn px-4 py-1.5 text-xs font-medium rounded-xl text-secondary">More</button>
-      </nav>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="flex items-center gap-1.5 px-3 py-1.5 bg-[#FFF8DB] border-2 border-[#FFE066] rounded-full text-xs shadow-sm">
-          <span class="flame-anim">🔥</span>
-          <span class="text-[#B37400] font-extrabold tabular-nums" id="hdr-streak">0d</span>
-          <span class="text-[#E5C100]">·</span>
-          <span class="text-[#46A302] font-extrabold tabular-nums" id="hdr-xp">0 XP</span>
-        </div>
-        <button type="button" id="open-api-modal" class="flex items-center gap-2 px-3 py-1.5 bg-white hover:bg-[#F1FCE7] border-2 border-line rounded-full text-xs font-bold shadow-sm">
-          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-          <span id="api-status-text" class="text-secondary hidden sm:inline">API Key</span>
+  <!-- Top Duolingo-style Header & Subject Strip -->
+  <header class="sticky top-0 z-30 bg-[#0D171D]/95 backdrop-blur border-b-2 border-[#1E2E36]">
+    <div class="max-w-xl mx-auto px-4 pt-3 pb-2 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <button id="btn-course-picker" type="button" class="flex items-center gap-2.5 min-w-0 text-left duo-btn">
+          <div id="course-flag" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 bg-[#1CB0F6]">💻</div>
+          <div class="min-w-0">
+            <div id="course-name" class="text-sm font-black text-white truncate">Computer Science</div>
+            <div id="course-meta" class="text-[10px] font-bold text-[#94A3B8] truncate">AQA · Target 8</div>
+          </div>
         </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="px-2.5 py-1 rounded-full bg-[#2B2412] border border-[#6B5418] text-[#FACC15] text-xs font-black">🔥 <span id="stat-streak">0</span></div>
+          <div class="px-2.5 py-1 rounded-full bg-[#102A3A] border border-[#1E5270] text-[#38BDF8] text-xs font-black">💎 <span id="stat-gems">120</span></div>
+          <div class="px-2.5 py-1 rounded-full bg-[#33131E] border border-[#7A233D] text-[#FB7185] text-xs font-black">❤️ <span id="stat-hearts">5</span></div>
+        </div>
       </div>
     </div>
-
-    <nav class="md:hidden flex border-t border-line bg-[#F1FCE7]/80 px-2 py-1.5 gap-1">
-      <button type="button" data-tab="path" class="nav-btn flex-1 py-1.5 text-xs font-semibold rounded-xl bg-white text-ink shadow-sm">Path</button>
-      <button type="button" data-tab="cards" class="nav-btn flex-1 py-1.5 text-xs font-medium rounded-xl text-secondary">Cards</button>
-      <button type="button" data-tab="ai" class="nav-btn flex-1 py-1.5 text-xs font-medium rounded-xl text-secondary">AI</button>
-      <button type="button" data-tab="more" class="nav-btn flex-1 py-1.5 text-xs font-medium rounded-xl text-secondary">More</button>
-    </nav>
   </header>
 
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full text-xs font-bold bg-ink text-white shadow-elevated"></div>
-
-  <!-- FLOATING SETTINGS BUTTON -->
-  <button
-    type="button"
-    id="btn-floating-settings"
-    aria-label="Open Settings and Auto-Sync"
-    title="Settings & Auto-Sync"
-    class="fixed bottom-5 right-5 z-40 w-13 h-13 p-3.5 rounded-full bg-surface hover:bg-[#F1FCE7] border-2 border-line text-ink shadow-elevated flex items-center justify-center transition active:scale-95"
-  >
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#46A302]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"></circle>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-    </svg>
-  </button>
-
-  <!-- QUICK SETTINGS & AUTO-SYNC MODAL -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-md p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-line pb-3">
-        <div>
-          <h3 class="text-base font-extrabold text-ink">Settings &amp; Auto-Sync</h3>
-          <p class="text-[11px] text-muted">Link a room ID to sync progress across devices</p>
-        </div>
-        <button type="button" id="close-settings-modal" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
-      </div>
-
-      <div class="space-y-2.5 bg-[#F7FBF2] border-2 border-line rounded-2xl p-3.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-ink">Auto-Sync Room</span>
-          <span id="modal-sync-status" class="text-[11px] font-bold text-[#46A302]">Connecting...</span>
-        </div>
-        <div class="flex gap-2">
-          <input id="modal-sync-room-input" type="text" placeholder="e.g. my-gcse-room" class="flex-1 bg-white border-2 border-line rounded-xl px-3 py-2 font-mono text-xs" />
-          <button type="button" id="modal-save-room" class="px-3.5 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold shrink-0">Link</button>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" id="modal-force-sync" class="flex-1 py-2 rounded-xl bg-white hover:bg-[#E5FAD1] border-2 border-[#A5E86A] text-[#2D6A00] text-xs font-extrabold">Sync Now</button>
-          <button type="button" id="modal-copy-sync" class="flex-1 py-2 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-ink text-xs font-bold">Copy Code</button>
-        </div>
-        <textarea id="modal-sync-code-input" rows="2" placeholder="Paste sync code here to merge..." class="w-full bg-white border-2 border-line rounded-xl px-3 py-2 font-mono text-[11px]"></textarea>
-        <button type="button" id="modal-apply-sync" class="w-full py-2 rounded-xl bg-ink text-white text-xs font-extrabold">Apply Pasted Code</button>
-      </div>
-
-      <div class="space-y-2 bg-[#F7FBF2] border-2 border-line rounded-2xl p-3.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-ink">Gemini API Key</span>
-          <span id="modal-api-status" class="text-[11px] font-bold text-rose-500">Not set</span>
-        </div>
-        <div class="flex gap-2">
-          <input id="modal-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 bg-white border-2 border-line rounded-xl px-3 py-2 font-mono text-xs" />
-          <button type="button" id="modal-save-api-key" class="px-3.5 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold shrink-0">Save Key</button>
-        </div>
-      </div>
-
-      <div class="flex gap-2">
-        <button type="button" id="modal-open-guide" class="flex-1 py-2.5 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-extrabold">Tutorial Guide</button>
-        <button type="button" id="modal-open-more" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-ink text-xs font-bold">Open More Tab</button>
-      </div>
-    </div>
-  </div>
-
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
-
-    <!-- TAB 1: PATH -->
-    <section id="tab-path" class="tab-panel space-y-5">
-      <div id="streak-restore-banner" class="hidden bg-[#FFF8DB] border-2 border-[#FFE066] rounded-3xl shadow-card p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl">💔</span>
-            <div>
-              <h3 class="text-sm font-extrabold text-[#B37400]">Streak Broken! Restore your <span id="restore-target-days">0</span>-day streak</h3>
-              <p class="text-[11px] font-semibold text-[#8A5A00]">Earn <strong id="restore-xp-needed">100</strong> XP today through heavy revision (steps, cards, or focus sessions) to earn it back.</p>
-            </div>
-          </div>
-          <span id="restore-progress-label" class="px-3 py-1 rounded-full bg-white border border-[#FFE066] text-[#B37400] text-xs font-extrabold tabular-nums">0 / 100 XP</span>
-        </div>
-        <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-[#FFE066]">
-          <div id="restore-progress-bar" class="h-full bg-[#FF9600] rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Active Quest Realm</span>
-            <h1 id="realm-title" class="text-2xl font-extrabold text-ink mt-0.5">Computer Science</h1>
-            <p class="text-xs text-secondary mt-0.5">Complete each Mock Exams step to earn +25 XP and lock in mark schemes.</p>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" id="btn-ai-plan" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">AI Plan Steps</button>
-            <button type="button" id="btn-reset-steps" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-secondary text-xs font-bold">Reset</button>
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+    <!-- PATH -->
+    <section id="view-path" class="space-y-5">
+      <!-- Sticky-style Unit Banner -->
+      <div id="unit-banner" class="duo-banner-card p-4 text-white flex items-center justify-between gap-3 bg-[#1CB0F6]">
+        <div class="min-w-0 relative z-10 flex items-center gap-3">
+          <button id="btn-banner-topics" type="button" class="w-9 h-9 rounded-xl bg-black/20 hover:bg-black/30 flex items-center justify-center text-lg font-black shrink-0 duo-btn" title="Browse Topics">←</button>
+          <div class="min-w-0">
+            <div id="unit-kicker" class="text-[11px] font-black uppercase tracking-wider opacity-90">SECTION 1, UNIT 1</div>
+            <div id="unit-title" class="text-base font-black truncate">Algorithms &amp; Computational Thinking</div>
           </div>
         </div>
-        <div id="realm-pills" class="flex gap-2 overflow-x-auto pb-1"></div>
+        <button id="btn-ai-personalize" type="button" class="relative z-10 px-3 py-2 rounded-2xl bg-black/25 hover:bg-black/35 text-xs font-black whitespace-nowrap duo-btn">
+          ✨ AI Personalize
+        </button>
       </div>
 
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h2 class="text-base font-extrabold text-ink">Mock Exams Trail</h2>
-            <p id="path-progress" class="text-xs font-semibold text-muted">0 / 5 steps completed</p>
-          </div>
-          <span id="path-pct" class="px-3 py-1 rounded-full bg-[#F1FCE7] border border-[#A5E86A] text-[#46A302] text-xs font-extrabold tabular-nums">0%</span>
+      <!-- AI Plan Summary Bar -->
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8]">AI Study Plan</div>
+          <div id="plan-summary" class="text-xs font-bold text-[#CBD5E1] truncate">AQA Grade 8 · Balanced GCSE path</div>
         </div>
-        <div class="relative w-full h-[500px] mx-auto max-w-md">
-          <svg id="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
-          <div id="path-nodes-layer" class="relative z-10 w-full h-full"></div>
-        </div>
+        <button id="btn-add-steps" type="button" class="px-3.5 py-2 rounded-xl bg-[#58CC02] text-white text-xs font-black whitespace-nowrap duo-btn shadow-[0_3px_0_#3E9400]">
+          +3 Steps
+        </button>
       </div>
+
+      <!-- Snake Path Units -->
+      <div id="path-container" class="space-y-5"></div>
     </section>
 
-    <!-- TAB 2: CARDS -->
-    <section id="tab-cards" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between bg-surface border-2 border-line rounded-2xl p-2 shadow-card">
-        <div class="flex gap-1">
-          <button type="button" id="fc-view-decks" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-ink">Decks</button>
-          <button type="button" id="fc-view-study" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Study</button>
-          <button type="button" id="fc-view-manage" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Add / Edit</button>
+    <!-- QUESTS -->
+    <section id="view-quests" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-[#58CC02] to-[#3A9A00] rounded-3xl p-5 text-white flex items-center justify-between">
+        <div>
+          <div class="text-xs font-black uppercase tracking-wider opacity-90">Daily Quests</div>
+          <div class="text-xl font-black">Hit your GCSE targets</div>
         </div>
+        <div class="text-4xl float-soft">🎯</div>
       </div>
+      <div id="quests-container" class="space-y-3"></div>
+    </section>
 
-      <div id="fc-decks-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-      <div id="fc-study-panel" class="hidden max-w-xl mx-auto space-y-4">
-        <div class="flex items-center justify-between text-xs">
-          <select id="study-deck-select" class="bg-white border-2 border-line rounded-xl px-3 py-1.5 font-bold text-ink"></select>
-          <span class="font-bold text-secondary"><span id="study-remaining">0</span> left</span>
-        </div>
-        <div id="study-card-box" class="bg-surface border-2 border-line rounded-3xl shadow-card min-h-[260px] p-7 flex flex-col justify-between cursor-pointer select-none">
-          <div class="flex justify-between text-xs">
-            <span id="study-card-subj" class="font-extrabold text-brand">Subject</span>
-            <span id="study-card-type" class="px-2 py-0.5 rounded-lg bg-[#F1FCE7] text-[10px] font-bold uppercase text-secondary">Q&amp;A</span>
-          </div>
-          <div class="my-6 text-center space-y-4">
-            <div id="study-front" class="text-lg font-bold text-ink leading-relaxed"></div>
-            <div id="study-back" class="hidden text-sm font-semibold text-[#2D6A00] bg-[#E5FAD1] border-2 border-[#A5E86A] rounded-2xl p-4 whitespace-pre-wrap"></div>
-          </div>
-          <div id="study-hint" class="text-center text-xs font-semibold text-muted">Tap card to reveal answer</div>
-        </div>
-        <div id="study-show-wrap" class="flex justify-center">
-          <button type="button" id="study-show-btn" class="px-8 py-3 rounded-2xl bg-brand duo-btn text-white text-sm font-extrabold">Show Answer</button>
-        </div>
-        <div id="study-rate-controls" class="hidden grid grid-cols-4 gap-2">
-          <button type="button" data-q="1" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-rose-200 text-rose-600 text-xs font-extrabold">Again</button>
-          <button type="button" data-q="2" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-amber-200 text-amber-600 text-xs font-extrabold">Hard</button>
-          <button type="button" data-q="3" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">Good</button>
-          <button type="button" data-q="4" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-sky-600 text-xs font-extrabold">Easy</button>
-        </div>
+    <!-- LEAGUES -->
+    <section id="view-leagues" class="hidden space-y-4">
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 text-center space-y-1.5">
+        <div class="text-4xl">🛡️</div>
+        <div class="text-lg font-black text-white">Ruby League</div>
+        <div class="text-xs font-bold text-[#94A3B8]">Top 5 promote · Earn XP from lessons &amp; topic games</div>
       </div>
+      <div id="league-container" class="bg-[#131F24] border-2 border-[#243740] rounded-3xl divide-y divide-[#243740] overflow-hidden"></div>
+    </section>
 
-      <div id="fc-manage-panel" class="hidden space-y-4">
-        <form id="card-form" class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-ink">Add New Flashcard</h3>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="cf-subject" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
-            <select id="cf-type" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold">
-              <option value="qa">Standard Q&amp;A</option>
-              <option value="cloze">Cloze {{c1::answer}}</option>
+    <!-- PRACTICE & AI COACH -->
+    <section id="view-practice" class="hidden space-y-4">
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
+        <div class="text-xs font-black uppercase tracking-wider text-[#38BDF8]">AI Coach &amp; Drills</div>
+        <div class="text-lg font-black text-white">Personalize Your GCSE Revision</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-[#94A3B8]">Exam Board</label>
+            <select id="ai-board" class="mt-1 w-full px-3 py-2 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white">
+              <option>AQA</option>
+              <option>Edexcel</option>
+              <option>OCR</option>
+              <option>WJEC</option>
             </select>
           </div>
-          <textarea id="cf-front" rows="2" required placeholder="Front / Question..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
-          <textarea id="cf-back" rows="2" placeholder="Back / Answer..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Save Card</button>
-        </form>
-        <div id="manage-cards-list" class="space-y-2"></div>
+          <div>
+            <label class="text-[11px] font-bold text-[#94A3B8]">Target Grade</label>
+            <select id="ai-grade" class="mt-1 w-full px-3 py-2 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white">
+              <option>9</option>
+              <option selected>8</option>
+              <option>7</option>
+              <option>6</option>
+              <option>5</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-[#94A3B8]">Weak Topics / Focus Areas</label>
+          <input id="ai-weak-topics" type="text" placeholder="e.g. Recursion, Osmosis, Electrolysis, Quadratics" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white focus:outline-none focus:border-[#58CC02]" />
+        </div>
+        <button id="btn-run-ai-coach" type="button" class="w-full py-3 rounded-2xl bg-[#1CB0F6] text-white text-xs font-black duo-btn shadow-[0_4px_0_#0F8AC7]">
+          ✨ Generate Personalized Path &amp; Questions
+        </button>
+        <div id="ai-coach-status" class="text-xs font-semibold text-[#94A3B8]"></div>
+      </div>
+
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
+        <div class="text-xs font-black uppercase tracking-wider text-[#FACC15]">Topic Mini-Games</div>
+        <div class="grid grid-cols-3 gap-2">
+        <button id="btn-game-match" type="button" class="p-3 rounded-2xl bg-[#102A3A] border-2 border-[#1E5270] text-left duo-btn">
+          <div class="text-lg">⚡</div>
+          <div class="text-xs font-black mt-1">Match</div>
+        </button>
+        <button id="btn-game-tf" type="button" class="p-3 rounded-2xl bg-[#2B2412] border-2 border-[#6B5418] text-left duo-btn">
+          <div class="text-lg">🎯</div>
+          <div class="text-xs font-black mt-1">True/False</div>
+        </button>
+        <button id="btn-game-scramble" type="button" class="p-3 rounded-2xl bg-[#28193B] border-2 border-[#5D378A] text-left duo-btn">
+          <div class="text-lg">🔤</div>
+          <div class="text-xs font-black mt-1">Scramble</div>
+        </button>
+      </div>
       </div>
     </section>
 
-    <!-- TAB 3: AI -->
-    <section id="tab-ai" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card flex flex-col h-[500px] overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
-          <h2 class="text-sm font-extrabold">AI GCSE Tutor</h2>
-          <button type="button" id="ai-clear-chat" class="text-xs font-bold text-secondary hover:text-ink">Clear</button>
+    <!-- MORE (Shop + Settings) -->
+    <section id="view-more" class="hidden space-y-4">
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider text-[#38BDF8]">Shop</div>
+            <div class="text-lg font-black text-white">Power-ups &amp; Refills</div>
+          </div>
+          <div class="px-3 py-1 rounded-full bg-[#102A3A] border border-[#1E5270] text-[#38BDF8] text-xs font-black">
+            💎 <span id="shop-gems">120</span>
+          </div>
         </div>
-        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F7FBF2]">
-          <div class="bg-white border-2 border-line rounded-2xl p-3 text-xs text-secondary max-w-[90%]">Ask any GCSE question or paste an answer for mark-scheme feedback!</div>
-        </div>
-        <form id="ai-chat-form" class="p-3 border-t border-line flex gap-2 bg-white">
-          <input id="ai-chat-input" type="text" required placeholder="Ask your tutor..." class="flex-1 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
-          <button type="submit" id="ai-chat-send" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Send</button>
-        </form>
-      </div>
-
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
-        <h2 class="text-sm font-extrabold">AI Flashcard Generator</h2>
-        <select id="gen-subject" class="w-full bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
-        <textarea id="gen-input" rows="4" placeholder="Enter a topic or paste revision notes..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
-        <button type="button" id="btn-gen-cards" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Generate 3 Flashcards</button>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" id="btn-gen-summary" class="py-2 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-bold">Bullet Summary</button>
-          <button type="button" id="btn-gen-quiz" class="py-2 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-bold">3-Q Mini Mock</button>
-        </div>
-        <pre id="gen-out" class="hidden bg-[#F7FBF2] border-2 border-line rounded-2xl p-3 font-sans text-xs whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
-      </div>
-    </section>
-
-    <!-- TAB 4: MORE -->
-    <section id="tab-more" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
-          <div class="flex items-center justify-between">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#0B1218] border border-[#243740]">
             <div>
-              <h2 class="text-sm font-extrabold">Focus Timer</h2>
-              <p id="pomo-status" class="text-xs font-semibold text-brand">Ready</p>
+              <div class="text-xs font-black">❤️ Heart Refill</div>
+              <div class="text-[11px] text-[#94A3B8]">Restore all 5 hearts</div>
             </div>
-            <div class="flex p-1 bg-[#F1FCE7] rounded-xl gap-1">
-              <button type="button" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white shadow-sm">25m</button>
-              <button type="button" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-secondary">5m</button>
+            <button id="shop-hearts" type="button" class="px-3.5 py-2 rounded-xl bg-[#58CC02] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#46A302]">30 💎</button>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#0B1218] border border-[#243740]">
+            <div>
+              <div class="text-xs font-black">🧊 Streak Freeze (<span id="inv-freeze">0</span>)</div>
+              <div class="text-[11px] text-[#94A3B8]">Protect your streak</div>
             </div>
+            <button id="shop-freeze" type="button" class="px-3.5 py-2 rounded-xl bg-[#1CB0F6] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#0F8AC7]">50 💎</button>
           </div>
-          <div class="text-center py-1"><span id="pomo-timer" class="font-mono text-5xl font-bold tabular-nums">25:00</span></div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="pomo-start" class="py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Start</button>
-            <button type="button" id="pomo-pause" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-secondary">Pause</button>
-            <button type="button" id="pomo-reset" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-muted">Reset</button>
-          </div>
-        </div>
-
-        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
-          <h2 class="text-sm font-extrabold">Preferences &amp; Quick Log</h2>
-          <label class="flex items-center justify-between text-xs font-semibold text-secondary cursor-pointer">
-            <span>Include Economics (OCR J205)</span>
-            <input id="toggle-econ" type="checkbox" class="accent-[#58CC02] w-4 h-4" />
-          </label>
-          <div class="flex gap-2">
-            <button type="button" id="btn-log-15m" class="flex-1 py-2.5 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">+15m (+15 XP)</button>
-            <button type="button" id="btn-checkin-streak" class="flex-1 py-2.5 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-extrabold">+1 Streak 🔥</button>
-          </div>
-          <button type="button" id="btn-sim-lost-streak" class="w-full py-2 rounded-xl bg-white hover:bg-rose-50 border-2 border-line text-muted hover:text-rose-600 text-[11px] font-bold">Test Streak Restore Challenge</button>
-        </div>
-      </div>
-
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-extrabold">Device Sync</h2>
-            <p class="text-[11px] text-muted">Auto-syncs across devices using your Sync Room ID, or use a manual code fallback.</p>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" id="btn-copy-sync" class="px-3.5 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Copy Sync Code</button>
-            <button type="button" id="btn-open-import-sync" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-ink text-xs font-bold">Paste Code</button>
-          </div>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2 pt-1">
-          <input id="sync-room-input" type="text" placeholder="Sync Room ID (e.g. my-gcse-room)" class="flex-1 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 font-mono text-xs" />
-          <button type="button" id="btn-save-room" class="px-4 py-2 rounded-xl bg-[#F1FCE7] hover:bg-[#E5FAD1] border-2 border-[#A5E86A] text-[#2D6A00] text-xs font-extrabold shrink-0">Link Room</button>
-          <button type="button" id="btn-force-sync" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-ink text-xs font-bold shrink-0">Sync Now</button>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
-          <span id="sync-status-label">Auto-sync: Connecting...</span>
-          <span id="sync-user-id" class="font-mono break-all"></span>
-        </div>
-        <div id="sync-import-box" class="hidden space-y-2 pt-2 border-t border-line">
-          <textarea id="sync-code-input" rows="3" placeholder="Paste sync code from your other device..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 font-mono text-[11px]"></textarea>
-          <div class="flex gap-2">
-            <button type="button" id="btn-apply-sync" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Apply Sync</button>
-            <button type="button" id="btn-cancel-sync" class="px-3.5 py-2 rounded-xl border-2 border-line text-xs font-bold text-secondary">Cancel</button>
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-[#0B1218] border border-[#243740]">
+            <div>
+              <div class="text-xs font-black">🚀 XP Boost (<span id="inv-boost">0</span>)</div>
+              <div class="text-[11px] text-[#94A3B8]">+15 XP on next lesson</div>
+            </div>
+            <button id="shop-boost" type="button" class="px-3.5 py-2 rounded-xl bg-[#FF9600] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#D17A00]">40 💎</button>
           </div>
         </div>
       </div>
 
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
-        <h2 class="text-sm font-extrabold">Weakness Log</h2>
-        <form id="weak-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="weak-topic-input" type="text" required placeholder="Missed topic from mock..." class="sm:col-span-6 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
-          <select id="weak-subj-input" class="sm:col-span-4 bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
-          <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Add</button>
-        </form>
-        <div id="weak-list" class="space-y-2"></div>
-      </div>
-
-      <!-- FAKE LEADERBOARD & LEAGUES -->
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Weekly League</span>
-            <h2 id="lb-league-name" class="text-lg font-extrabold text-ink">Bronze League</h2>
-            <p id="lb-next-tier" class="text-xs font-semibold text-muted">Earn 150 XP to reach Silver League</p>
-          </div>
-          <span id="lb-my-rank-pill" class="px-3.5 py-1.5 rounded-full bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-extrabold tabular-nums">Rank #--</span>
+      <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-5 space-y-3">
+        <div class="text-xs font-black uppercase tracking-wider text-[#94A3B8]">Settings</div>
+        <div class="text-base font-black text-white">Gemini API Key</div>
+        <input id="cfg-api-key" type="password" placeholder="AIzaSy... (optional for live AI)" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-xs font-bold text-white focus:outline-none focus:border-[#58CC02]" />
+        <div class="flex gap-2">
+          <button id="btn-save-cfg" type="button" class="flex-1 py-2.5 rounded-2xl bg-[#58CC02] text-white text-xs font-extrabold duo-btn shadow-[0_3px_0_#46A302]">Save Key</button>
+          <button id="btn-reset-all" type="button" class="px-4 py-2.5 rounded-2xl bg-[#33131E] border border-[#7A233D] text-[#FB7185] text-xs font-extrabold duo-btn">Reset All</button>
         </div>
-        <div class="w-full h-2.5 bg-[#F1FCE7] rounded-full overflow-hidden border border-line">
-          <div id="lb-league-bar" class="h-full bg-brand rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div id="lb-list" class="space-y-2"></div>
       </div>
     </section>
   </main>
 
-  <!-- STEP RUNNER DRAWER -->
-  <div id="step-drawer" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-md p-6 space-y-4">
-      <div class="flex items-start justify-between">
+  <!-- Single Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0D171D]/95 backdrop-blur border-t-2 border-[#1E2E36]">
+    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1 px-2 py-2">
+      <button data-view="path" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-black text-[#7CE02A] duo-nav-active">
+        <span class="text-lg leading-none mb-0.5">🏠</span><span>Path</span>
+      </button>
+      <button data-view="quests" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
+        <span class="text-lg leading-none mb-0.5">🎯</span><span>Quests</span>
+      </button>
+      <button data-view="leagues" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
+        <span class="text-lg leading-none mb-0.5">🛡️</span><span>Leagues</span>
+      </button>
+      <button data-view="practice" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
+        <span class="text-lg leading-none mb-0.5">✨</span><span>AI Coach</span>
+      </button>
+      <button data-view="more" type="button" class="nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] font-bold text-[#7C929E]">
+        <span class="text-lg leading-none mb-0.5">⋯</span><span>More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg bg-[#131F24] border border-[#2C4450]"></div>
+
+  <!-- Course Switcher Modal -->
+  <div id="course-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#131F24] border-t-2 sm:border-2 border-[#243740] rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 space-y-3 max-h-[82vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-[#243740]">
         <div>
-          <span id="drawer-badge" class="text-[11px] font-extrabold uppercase text-brand">Step</span>
-          <h3 id="drawer-title" class="text-lg font-extrabold text-ink">Title</h3>
+          <div class="text-[11px] font-black uppercase tracking-wider text-[#38BDF8]">GCSE Courses</div>
+          <div class="text-lg font-black text-white">Switch Subject</div>
         </div>
-        <button type="button" id="close-drawer" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
+        <button id="course-x" type="button" class="text-[#94A3B8] hover:text-white text-xl font-black px-2">✕</button>
       </div>
-      <p id="drawer-task" class="text-xs text-secondary leading-relaxed bg-[#F7FBF2] border border-line rounded-2xl p-3.5"></p>
-      <textarea id="drawer-notes" rows="3" placeholder="Jot key formula or mark-scheme points..." class="w-full bg-white border-2 border-line rounded-2xl px-3 py-2 text-xs"></textarea>
-      <button type="button" id="drawer-complete" class="w-full py-3 rounded-2xl bg-brand duo-btn text-white text-sm font-extrabold">Mark Complete (+25 XP)</button>
+      <div id="course-list" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- GUIDE MODAL -->
-  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-lg p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-line pb-3">
-        <div>
-          <h3 class="text-base font-extrabold text-ink">DuoGCSE Full Guide</h3>
-          <p class="text-[11px] text-muted">Learn every feature in 30 seconds</p>
-        </div>
-        <button type="button" id="close-guide-btn" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
+  <!-- Topics / Grades Picker Modal (video-matched) -->
+  <div id="topics-modal" class="hidden fixed inset-0 z-50 bg-[#0D171D] flex flex-col">
+    <div class="max-w-xl w-full mx-auto px-4 pt-4 pb-2 flex items-center justify-between border-b border-[#1E2E36]">
+      <button id="topics-x" type="button" class="text-[#94A3B8] hover:text-white text-xl font-black px-2">✕</button>
+      <div id="topics-title" class="text-base font-black text-white">GCSE Topics</div>
+      <button id="topics-search-toggle" type="button" class="text-[#94A3B8] hover:text-white text-lg font-black px-2" title="Search topics">🔍</button>
+    </div>
+    <div id="topics-search-wrap" class="hidden max-w-xl w-full mx-auto px-4 py-2 border-b border-[#1E2E36] bg-[#0B1218]">
+      <input id="topics-search-input" type="text" placeholder="Search topics or steps..." class="w-full px-3.5 py-2 rounded-xl bg-[#131F24] border border-[#243740] text-xs font-bold text-white focus:outline-none focus:border-[#38BDF8]" />
+    </div>
+    <div class="max-w-xl w-full mx-auto grid grid-cols-2 border-b-2 border-[#1E2E36] text-xs font-black uppercase tracking-wider">
+      <button id="topics-tab-grades" type="button" class="py-3 text-[#7C929E] border-b-2 border-transparent">GRADES</button>
+      <button id="topics-tab-topics" type="button" class="py-3 text-[#38BDF8] border-b-2 border-[#38BDF8]">TOPICS</button>
+    </div>
+    <div id="topics-list" class="flex-1 max-w-xl w-full mx-auto px-4 py-4 space-y-3 overflow-y-auto"></div>
+  </div>
+
+  <!-- Loading Splash Overlay -->
+  <div id="loading-splash" class="hidden fixed inset-0 z-50 bg-[#0D171D] flex flex-col items-center justify-center px-6 text-center space-y-4">
+    <div class="w-24 h-24 rounded-3xl bg-[#1A3316] border-2 border-[#58CC02]/50 flex items-center justify-center text-5xl float-soft">🦉</div>
+    <div id="loading-title" class="text-sm font-black uppercase tracking-widest text-[#7C929E]">LOADING GCSE...</div>
+    <div class="text-xs font-bold text-[#94A3B8] max-w-xs">Learners who hit a 50 day streak are <span class="text-[#7CE02A] font-black">9x</span> more likely to finish their course!</div>
+  </div>
+
+  <!-- Chest Modal -->
+  <div id="chest-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-[3px] flex items-center justify-center p-5">
+    <div id="chest-card" class="bg-gradient-to-b from-[#1A2D38] to-[#111C22] border-2 border-[#2D4654] rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
+      <div id="chest-tier" class="inline-block px-3 py-1 rounded-full bg-[#FFC800]/20 border border-[#FFC800]/50 text-[#FFC800] text-[11px] font-black uppercase tracking-wider">COMMON</div>
+      <div class="relative flex items-center justify-center h-24">
+        <div id="chest-sparkles" class="absolute inset-0 pointer-events-none"></div>
+        <div id="chest-icon" class="text-6xl chest-pop select-none relative z-10">🧰</div>
       </div>
-      <div class="flex gap-1.5 overflow-x-auto pb-1">
-        <button type="button" data-g="path" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white shrink-0">Path</button>
-        <button type="button" data-g="cards" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">Cards</button>
-        <button type="button" data-g="ai" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">AI</button>
-        <button type="button" data-g="more" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">More</button>
-        <button type="button" data-g="api" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">API Key</button>
+      <div>
+        <div id="chest-title" class="text-lg font-black text-white">Chest Unlocked!</div>
+        <div id="chest-sub" class="text-xs font-bold text-[#94A3B8]">Tap Upgrade or Claim</div>
       </div>
-      <div id="guide-body" class="text-xs text-secondary leading-relaxed space-y-2.5 min-h-[135px] bg-[#F7FBF2] border border-line rounded-2xl p-4"></div>
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button type="button" id="guide-prev-btn" class="px-4 py-2.5 rounded-xl border-2 border-line text-xs font-bold text-secondary">Back</button>
-        <button type="button" id="guide-next-btn" class="flex-1 py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Next →</button>
+      <div id="chest-items" class="grid grid-cols-2 gap-2.5"></div>
+      <div id="chest-bonus-note" class="text-xs font-extrabold text-[#7CE02A]"></div>
+      <div class="flex gap-2">
+        <button id="chest-upgrade" type="button" class="px-4 py-3 rounded-2xl bg-[#1CB0F6] text-white text-xs font-black duo-btn shadow-[0_4px_0_#0B7BB3]">UPGRADE</button>
+        <button id="chest-ok" type="button" class="flex-1 py-3 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_4px_0_#3E9400]">CLAIM</button>
       </div>
     </div>
   </div>
 
-  <!-- API KEY MODAL -->
-  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-md p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-line pb-3">
-        <h3 class="text-base font-extrabold text-ink">Gemini API Key</h3>
-        <button type="button" id="close-api-modal" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
+  <!-- Duolingo Node Preview Popover -->
+  <div id="node-sheet" class="hidden fixed inset-x-0 bottom-20 z-40 px-4">
+    <div id="node-sheet-card" class="max-w-xl mx-auto bg-[#58CC02] text-white rounded-3xl p-4 shadow-[0_8px_0_#3E9400] flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="node-sheet-kicker" class="text-[10px] font-black uppercase tracking-wider opacity-90">LESSON 1 OF 3</div>
+        <div id="node-sheet-title" class="text-base font-black truncate">Algorithms</div>
       </div>
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+      <button id="node-sheet-start" type="button" class="px-5 py-3 rounded-2xl bg-white text-[#2F7A00] text-xs font-black uppercase tracking-wider duo-btn shadow-[0_4px_0_#CBEF9E] shrink-0">
+        START +25 XP
+      </button>
+    </div>
+  </div>
 
-    window.__duoCloud = {
-      initializeApp,
-      getAuth,
-      signInAnonymously,
-      signInWithCustomToken,
-      onAuthStateChanged,
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      onSnapshot,
-    };
-    if (typeof window.__duoStartApp === 'function') {
-      window.__duoStartApp();
-    }
-  </script>
+  <!-- Full-Screen Lesson Runner -->
+  <div id="lesson-modal" class="hidden fixed inset-0 z-40 bg-[#0B1218] flex flex-col">
+    <div class="max-w-xl w-full mx-auto px-4 pt-4 pb-2 flex items-center gap-3">
+      <button id="lesson-x" type="button" class="text-[#94A3B8] hover:text-white text-xl font-black px-2">✕</button>
+      <div class="flex-1 h-3.5 rounded-full bg-[#1E2E36] overflow-hidden">
+        <div id="lesson-prog" class="h-full bg-[#58CC02] transition-all duration-300 w-0"></div>
+      </div>
+      <div id="lesson-combo" class="hidden px-2.5 py-0.5 rounded-full bg-[#2B2412] border border-[#6B5418] text-[#FACC15] text-xs font-black">COMBO x2</div>
+    </div>
+    <div id="lesson-stage" class="flex-1 max-w-xl w-full mx-auto px-4 py-6 flex flex-col justify-between overflow-y-auto"></div>
+  </div>
+
+  <!-- Mini-Game Modal -->
+  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div id="game-kicker" class="text-[11px] font-black uppercase tracking-wider text-[#38BDF8]">Between-Lesson Game</div>
+          <div id="game-title" class="text-lg font-black text-white">Topic Challenge</div>
+        </div>
+        <button id="game-x" type="button" class="text-[#94A3B8] hover:text-white font-black px-2">✕</button>
+      </div>
+      <div id="game-body" class="space-y-3"></div>
+    </div>
+  </div>
+
   <script>
-    window.addEventListener('error', (e) => {
-      const b = document.getElementById('err-banner');
-      if (b) { b.textContent = 'Error: ' + e.message; b.classList.remove('hidden'); }
+    const $ = (id) => document.getElementById(id);
+    const MAX_HEARTS = 5;
+    const STORAGE_KEY = 'duogcse_one_of_one_v1';
+
+    const SUBJECTS = [
+      {
+        id: 'cs', name: 'Computer Science', icon: '💻', color: '#1CB0F6',
+        term: 'ALGORITHM', wrongTerm: 'COMPILER', scramble: 'BINARY',
+        fact: 'Binary search requires a sorted list and halves the search space each step.',
+        wrongFact: 'Bubble sort is always faster than merge sort on huge lists.',
+        units: [
+          { title: 'Algorithms & Computational Thinking', steps: ['Decomposition', 'Flowcharts', 'Binary Search', 'Trace Tables', 'Unit Checkpoint'] },
+          { title: 'Computer Systems & Memory', steps: ['CPU Fetch-Decode', 'RAM vs ROM', 'Secondary Storage', 'Hexadecimal', 'Systems Exam'] },
+        ],
+        qs: [
+          { prompt: 'Fill in the blank', sentence: 'A step-by-step set of instructions is an ________.', options: ['ALGORITHM', 'REGISTER', 'PROTOCOL'], answer: 'ALGORITHM' },
+          { prompt: 'Exam check', sentence: 'Binary search requires the list to be sorted first.', options: ['True — halves search space', 'False — works unsorted'], answer: 'True — halves search space' },
+          { prompt: 'Fill in the blank', sentence: 'Volatile memory that clears on shutdown is ________.', options: ['RAM', 'ROM', 'SSD'], answer: 'RAM' },
+        ],
+      },
+      {
+        id: 'bio', name: 'Biology', icon: '🧬', color: '#58CC02',
+        term: 'OSMOSIS', wrongTerm: 'MITOSIS', scramble: 'ENZYME',
+        fact: 'Osmosis is water diffusion across a partially permeable membrane.',
+        wrongFact: 'Xylem transports sugars from leaves down to roots.',
+        units: [
+          { title: 'Cell Biology & Transport', steps: ['Eukaryotes', 'Diffusion', 'Osmosis', 'Active Transport', 'Cell Checkpoint'] },
+          { title: 'Bioenergetics & Ecology', steps: ['Photosynthesis', 'Respiration', 'Limiting Factors', 'Food Webs', 'Bio Exam'] },
+        ],
+        qs: [
+          { prompt: 'Fill in the blank', sentence: 'Water movement across a semi-permeable membrane is ________.', options: ['OSMOSIS', 'TRANSPIRATION', 'RESPIRATION'], answer: 'OSMOSIS' },
+          { prompt: 'Exam check', sentence: 'Active transport requires ATP energy.', options: ['True — against gradient', 'False — passive flow'], answer: 'True — against gradient' },
+          { prompt: 'Fill in the blank', sentence: 'Biological catalysts are called ________.', options: ['ENZYMES', 'ANTIBODIES', 'HORMONES'], answer: 'ENZYMES' },
+        ],
+      },
+      {
+        id: 'chem', name: 'Chemistry', icon: '⚗️', color: '#FF9600',
+        term: 'ISOTOPE', wrongTerm: 'POLYMER', scramble: 'IONIC',
+        fact: 'Isotopes share proton count but differ in neutron count.',
+        wrongFact: 'Ionic bonds always share electron pairs between non-metals.',
+        units: [
+          { title: 'Atomic Structure & Bonding', steps: ['Subatomic Particles', 'Isotopes', 'Ionic Bonding', 'Covalent Bonding', 'Bonding Checkpoint'] },
+          { title: 'Quantitative & Energetics', steps: ['Relative Mass', 'Moles', 'Exothermic', 'Endothermic', 'Chem Exam'] },
+        ],
+        qs: [
+          { prompt: 'Fill in the blank', sentence: 'Atoms with different neutron numbers are ________.', options: ['ISOTOPES', 'ALLOTROPES', 'CATALYSTS'], answer: 'ISOTOPES' },
+          { prompt: 'Exam check', sentence: 'Elements in the same group share outer electrons.', options: ['True — similar reactivity', 'False — same mass'], answer: 'True — similar reactivity' },
+          { prompt: 'Fill in the blank', sentence: 'Electrostatic attraction between ions is ________ bonding.', options: ['IONIC', 'COVALENT', 'METALLIC'], answer: 'IONIC' },
+        ],
+      },
+      {
+        id: 'phys', name: 'Physics', icon: '⚛️', color: '#CE82FF',
+        term: 'MOMENTUM', wrongTerm: 'VOLTAGE', scramble: 'CURRENT',
+        fact: 'Momentum equals mass × velocity and is conserved in closed systems.',
+        wrongFact: 'Waves transfer matter from source to receiver.',
+        units: [
+          { title: 'Forces & Motion', steps: ['Scalars & Vectors', 'Velocity-Time', 'Newton’s Laws', 'Momentum', 'Forces Checkpoint'] },
+          { title: 'Electricity & Waves', steps: ['V = I × R', 'Series Circuits', 'Wave Speed', 'EM Spectrum', 'Physics Exam'] },
+        ],
+        qs: [
+          { prompt: 'Fill in the blank', sentence: 'Mass multiplied by velocity equals ________.', options: ['MOMENTUM', 'INERTIA', 'PRESSURE'], answer: 'MOMENTUM' },
+          { prompt: 'Exam check', sentence: 'Series circuits have the same current everywhere.', options: ['True — single loop', 'False — splits'], answer: 'True — single loop' },
+          { prompt: 'Fill in the blank', sentence: 'Wave speed equals frequency × ________.', options: ['WAVELENGTH', 'AMPLITUDE', 'PERIOD'], answer: 'WAVELENGTH' },
+        ],
+      },
+      {
+        id: 'maths', name: 'Maths', icon: '📐', color: '#FF4B4B',
+        term: 'GRADIENT', wrongTerm: 'MEDIAN', scramble: 'HYPOTENUSE',
+        fact: 'Gradient is Δy / Δx along a straight line.',
+        wrongFact: 'Interior angles of a triangle add up to 360°.',
+        units: [
+          { title: 'Algebra & Graphs', steps: ['Expanding Brackets', 'Quadratics', 'Gradients', 'Simultaneous Eq', 'Algebra Checkpoint'] },
+          { title: 'Geometry & Probability', steps: ['Pythagoras', 'SOHCAHTOA', 'Circle Theorems', 'Tree Diagrams', 'Maths Exam'] },
+        ],
+        qs: [
+          { prompt: 'Fill in the blank', sentence: 'Change in y over change in x is the ________.', options: ['GRADIENT', 'INTERCEPT', 'PERIMETER'], answer: 'GRADIENT' },
+          { prompt: 'Exam check', sentence: 'Parallel lines have equal gradients.', options: ['True — same slope', 'False — negative reciprocals'], answer: 'True — same slope' },
+          { prompt: 'Fill in the blank', sentence: 'Longest side of a right triangle is the ________.', options: ['HYPOTENUSE', 'TANGENT', 'RADIUS'], answer: 'HYPOTENUSE' },
+        ],
+      },
+    ];
+
+    const defaultState = () => ({
+      activeSubject: 'cs',
+      board: 'AQA',
+      targetGrade: '8',
+      weakTopics: '',
+      apiKey: '',
+      xp: 0,
+      gems: 120,
+      streak: 0,
+      hearts: MAX_HEARTS,
+      freezes: 0,
+      boosts: 0,
+      lessonsDone: 0,
+      gamesDone: 0,
+      completed: {},
+      claimedChests: [],
+      extraSteps: {},
+      aiQuestions: {},
+      subjectXp: { cs: 0, bio: 0, chem: 0, phys: 0, maths: 0 },
+      xpBoostUntil: 0,
+      gameRot: 0,
     });
 
-    (function () {
-      const $ = (id) => document.getElementById(id);
-      const STORE = {
-        SUBJ: 'duo_subj_v2',
-        CARDS: 'duo_cards_v2',
-        WEAK: 'duo_weak_v2',
-        META: 'duo_meta_v2',
-        PLANS: 'duo_plans_v2',
-        KEY: 'duo_gemini_key',
-        ROOM: 'duo_sync_room_v1',
+    let state = Object.assign(defaultState(), (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    })());
+
+    const persist = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    };
+
+    function toast(msg, bad = false) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-opacity duration-200 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-100 border ${bad ? 'bg-[#450A0A] border-[#991B1B]' : 'bg-[#131F24] border-[#2C4450]'}`;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+    }
+
+    function playTone(ok = true) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(ok ? 587 : 220, ctx.currentTime);
+        if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch {}
+    }
+
+    const getSubject = () => SUBJECTS.find((s) => s.id === state.activeSubject) || SUBJECTS[0];
+
+    function renderTop() {
+      const sub = getSubject();
+      $('course-flag').textContent = sub.icon;
+      $('course-flag').style.background = sub.color;
+      $('course-name').textContent = sub.name;
+      $('course-meta').textContent = `${state.board} · Target ${state.targetGrade}`;
+      $('stat-streak').textContent = state.streak;
+      $('stat-gems').textContent = state.gems;
+      $('stat-hearts').textContent = state.hearts;
+      $('shop-gems').textContent = state.gems;
+      $('inv-freeze').textContent = state.freezes;
+      $('inv-boost').textContent = state.boosts;
+
+      $('unit-banner').style.background = sub.color;
+      const u0 = sub.units[0];
+      $('unit-kicker').textContent = 'SECTION 1, UNIT 1';
+      $('unit-title').textContent = u0.title;
+      $('plan-summary').textContent = state.weakTopics
+        ? `${state.board} Grade ${state.targetGrade} · Focus: ${state.weakTopics}`
+        : `${state.board} Grade ${state.targetGrade} · Balanced GCSE path`;
+    }
+
+    function selectSubject(id) {
+      state.activeSubject = id;
+      persist();
+      renderTop();
+      renderPath();
+      $('course-modal').classList.add('hidden');
+    }
+
+    function openCourseModal() {
+      const sub = getSubject();
+      $('course-list').innerHTML = SUBJECTS.map((s) => {
+        const active = s.id === sub.id;
+        const sxp = (state.subjectXp && state.subjectXp[s.id]) || 0;
+        const doneCount = Object.keys(state.completed || {}).filter((k) => k.startsWith(`${s.id}-`) && state.completed[k]).length;
+        return `
+          <button type="button" data-select-subject="${s.id}" class="w-full p-3.5 rounded-2xl border-2 flex items-center justify-between gap-3 text-left duo-btn ${active ? 'bg-[#1A3316] border-[#58CC02]' : 'bg-[#0B1218] border-[#243740] hover:border-[#38BDF8]'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${s.color}">${s.icon}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-black text-white truncate">${s.name}</div>
+                <div class="text-[11px] font-bold text-[#94A3B8]">${doneCount} steps completed</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-black text-[#FACC15]">${sxp} XP</div>
+              ${active ? '<div class="text-[10px] font-black text-[#7CE02A]">ACTIVE</div>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+      $('course-modal').classList.remove('hidden');
+    }
+
+    function renderPath() {
+      const sub = getSubject();
+      const extra = state.extraSteps[sub.id] || [];
+      const allNodes = [];
+      const offsets = ['translate-x-0', 'translate-x-16', 'translate-x-6', '-translate-x-16', '-translate-x-6'];
+      const kindSvg = (kind, sIdx, total) => {
+        if (sIdx === total - 1) return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h12v3a6 6 0 0 1-5 5.91V16h3v2H8v-2h3v-3.09A6 6 0 0 1 6 7V4zm-2 1h1v4a1 1 0 0 1-1-1V5zm15 0h1v3a1 1 0 0 1-1 1V5z"/></svg>';
+        if (kind === 'book') return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h11a3 3 0 0 1 3 3v13a1 1 0 0 1-1.5.86L12 17.6l-5.5 3.26A1 1 0 0 1 5 20V4z"/></svg>';
+        if (kind === 'gym') return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10h2v4H3v-4zm3-2h2v8H6V8zm10 0h2v8h-2V8zm3 2h2v4h-2v-4zM8 11h8v2H8v-2z"/></svg>';
+        if (kind === 'puzzle') return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v2h1a2 2 0 1 1 0 4h-1v2a2 2 0 0 1-2 2h-2v1a2 2 0 1 1-4 0v-1H8a2 2 0 0 1-2-2v-2H5a2 2 0 1 1 0-4h1V8a2 2 0 0 1 2-2h2V5a2 2 0 0 1 2-2z"/></svg>';
+        return '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 2.8z"/></svg>';
       };
+      const kinds = ['star', 'book', 'puzzle', 'gym', 'star'];
+      const gameModes = ['match', 'tf', 'scramble'];
+      const gameLabels = { match: 'Match Game', tf: 'True/False Game', scramble: 'Scramble Game' };
 
-      const load = (k, fb) => {
-        try {
-          if (typeof localStorage === 'undefined') return fb;
-          const r = localStorage.getItem(k);
-          return r ? JSON.parse(r) : fb;
-        } catch {
-          return fb;
-        }
-      };
-      const save = (k, v) => {
-        try {
-          if (typeof localStorage !== 'undefined') localStorage.setItem(k, JSON.stringify(v));
-        } catch {}
-      };
-
-      const DEFAULT_SUBJECTS = [
-        { id: 'cs', name: 'Computer Science', board: 'OCR J277' },
-        { id: 'bio', name: 'Biology', board: 'AQA' },
-        { id: 'chem', name: 'Chemistry', board: 'AQA' },
-        { id: 'phys', name: 'Physics', board: 'AQA' },
-        { id: 'maths', name: 'Maths', board: 'GCSE' },
-        { id: 'geo', name: 'Geography', board: 'AQA' },
-        { id: 'eng-lit', name: 'English Lit', board: 'AQA' },
-        { id: 'eng-lang', name: 'English Lang', board: 'AQA' },
-        { id: 'econ', name: 'Economics', board: 'OCR J205', optional: true },
-      ];
-
-      const DEFAULT_CARDS = [
-        { id: 'c1', subjectId: 'cs', type: 'qa', front: 'What does the MAR hold in Von Neumann architecture?', back: 'The memory address of the next instruction or data.', reps: 0, interval: 0, due: 0 },
-        { id: 'c2', subjectId: 'cs', type: 'cloze', front: 'The {{c1::Program Counter}} holds the address of the next instruction.', back: 'Incremented after each fetch.', reps: 0, interval: 0, due: 0 },
-        { id: 'c3', subjectId: 'phys', type: 'cloze', front: 'SHC equation: ΔE = {{c1::m × c × Δθ}}', back: 'Energy = mass × SHC × temp change', reps: 0, interval: 0, due: 0 },
-      ];
-
-      const DEFAULT_PLANS = {
-        cs: { steps: [
-          { title: 'Past Paper P1', badge: 'MOCK', task: 'Do 15 mins of OCR J277 Paper 1 systems architecture questions.' },
-          { title: 'FDE Cycle Recall', badge: 'RECALL', task: 'Write out MAR, MDR, PC, and Accumulator roles from memory.' },
-          { title: 'Networks Drill', badge: 'DRILL', task: 'Compare star vs mesh topologies with 2 pros and 2 cons.' },
-          { title: 'SQL & Logic', badge: 'SKILL', task: 'Practice SELECT/FROM/WHERE and 2-input truth tables.' },
-          { title: 'Timed 6-Marker', badge: 'BOSS', task: 'Write a 6-mark ethics/environmental answer under 8 minutes.' },
-        ]}
-      };
-
-      const COORDS = [{x:50,y:10},{x:22,y:30},{x:78,y:50},{x:25,y:70},{x:50,y:90}];
-
-      let subjects = load(STORE.SUBJ, DEFAULT_SUBJECTS);
-      let cards = load(STORE.CARDS, DEFAULT_CARDS);
-      let weaknesses = load(STORE.WEAK, []);
-      let plans = load(STORE.PLANS, DEFAULT_PLANS);
-      const TODAY_KEY = () => new Date().toISOString().slice(0, 10);
-      const RESTORE_TARGET_XP = 100;
-      let meta = load(STORE.META, {
-        xp: 0, streak: 1, showEcon: true, activeRealm: 'cs', seenGuide: false,
-        completed: {}, lastStudyDate: TODAY_KEY(), lostStreak: 0, restoreXp: 0, restoreDate: ''
-      });
-
-      (function checkStreakStatus() {
-        const today = TODAY_KEY();
-        if (!meta.lastStudyDate) { meta.lastStudyDate = today; return; }
-        const diffDays = Math.floor((new Date(today + 'T00:00:00') - new Date(meta.lastStudyDate + 'T00:00:00')) / 86400000);
-        if (diffDays >= 2 && meta.streak > 1) {
-          meta.lostStreak = meta.streak;
-          meta.streak = 0;
-          meta.restoreXp = 0;
-          meta.restoreDate = today;
-          save(STORE.META, meta);
-        } else if (meta.lostStreak > 0 && meta.restoreDate !== today) {
-          meta.restoreXp = 0;
-          meta.restoreDate = today;
-          save(STORE.META, meta);
-        }
-      })();
-
-      function addXp(amount, el) {
-        meta.xp += amount;
-        meta.lastStudyDate = TODAY_KEY();
-        if (meta.lostStreak > 0) {
-          if (meta.restoreDate !== TODAY_KEY()) { meta.restoreXp = 0; meta.restoreDate = TODAY_KEY(); }
-          meta.restoreXp = (meta.restoreXp || 0) + amount;
-          if (meta.restoreXp >= RESTORE_TARGET_XP) {
-            meta.streak = meta.lostStreak + 1;
-            const restored = meta.lostStreak;
-            meta.lostStreak = 0;
-            meta.restoreXp = 0;
-            toast(`🔥 STREAK RESTORED! Back to ${meta.streak}d (was ${restored}d)!`);
-            spawnXpBurst(50, $('hdr-streak'));
-          }
-        } else if (meta.streak === 0) {
-          meta.streak = 1;
-        }
-        save(STORE.META, meta);
-        syncHdr();
-        spawnXpBurst(amount, el);
-      }
-
-      const visSubj = () => subjects.filter(s => meta.showEcon || !s.optional);
-      const getSubj = (id) => subjects.find(s => s.id === id) || subjects[0];
-
-      let tmr;
-      const toast = (m) => {
-        $('toast').textContent = m;
-        $('toast').classList.remove('hidden');
-        clearTimeout(tmr);
-        tmr = setTimeout(() => $('toast').classList.add('hidden'), 2400);
-      };
-
-      function spawnXpBurst(amount, el) {
-        const b = document.createElement('div');
-        b.className = 'xp-burst';
-        b.textContent = `+${amount} XP`;
-        const rect = el ? el.getBoundingClientRect() : { left: window.innerWidth / 2, top: 88, width: 0 };
-        b.style.left = `${rect.left + rect.width / 2}px`;
-        b.style.top = `${Math.max(40, rect.top)}px`;
-        document.body.appendChild(b);
-        setTimeout(() => b.remove(), 980);
-      }
-
-      function syncHdr() {
-        $('hdr-streak').textContent = `${meta.streak}d`;
-        $('hdr-xp').textContent = `${meta.xp} XP`;
-        const keyVal = localStorage.getItem(STORE.KEY) || '';
-        const hasKey = !!keyVal;
-        $('api-status-dot').className = hasKey ? 'w-2 h-2 rounded-full bg-brand dot-live' : 'w-2 h-2 rounded-full bg-rose-500';
-        if ($('modal-api-status')) {
-          $('modal-api-status').textContent = hasKey ? 'Saved' : 'Not set';
-          $('modal-api-status').className = hasKey ? 'text-[11px] font-bold text-[#46A302]' : 'text-[11px] font-bold text-rose-500';
-        }
-        const banner = $('streak-restore-banner');
-        if (banner) {
-          if (meta.lostStreak > 0) {
-            const cur = Math.min(RESTORE_TARGET_XP, meta.restoreXp || 0);
-            const pct = Math.round((cur / RESTORE_TARGET_XP) * 100);
-            banner.classList.remove('hidden');
-            $('restore-target-days').textContent = meta.lostStreak;
-      function save(k, v) {
-        try {
-          if (typeof localStorage !== 'undefined') localStorage.setItem(k, JSON.stringify(v));
-        } catch {}
-        if (k !== STORE.KEY && k !== STORE.ROOM && typeof scheduleCloudPush === 'function') {
-          scheduleCloudPush();
-        }
-      }
-
-      function fillSelects() {
-        const opts = visSubj().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-        ['study-deck-select', 'cf-subject', 'gen-subject', 'weak-subj-input'].forEach(id => {
-          const el = $(id);
-          if (!el) return;
-          el.innerHTML = id === 'study-deck-select' ? `<option value="ALL">All Subjects</option>${opts}` : opts;
-        });
-      }
-
-      function setTab(t) {
-        document.querySelectorAll('.tab-panel').forEach(el => {
-          el.classList.add('hidden');
-          el.style.display = 'none';
-          el.classList.remove('tab-animate');
-        });
-        const target = $(`tab-${t}`) || $('tab-path');
-        if (!target) return;
-        target.classList.remove('hidden');
-        target.style.display = '';
-        void target.offsetWidth;
-        target.classList.add('tab-animate');
-        document.querySelectorAll('.nav-btn').forEach(b => {
-          const on = b.dataset.tab === t;
-          b.classList.toggle('bg-white', on); b.classList.toggle('text-ink', on); b.classList.toggle('shadow-sm', on);
-          b.classList.toggle('font-semibold', on); b.classList.toggle('text-secondary', !on);
-        });
-        if (t === 'path') renderPath();
-        if (t === 'cards') renderDecks();
-        if (t === 'more') { renderWeak(); renderLeaderboard(); }
-      }
-      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
-
-      function getPlan(subjId) {
-        if (!plans[subjId]) {
-          const s = getSubj(subjId);
-          plans[subjId] = { steps: [
-            { title: 'Topic Audit', badge: 'START', task: `List your 3 weakest ${s.name} topics.` },
-            { title: 'Key Terms', badge: 'RECALL', task: `Blurting exercise for core ${s.board} definitions.` },
-            { title: 'Exam Drill', badge: 'DRILL', task: 'Complete 3 short-answer past paper questions.' },
-            { title: 'Mark Scheme', badge: 'CHECK', task: 'Highlight missing keywords in green pen.' },
-            { title: 'Boss Question', badge: 'BOSS', task: 'Attempt one extended-response question timed.' },
-          ]};
-          save(STORE.PLANS, plans);
-        }
-        return plans[subjId];
-      }
-
-      function renderPath() {
-        try {
-          const s = getSubj(meta.activeRealm);
-          $('realm-title').textContent = `${s.name} (${s.board})`;
-          const pills = $('realm-pills'); pills.innerHTML = '';
-          visSubj().forEach(x => {
-            const on = x.id === meta.activeRealm;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border-2 transition ${on ? 'bg-brand border-brand-dark text-white shadow-sm' : 'bg-white border-line text-secondary hover:bg-[#F1FCE7]'}`;
-            btn.textContent = x.name;
-            btn.addEventListener('click', () => { meta.activeRealm = x.id; save(STORE.META, meta); renderPath(); });
-            pills.appendChild(btn);
-          });
-
-          const plan = getPlan(meta.activeRealm);
-          const doneMap = (meta.completed && meta.completed[meta.activeRealm]) || {};
-          const doneCount = plan.steps.filter((_, i) => doneMap[i]).length;
-          $('path-progress').textContent = `${doneCount} / ${plan.steps.length} steps completed`;
-          $('path-pct').textContent = `${Math.round((doneCount / plan.steps.length) * 100)}%`;
-
-          const svg = $('path-svg');
-          let d = `M ${COORDS[0].x} ${COORDS[0].y}`;
-          for (let i = 1; i < COORDS.length; i++) {
-            const prev = COORDS[i-1], cur = COORDS[i], midY = (prev.y + cur.y) / 2;
-            d += ` C ${prev.x} ${midY}, ${cur.x} ${midY}, ${cur.x} ${cur.y}`;
-          }
-          svg.innerHTML = `<path d="${d}" fill="none" stroke="#DCE8D6" stroke-width="2.5" stroke-linecap="round"/>`;
-
-          const layer = $('path-nodes-layer'); layer.innerHTML = '';
-          const firstInc = plan.steps.findIndex((_, i) => !doneMap[i]);
-          plan.steps.forEach((step, idx) => {
-            const c = COORDS[idx], isDone = !!doneMap[idx], isCur = idx === firstInc;
-            const w = document.createElement('div');
-            w.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5';
-            w.style.left = `${c.x}%`; w.style.top = `${c.y}%`;
-            const btn = document.createElement('button'); btn.type = 'button';
-            btn.className = `path-node-btn w-16 h-16 rounded-full flex flex-col items-center justify-center border-4 ${isDone ? 'bg-brand border-[#A5E86A] text-white shadow-[0_6px_0_#46A302]' : isCur ? 'bg-brand border-white text-white path-node-current' : 'bg-white border-line text-secondary shadow-[0_5px_0_#DCE8D6]'}`;
-            btn.innerHTML = `<span class="text-sm font-extrabold">${isDone ? '✓' : idx + 1}</span><span class="text-[9px] font-extrabold uppercase">${step.badge}</span>`;
-            btn.addEventListener('click', () => openDrawer(idx));
-            const lbl = document.createElement('span');
-            lbl.className = 'px-2.5 py-0.5 rounded-full bg-white border-2 border-line text-[11px] font-bold whitespace-nowrap shadow-xs';
-            lbl.textContent = step.title;
-            w.appendChild(btn); w.appendChild(lbl); layer.appendChild(w);
-          });
-        } catch (err) {
-          const b = $('err-banner');
-          if (b) { b.textContent = 'Path render error: ' + err.message; b.classList.remove('hidden'); }
-        }
-      }
-
-      let drawerIdx = 0;
-      let lessonItems = [];
-      let lessonIdx = 0;
-      let lessonScore = 0;
-
-      function buildStepLesson(subj, step, idx) {
-        const task = step.task || '';
-        const title = step.title || `Step ${idx + 1}`;
-        const badge = (step.badge || 'DRILL').toUpperCase();
-        const subjectId = subj.id;
-
-        const pools = {
-          cs: [
-            {
-              prompt: `OCR J277 Check: In "${title}", which detail earns the highest mark-scheme credit?`,
-              options: [
-                'Exact register/component names and data flow direction',
-                'Vague analogies without naming hardware',
-                'Listing only the exam board name',
-              ],
-              answer: 0,
-              explain: 'OCR J277 rewards precise component names (e.g., MAR, MDR, PC) and cause-and-effect.',
-            },
-            {
-              prompt: `Algorithm & Logic Drill (${title}): What should you test first?`,
-              options: [
-                'Boundary/edge cases, trace tables, and boolean inputs',
-                'Only the happy-path example from class',
-                'Formatting comments before logic',
-              ],
-              answer: 0,
-              explain: 'Trace tables catch off-by-one errors and wrong conditions quickly.',
-            },
-          ],
-          phys: [
-            {
-              prompt: `AQA Physics Check (${title}): What is the safest first step in a calculation?`,
-              options: [
-                'Convert units to SI base units (kg, s, m) and pick the right formula',
-                'Multiply all numbers in the question together',
-                'Skip unit conversions until the final line',
-              ],
-              answer: 0,
-              explain: 'Unit slips (like grams to kg or minutes to seconds) are classic lost marks.',
-            },
-            {
-              prompt: `Practical / Concept Check (${title}): How do you link cause to effect?`,
-              options: [
-                'State the change in variable, then the physical mechanism',
-                'Write "it increases" without naming what changes',
-                'Copy the question stem verbatim',
-              ],
-              answer: 0,
-              explain: 'Always pair the variable change with the physical reason.',
-            },
-          ],
-          chem: [
-            {
-              prompt: `AQA Chemistry Check (${title}): What makes a balanced explanation?`,
-              options: [
-                'Particles, bonds/forces, and conditions (temp/pressure/catalysts)',
-                'Naming only the colour change',
-                'Guessing state symbols',
-              ],
-              answer: 0,
-              explain: 'Chemistry mark schemes look for particle-level reasoning.',
-            },
-          ],
-          bio: [
-            {
-              prompt: `AQA Biology Check (${title}): What earns full marks on a "describe & explain" step?`,
-              options: [
-                'Trend data first, then biological mechanism/adaptation',
-                'Only repeating the graph title',
-                'Listing unrelated organs',
-              ],
-              answer: 0,
-              explain: 'Describe gives the pattern; explain gives the biology behind it.',
-            },
-          ],
-          maths: [
-            {
-              prompt: `GCSE Maths Check (${title}): How do you protect method marks?`,
-              options: [
-                'Write each substitution/equation line clearly before rounding',
-                'Only type the final calculator number',
-                'Round intermediate steps to 1 s.f.',
-              ],
-              answer: 0,
-              explain: 'Method marks stay intact even if an arithmetic slip happens.',
-            },
-          ],
-          geo: [
-            {
-              prompt: `AQA Geography Check (${title}): What upgrades a case-study point?`,
-              options: [
-                'Named place + specific figure/fact + linked impact',
-                'Saying "somewhere in the UK" with no evidence',
-                'Listing a strategy without effects',
-              ],
-              answer: 0,
-              explain: 'Locational detail + impact turns generic points into Level 3 answers.',
-            },
-          ],
-        };
-
-        const badgePrompts = {
-          MOCK: {
-            prompt: `Exam Conditions (${title}): How do you manage time on this step?`,
-            options: [
-              'Roughly 1 mark per minute, flag stuck parts, return at the end',
-              'Spend 20 minutes perfecting question 1',
-              'Leave 6-markers blank until next week',
-            ],
-            answer: 0,
-            explain: 'Pacing protects high-value marks later in the paper.',
-          },
-          RECALL: {
-            prompt: `Active Recall (${title}): What proves the blurt actually worked?`,
-            options: [
-              'Comparing your closed-book sheet to the spec and filling gaps in a new colour',
-              'Re-reading the textbook while highlighting',
-              'Copying definitions word-for-word',
-            ],
-            answer: 0,
-            explain: 'Gap-spotting after retrieval drives long-term retention.',
-          },
-          DRILL: {
-            prompt: `Targeted Drill (${title}): Which task matches "${task}" best?`,
-            options: [
-              task,
-              'Watch a random video without answering any questions',
-              'Reorganise your folder colours',
-            ],
-            answer: 0,
-            explain: `Stay anchored to: ${task}`,
-          },
-          BOSS: {
-            prompt: `Extended Response (${title}): How do you structure a high-band answer?`,
-            options: [
-              'Clear chain of reasoning, balanced trade-offs, and a justified conclusion',
-              'One short sentence with no examples',
-              'Repeating the same point three ways',
-            ],
-            answer: 0,
-            explain: 'Extended answers need linked chains and a clear judgement.',
-          },
-        };
-
-        const subjectPool = pools[subjectId] || [
-          {
-            prompt: `${subj.name} Check (${title}): What is the strongest way to tackle "${task}"?`,
-            options: [
-              task,
-              'Skim passively without testing yourself',
-              'Move on before checking the mark scheme',
-            ],
-            answer: 0,
-            explain: `Focus on: ${task}`,
-          },
-        ];
-
-        const extraPool = [
-          badgePrompts[badge] || {
-            prompt: `Mark Scheme Audit (${title}): What are you checking for right now?`,
-            options: [
-              'Command words, key definitions, and required units',
-              'Font size and margin spacing',
-              'Whether you can skip the final line',
-            ],
-            answer: 0,
-            explain: 'Checking against command words prevents off-target answers.',
-          },
-          {
-            prompt: `Confidence Check (${title}): After "${task}", what is your next action?`,
-            options: [
-              'Log any shaky sub-topic in Weakness Log or make 1 flashcard',
-              'Delete your notes immediately',
-              'Ignore mistakes if they were "silly"',
-            ],
-            answer: 0,
-            explain: 'Turning misses into cards or weakness entries closes gaps fast.',
-          },
-          {
-            prompt: `Synthesis (${title}): Can you summarise "${title}" in one exam-ready sentence?`,
-            options: [
-              'Yes — write it in the notes box below before completing',
-              'No — I will guess and skip notes',
-            ],
-            answer: 0,
-            explain: 'A crisp 1-line summary confirms you own the step.',
-          },
-        ];
-
-        const combined = [...subjectPool, ...extraPool];
-        const picked = [];
-        const total = Math.min(3, combined.length);
-        for (let i = 0; i < total; i++) {
-          const offset = (idx * 2 + i) % combined.length;
-          const candidate = combined[offset];
-          if (!picked.some((p) => p.prompt === candidate.prompt)) {
-            picked.push(candidate);
-          }
-        }
-        for (const item of combined) {
-          if (picked.length >= 3) break;
-          if (!picked.some((p) => p.prompt === item.prompt)) picked.push(item);
-        }
-        return picked;
-      }
-
-      function renderLessonStep() {
-        const box = $('drawer-lesson-box');
-        const completeBtn = $('drawer-complete');
-        if (!box || !completeBtn) return;
-
-        if (lessonIdx >= lessonItems.length) {
-          box.innerHTML = `
-            <div class="bg-[#E5FAD1] border-2 border-[#A5E86A] rounded-2xl p-4 text-center space-y-1">
-              <div class="text-sm font-extrabold text-[#2D6A00]">Lesson Complete! (${lessonScore}/${lessonItems.length})</div>
-              <div class="text-xs font-semibold text-[#46A302]">Add any final notes below, then tap Mark Complete (+25 XP).</div>
+      const unitsHtml = sub.units.map((u, uIdx) => {
+        const steps = uIdx === 0 ? [...u.steps, ...extra] : [...u.steps];
+        const nodesHtml = steps.map((title, sIdx) => {
+          const id = `${sub.id}-u${uIdx}-s${sIdx}`;
+          allNodes.push(id);
+          const done = !!state.completed[id];
+          const prevDone = allNodes.length === 1 || !!state.completed[allNodes[allNodes.length - 2]];
+          const isStart = !done && prevDone;
+          const isTrophy = sIdx === steps.length - 1;
+          const isMiniGame = !isTrophy && (sIdx === 2 || sIdx === 5);
+          const gameMode = gameModes[(uIdx + sIdx) % gameModes.length];
+          const stepLabel = isMiniGame ? `${title} · ${gameLabels[gameMode]}` : title;
+          const cls = done
+            ? (isTrophy ? 'duo-node-gold' : 'duo-node-done')
+            : isStart
+              ? 'duo-node-active'
+              : 'duo-node-locked';
+          const starsHtml = done
+            ? `<div class="duo-node-stars text-[#FFC800]"><span>★</span><span>★</span><span>★</span></div>`
+            : !isStart && !isTrophy
+              ? `<div class="duo-node-stars text-[#334650]"><span>★</span><span>★</span><span>★</span></div>`
+              : '';
+          return `
+            <div class="relative flex flex-col items-center ${offsets[sIdx % offsets.length]}">
+              ${isStart ? `<div class="absolute -top-11 px-3.5 py-1 rounded-2xl duo-start-pill text-[11px] font-black tracking-wider z-10">START</div>` : ''}
+              <button type="button" data-node-id="${id}" data-node-title="${encodeURIComponent(title)}" data-node-step="${sIdx + 1}" data-node-total="${steps.length}" data-node-game="${isMiniGame ? gameMode : ''}" class="duo-node ${cls}">
+                ${isStart ? `
+                  <svg class="absolute -inset-2.5 w-[98px] h-[90px] pointer-events-none" viewBox="0 0 98 90">
+                    <ellipse cx="49" cy="45" rx="44" ry="39" fill="none" stroke="#7CE02A" stroke-width="3.2" stroke-dasharray="10 7" class="opacity-95" />
+                  </svg>
+                  <span class="absolute -inset-1 rounded-full border-2 border-[#7CE02A] pulse-ring pointer-events-none"></span>
+                ` : ''}
+                ${done ? '<span class="text-2xl font-black">✓</span>' : kindSvg(isMiniGame ? 'puzzle' : kinds[sIdx % kinds.length], sIdx, steps.length)}
+              </button>
+              ${starsHtml}
+              <div class="mt-1.5 text-[11px] font-extrabold text-[#CBD5E1] text-center max-w-[132px] leading-tight">${stepLabel}</div>
             </div>
           `;
-          completeBtn.disabled = false;
-          completeBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-          return;
-        }
+        }).join('');
 
-        const item = lessonItems[lessonIdx];
-        const shuffled = item.options.map((text, i) => ({ text, correct: i === item.answer }));
-        box.innerHTML = `
-          <div class="bg-[#F7FBF2] border-2 border-line rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between text-[11px] font-extrabold uppercase text-brand">
-              <span>Lesson ${lessonIdx + 1} of ${lessonItems.length}</span>
-              <span>${lessonScore} right</span>
+        const chestId = `${sub.id}-chest-${uIdx}`;
+        const claimed = state.claimedChests.includes(chestId);
+        const unitDoneCount = steps.filter((_, i) => state.completed[`${sub.id}-u${uIdx}-s${i}`]).length;
+        const unitUnlocked = unitDoneCount >= Math.max(1, steps.length - 1);
+        const nextUnit = sub.units[uIdx + 1];
+
+        return `
+          <div class="space-y-6 py-2">
+            <div class="flex items-center gap-3 px-1">
+              <div class="h-[2px] flex-1 bg-[#243740] rounded-full"></div>
+              <div class="text-[11px] font-black uppercase tracking-wider text-[#94A3B8] whitespace-nowrap">Unit ${uIdx + 1} · ${unitDoneCount}/${steps.length}</div>
+              <div class="h-[2px] flex-1 bg-[#243740] rounded-full"></div>
             </div>
-            <p class="text-xs font-bold text-ink leading-relaxed">${item.prompt}</p>
-            <div class="space-y-2" id="lesson-opts"></div>
-            <p id="lesson-feedback" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></p>
+            <div class="flex flex-col items-center gap-7 py-2">${nodesHtml}</div>
+            <div class="flex flex-col items-center pt-1 gap-1.5">
+              <button type="button" data-chest-id="${chestId}" data-chest-idx="${uIdx}" data-chest-unlocked="${unitUnlocked}" class="duo-chest-box duo-btn ${unitUnlocked ? '' : 'locked'} ${claimed ? 'opacity-60' : ''}">
+                <span class="text-3xl">${claimed ? '✓' : unitUnlocked ? '🧰' : '🔒'}</span>
+              </button>
+              <span class="text-[10px] font-black uppercase tracking-wider ${claimed ? 'text-[#7CE02A]' : unitUnlocked ? 'text-[#FFC800]' : 'text-[#7C929E]'}">
+                ${claimed ? 'Claimed' : unitUnlocked ? 'Tap to Open' : `Locked (${unitDoneCount}/${Math.max(1, steps.length - 1)})`}
+              </span>
+            </div>
+            ${nextUnit ? `
+              <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 text-center space-y-3 mt-2">
+                <div class="text-[10px] font-black uppercase tracking-widest text-[#7C929E]">UP NEXT</div>
+                <div class="text-base font-black text-white">${nextUnit.title}</div>
+                <button type="button" data-jump-unit="${uIdx + 1}" class="w-full py-3 rounded-2xl bg-[#131F24] border-2 border-[#2D4654] text-xs font-black uppercase tracking-wider text-[#E2E8F0] duo-btn hover:border-[#38BDF8]">
+                  JUMP HERE?
+                </button>
+                <button type="button" data-open-topics="topics" class="text-[11px] font-black uppercase tracking-wider text-[#7C929E] hover:text-white">
+                  SEE MORE TOPICS
+                </button>
+              </div>
+            ` : `
+              <div class="text-center pt-1">
+                <button type="button" data-open-topics="topics" class="text-[11px] font-black uppercase tracking-wider text-[#38BDF8] hover:underline">
+                  SEE MORE TOPICS
+                </button>
+              </div>
+            `}
           </div>
         `;
+      }).join('');
 
-        const optsWrap = $('lesson-opts');
-        shuffled.forEach((opt) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-xs font-bold text-ink transition';
-          btn.textContent = opt.text;
-          btn.addEventListener('click', () => {
-            optsWrap.querySelectorAll('button').forEach((b) => (b.disabled = true));
-            const fb = $('lesson-feedback');
-            fb.classList.remove('hidden');
-            if (opt.correct) {
-              lessonScore += 1;
-              btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-[#E5FAD1] border-2 border-[#58CC02] text-xs font-extrabold text-[#2D6A00]';
-              fb.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-[#E5FAD1] text-[#2D6A00]';
-              fb.textContent = `Spot on! ${item.explain}`;
-            } else {
-              btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-rose-50 border-2 border-rose-300 text-xs font-bold text-rose-700';
-              fb.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-rose-50 text-rose-700';
-              fb.textContent = `Not quite — ${item.explain}`;
-            }
-            const nextBtn = document.createElement('button');
-            nextBtn.type = 'button';
-            nextBtn.className = 'w-full mt-2 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold';
-            nextBtn.textContent = lessonIdx + 1 < lessonItems.length ? 'Next Question →' : 'Finish Lesson';
-            nextBtn.addEventListener('click', () => {
-              lessonIdx += 1;
-              renderLessonStep();
-            });
-            box.appendChild(nextBtn);
-          });
-          optsWrap.appendChild(btn);
-        });
+      $('path-container').innerHTML = unitsHtml;
+    }
+    function triggerChestSparkles(colors = ['#FFC800', '#38BDF8', '#58CC02', '#E879F9']) {
+      const box = $('chest-sparkles');
+      if (!box) return;
+      const dirs = [
+        ['-46px', '-42px'], ['46px', '-42px'], ['-56px', '-6px'],
+        ['56px', '-6px'], ['-32px', '-58px'], ['32px', '-58px'],
+        ['0px', '-64px'], ['-24px', '24px'], ['24px', '24px'],
+      ];
+      box.innerHTML = dirs.map(([dx, dy], i) => {
+        const c = colors[i % colors.length];
+        return `<span class="sparkle-dot" style="--dx:${dx};--dy:${dy};background:${c};box-shadow:0 0 8px ${c};"></span>`;
+      }).join('');
+    }
+
+    function renderChestModal() {
+      if (!activeChest) return;
+      const tier = CHEST_TIERS[activeChest.tierIdx];
+      const rewardPack = activeChest.rewardPack || CHEST_REWARD_PACKS[activeChest.idx % CHEST_REWARD_PACKS.length];
+      const el = $('chest-icon');
+      el.textContent = tier.icon;
+      el.classList.remove('chest-pop', 'chest-shake');
+      void el.offsetWidth;
+      el.classList.add(activeChest.upgraded ? 'chest-shake' : 'chest-pop');
+      triggerChestSparkles(
+        activeChest.tierIdx === 2
+          ? ['#E879F9', '#FACC15', '#38BDF8', '#F472B6']
+          : activeChest.tierIdx === 1
+            ? ['#38BDF8', '#7CE02A', '#FACC15', '#FFFFFF']
+            : ['#FFC800', '#58CC02', '#38BDF8', '#FDE047']
+      );
+      const badge = $('chest-tier');
+      badge.textContent = tier.name;
+      badge.className = `inline-block px-3 py-1 rounded-full border text-[11px] font-black uppercase tracking-wider ${tier.badge}`;
+      $('chest-title').textContent = `${tier.name} Chest!`;
+      $('chest-sub').textContent = `${getSubject().name} · Unit ${activeChest.idx + 1}`;
+      const bonusGems = Math.round(tier.gems * rewardPack.gemMult);
+      const bonusXp = Math.round(tier.xp * rewardPack.xpMult);
+      $('chest-items').innerHTML = `
+        <div class="p-3 rounded-2xl bg-[#0B1218] border border-[#243740] flex items-center gap-2 chest-pop"><span class="text-xl">💎</span><span class="text-xs font-extrabold">+${bonusGems} Gems</span></div>
+        <div class="p-3 rounded-2xl bg-[#0B1218] border border-[#243740] flex items-center gap-2 chest-pop"><span class="text-xl">⚡</span><span class="text-xs font-extrabold">+${bonusXp} XP</span></div>
+      `;
+      $('chest-bonus-note').textContent = rewardPack.label;
+      const upBtn = $('chest-upgrade');
+      if (activeChest.tierIdx < CHEST_TIERS.length - 1) {
+        upBtn.classList.remove('hidden');
+        upBtn.textContent = `UPGRADE (15 💎)`;
+      } else {
+        upBtn.classList.add('hidden');
       }
+    }
 
-      function openDrawer(idx) {
-        drawerIdx = idx;
-        const subj = getSubj(meta.activeRealm);
-        const step = getPlan(meta.activeRealm).steps[idx];
-        $('drawer-badge').textContent = `Step ${idx + 1} · ${step.badge}`;
-        $('drawer-title').textContent = step.title;
-        $('drawer-task').textContent = step.task;
-        $('drawer-notes').value = '';
+    function openChest(chestId, idx, unlocked = true) {
+      if (state.claimedChests.includes(chestId)) { toast('Chest already claimed!'); return; }
+      if (!unlocked) { toast('Complete the unit steps to unlock this chest!', true); return; }
+      const rewardPack = CHEST_REWARD_PACKS[(idx + state.claimedChests.length) % CHEST_REWARD_PACKS.length];
+      activeChest = { chestId, idx, tierIdx: idx % 2, upgraded: false, rewardPack };
+      renderChestModal();
+      $('chest-modal').classList.remove('hidden');
+    }
 
-        let box = $('drawer-lesson-box');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'drawer-lesson-box';
-          $('drawer-task').insertAdjacentElement('afterend', box);
+    const CHEST_TIERS = [
+      { name: 'COMMON', icon: '🧰', gems: 20, xp: 15, badge: 'bg-[#FFC800]/20 border-[#FFC800]/50 text-[#FFC800]' },
+      { name: 'RARE', icon: '🎁', gems: 35, xp: 25, badge: 'bg-[#38BDF8]/20 border-[#38BDF8]/50 text-[#38BDF8]' },
+      { name: 'EPIC', icon: '👑', gems: 60, xp: 45, badge: 'bg-[#E879F9]/20 border-[#E879F9]/50 text-[#E879F9]' },
+    ];
+    const CHEST_REWARD_PACKS = [
+      { id: 'boost', label: 'Bonus: 1.5x XP Boost for 10 mins!', gemMult: 1, xpMult: 1.2, boostMins: 10 },
+      { id: 'freeze', label: 'Bonus: +1 🧊 Streak Freeze!', gemMult: 1, xpMult: 1, freezes: 1 },
+      { id: 'hearts', label: 'Bonus: Full ❤️ Hearts Refill!', gemMult: 1.15, xpMult: 1, refillHearts: true },
+      { id: 'jackpot', label: 'Bonus: Gem Cache + XP Surge!', gemMult: 1.4, xpMult: 1.35 },
+    ];
+    let activeChest = null;
+    let pendingNode = null;
+    let activeGameNodeId = null;
+    let lesson = null;
+
+    function openMiniGame(mode = 'match', nodeId = null) {
+      activeGameNodeId = nodeId;
+      const sub = getSubject();
+      const modal = $('game-modal');
+      const kicker = $('game-kicker');
+      const title = $('game-title');
+      const body = $('game-body');
+      modal.classList.remove('hidden');
+
+      const finishGame = (earnedXp = 15, earnedGems = 10, msg = 'Mini-game cleared!') => {
+        const boosted = state.xpBoostUntil && Date.now() < state.xpBoostUntil;
+        const xp = boosted ? Math.round(earnedXp * 1.5) : earnedXp;
+        state.xp += xp;
+        state.gems += earnedGems;
+        state.gamesDone += 1;
+        state.subjectXp = state.subjectXp || {};
+        state.subjectXp[sub.id] = (state.subjectXp[sub.id] || 0) + xp;
+        if (activeGameNodeId) {
+          state.completed[activeGameNodeId] = true;
+          activeGameNodeId = null;
         }
-        lessonItems = buildStepLesson(subj, step, idx);
-        lessonIdx = 0;
-        lessonScore = 0;
-        const completeBtn = $('drawer-complete');
-        completeBtn.disabled = true;
-        completeBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        renderLessonStep();
-        $('step-drawer').classList.remove('hidden');
-      }
-      const closeDrawer = () => $('step-drawer').classList.add('hidden');
-      $('close-drawer').addEventListener('click', closeDrawer);
-      $('step-drawer').addEventListener('click', (e) => { if (e.target === $('step-drawer')) closeDrawer(); });
-      $('drawer-complete').addEventListener('click', () => {
-        meta.completed = meta.completed || {}; meta.completed[meta.activeRealm] = meta.completed[meta.activeRealm] || {};
-        if (!meta.completed[meta.activeRealm][drawerIdx]) {
-          meta.completed[meta.activeRealm][drawerIdx] = true;
-          addXp(25, $('hdr-xp'));
-        }
-        save(STORE.META, meta); syncHdr(); closeDrawer(); renderPath(); toast('Step complete! +25 XP');
-      });
-      $('btn-reset-steps').addEventListener('click', () => {
-        if (meta.completed) delete meta.completed[meta.activeRealm];
-        save(STORE.META, meta); renderPath(); toast('Steps reset.');
-      });
-
-      // Flashcards
-      function setFcView(v) {
-        ['decks','study','manage'].forEach(k => {
-          $(`fc-${k}-panel`).classList.toggle('hidden', k !== v);
-          $(`fc-view-${k}`).className = k === v ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-ink' : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary';
-        });
-        if (v === 'decks') renderDecks();
-        if (v === 'study') loadQueue();
-        if (v === 'manage') renderManage();
-      }
-      $('fc-view-decks').addEventListener('click', () => setFcView('decks'));
-      $('fc-view-study').addEventListener('click', () => setFcView('study'));
-      $('fc-view-manage').addEventListener('click', () => setFcView('manage'));
-
-      function renderDecks() {
-        const g = $('fc-decks-panel'); g.innerHTML = '';
-        visSubj().forEach(s => {
-          const list = cards.filter(c => c.subjectId === s.id);
-          const due = list.filter(c => c.due <= Date.now()).length;
-          const div = document.createElement('div');
-          div.className = 'bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3';
-          div.innerHTML = `<div class="flex justify-between"><h3 class="text-sm font-extrabold">${s.name}</h3><span class="text-xs font-bold text-brand">${due} due</span></div><p class="text-xs text-muted">${list.length} cards total</p><button type="button" class="w-full py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Study</button>`;
-          div.querySelector('button').addEventListener('click', () => { $('study-deck-select').value = s.id; setFcView('study'); });
-          g.appendChild(div);
-        });
-      }
-
-      let queue = [], cur = null, flipped = false;
-      const clozeHtml = (t, rev) => t.replace(/\{\{c\d+::(.*?)\}\}/g, (_, a) => rev ? `<span class="cloze-revealed">${a}</span>` : `<span class="cloze-blank">[...]</span>`);
-      function loadQueue() {
-        const sel = $('study-deck-select').value;
-        queue = cards.filter(c => (sel === 'ALL' || c.subjectId === sel) && c.due <= Date.now());
-        showCard();
-      }
-      function showCard() {
-        flipped = false; $('study-remaining').textContent = queue.length;
-        $('study-back').classList.add('hidden'); $('study-rate-controls').classList.add('hidden');
-        if (!queue.length) { $('study-front').textContent = 'All caught up! Add more cards or generate with AI.'; $('study-show-wrap').classList.add('hidden'); return; }
-        cur = queue[0];
-        $('study-card-subj').textContent = getSubj(cur.subjectId).name;
-        $('study-card-type').textContent = cur.type.toUpperCase();
-        $('study-front').innerHTML = cur.type === 'cloze' ? clozeHtml(cur.front, false) : cur.front;
-        $('study-show-wrap').classList.remove('hidden');
-      }
-      function flipCard() {
-        if (!cur || flipped) return; flipped = true;
-        if (cur.type === 'cloze') $('study-front').innerHTML = clozeHtml(cur.front, true);
-        $('study-back').textContent = cur.back || ''; $('study-back').classList.toggle('hidden', !cur.back);
-        $('study-show-wrap').classList.add('hidden'); $('study-rate-controls').classList.remove('hidden');
-      }
-      $('study-deck-select').addEventListener('change', loadQueue);
-      $('study-card-box').addEventListener('click', flipCard);
-      $('study-show-btn').addEventListener('click', flipCard);
-      document.querySelectorAll('.rate-btn').forEach(b => b.addEventListener('click', () => {
-        const q = Number(b.dataset.q);
-        const i = cards.findIndex(x => x.id === cur.id);
-        const r = q === 1 ? { reps: 0, interval: 0, due: Date.now() + 60000 } : { reps: cur.reps + 1, interval: q === 2 ? 1 : q === 3 ? 3 : 6, due: Date.now() + (q === 2 ? 1 : q === 3 ? 3 : 6) * 86400000 };
-        if (i > -1) { cards[i] = { ...cards[i], ...r }; save(STORE.CARDS, cards); }
-        queue.shift(); if (q === 1) queue.push({ ...cur, reps: 0, interval: 0 }); else { addXp(10, b); }
-        showCard();
-      }));
-
-      function renderManage() {
-        const list = $('manage-cards-list');
-        if (!list) return;
-        list.innerHTML = '';
-        cards.forEach(c => {
-          const d = document.createElement('div');
-          d.className = 'flex justify-between items-center bg-surface border-2 border-line rounded-2xl px-4 py-3 text-xs';
-          d.innerHTML = `<div class="min-w-0 pr-3"><div class="font-extrabold text-brand">${getSubj(c.subjectId).name} <span class="text-muted font-semibold uppercase text-[10px]">· ${c.type}</span></div><div class="font-bold text-ink truncate">${c.front}</div></div><button type="button" class="text-rose-500 font-bold shrink-0 px-2 py-1">✕</button>`;
-          d.querySelector('button').addEventListener('click', () => {
-            cards = cards.filter(x => x.id !== c.id);
-            save(STORE.CARDS, cards);
-            renderManage();
-            toast('Card deleted.');
-          });
-          list.appendChild(d);
-        });
-      }
-      $('card-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        cards.unshift({ id: 'c' + Date.now(), subjectId: $('cf-subject').value, type: $('cf-type').value, front: $('cf-front').value.trim(), back: $('cf-back').value.trim(), reps: 0, interval: 0, due: 0 });
-        save(STORE.CARDS, cards); $('card-form').reset(); renderManage(); toast('Card saved!');
-      });
-
-      // Gemini AI
-      async function callGemini(prompt) {
-        const key = localStorage.getItem(STORE.KEY);
-        if (!key) { $('api-modal').classList.remove('hidden'); throw new Error('Add your Gemini API key first.'); }
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-        const data = await res.json();
-        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!txt) throw new Error(data?.error?.message || 'AI error');
-        return txt;
-      }
-
-      $('btn-ai-plan').addEventListener('click', async () => {
-        const s = getSubj(meta.activeRealm); toast('Personalising steps...');
-        try {
-          const raw = await callGemini(`Create 5 concise GCSE mock exam revision steps for ${s.name} (${s.board}). Return ONLY a JSON array of 5 objects with keys "title" (max 3 words), "badge" (1 word), "task" (1 sentence).`);
-          const arr = JSON.parse(raw.replace(/```json|```/g, '').trim());
-          if (Array.isArray(arr) && arr.length === 5) { plans[meta.activeRealm] = { steps: arr }; save(STORE.PLANS, plans); renderPath(); toast('Steps updated!'); }
-        } catch (err) { toast(err.message); }
-      });
-
-      $('ai-clear-chat').addEventListener('click', () => { $('ai-chat-log').innerHTML = ''; });
-      $('ai-chat-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const msg = $('ai-chat-input').value.trim(); if (!msg) return; $('ai-chat-input').value = '';
-        const log = $('ai-chat-log');
-        log.innerHTML += `<div class="bg-brand text-white rounded-2xl p-3 text-xs ml-auto max-w-[85%] font-semibold">${msg}</div>`;
-        try {
-          const reply = await callGemini(`You are a friendly UK GCSE tutor. Answer concisely: ${msg}`);
-          log.innerHTML += `<div class="bg-white border-2 border-line rounded-2xl p-3 text-xs max-w-[90%] whitespace-pre-wrap">${reply}</div>`;
-          log.scrollTop = log.scrollHeight;
-        } catch (err) { toast(err.message); }
-      });
-
-      $('btn-gen-cards').addEventListener('click', async () => {
-        const txt = $('gen-input').value.trim(); if (!txt) return toast('Enter a topic first.');
-        try {
-          const raw = await callGemini(`Generate 3 GCSE flashcards for ${getSubj($('gen-subject').value).name} about: ${txt}. Return ONLY a JSON array of objects with "front" and "back".`);
-          const arr = JSON.parse(raw.replace(/```json|```/g, '').trim());
-          arr.forEach((it, i) => cards.unshift({ id: 'ai' + Date.now() + i, subjectId: $('gen-subject').value, type: 'qa', front: it.front, back: it.back, reps: 0, interval: 0, due: 0 }));
-          save(STORE.CARDS, cards); toast(`Added ${arr.length} cards!`);
-        } catch (err) { toast(err.message); }
-      });
-
-      $('btn-gen-summary').addEventListener('click', async () => {
-        const txt = $('gen-input').value.trim(); if (!txt) return toast('Enter a topic first.');
-        $('gen-out').classList.remove('hidden'); $('gen-out').textContent = 'Generating...';
-        try { $('gen-out').textContent = await callGemini(`Summarize in 5 crisp GCSE bullet points: ${txt}`); } catch (e) { $('gen-out').textContent = e.message; }
-      });
-      $('btn-gen-quiz').addEventListener('click', async () => {
-        const txt = $('gen-input').value.trim(); if (!txt) return toast('Enter a topic first.');
-        $('gen-out').classList.remove('hidden'); $('gen-out').textContent = 'Generating...';
-        try { $('gen-out').textContent = await callGemini(`Create a 3-question GCSE mini mock with answers at the bottom for: ${txt}`); } catch (e) { $('gen-out').textContent = e.message; }
-      });
-
-      // Pomodoro & Preferences & Weakness
-      let pm = 25, ps = 1500, pi = null;
-      const drawPomo = () => { $('pomo-timer').textContent = `${String(Math.floor(ps/60)).padStart(2,'0')}:${String(ps%60).padStart(2,'0')}`; };
-      $('pomo-mode-25').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 25; ps = 1500; drawPomo(); });
-      $('pomo-mode-5').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 5; ps = 300; drawPomo(); });
-      $('pomo-start').addEventListener('click', () => { if (pi) return; $('pomo-status').textContent = 'Running'; pi = setInterval(() => { if (ps > 0) { ps--; drawPomo(); } else { clearInterval(pi); pi = null; addXp(30, $('hdr-xp')); toast('+30 XP!'); } }, 1000); });
-      $('pomo-pause').addEventListener('click', () => { clearInterval(pi); pi = null; $('pomo-status').textContent = 'Paused'; });
-      $('pomo-reset').addEventListener('click', () => { clearInterval(pi); pi = null; ps = pm * 60; drawPomo(); $('pomo-status').textContent = 'Ready'; });
-
-      $('toggle-econ').checked = meta.showEcon;
-      $('toggle-econ').addEventListener('change', (e) => { meta.showEcon = e.target.checked; save(STORE.META, meta); fillSelects(); renderPath(); });
-      $('btn-log-15m').addEventListener('click', () => { addXp(15, $('btn-log-15m')); toast('+15 XP'); });
-      $('btn-checkin-streak').addEventListener('click', () => { meta.streak += 1; meta.lastStudyDate = TODAY_KEY(); save(STORE.META, meta); syncHdr(); spawnXpBurst(5, $('hdr-streak')); toast('Streak +1!'); });
-      $('btn-sim-lost-streak').addEventListener('click', () => {
-        if (meta.streak > 0) { meta.lostStreak = meta.streak; meta.streak = 0; } else if (!meta.lostStreak) { meta.lostStreak = 7; }
-        meta.restoreXp = 0; meta.restoreDate = TODAY_KEY();
-        save(STORE.META, meta); syncHdr(); setTab('path');
-        toast(`Streak Restore active! Earn ${RESTORE_TARGET_XP} XP today.`);
-      });
-
-      function encodeSyncPayload() {
-        const payload = { v: 1, subjects, cards, weaknesses, plans, meta };
-        const json = JSON.stringify(payload);
-        const bytes = new TextEncoder().encode(json);
-        let bin = '';
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        return btoa(bin);
-      }
-
-      function decodeSyncPayload(code) {
-        const bin = atob(code.trim());
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const json = new TextDecoder().decode(bytes);
-        return JSON.parse(json);
-      }
-
-      $('btn-copy-sync').addEventListener('click', () => {
-        try {
-          const code = encodeSyncPayload();
-          const helper = document.createElement('textarea');
-          helper.value = code;
-          helper.setAttribute('readonly', '');
-          helper.style.position = 'fixed';
-          helper.style.opacity = '0';
-          document.body.appendChild(helper);
-          helper.select();
-          document.execCommand('copy');
-          helper.remove();
-          $('sync-import-box').classList.remove('hidden');
-          $('sync-code-input').value = code;
-          toast('Sync code copied!');
-        } catch {
-          toast('Could not generate sync code.');
-        }
-      });
-
-      $('btn-open-import-sync').addEventListener('click', () => {
-        $('sync-import-box').classList.toggle('hidden');
-        $('sync-code-input').focus();
-      });
-
-      $('btn-cancel-sync').addEventListener('click', () => {
-        $('sync-import-box').classList.add('hidden');
-      });
-
-      $('btn-apply-sync').addEventListener('click', () => {
-        try {
-          const data = decodeSyncPayload($('sync-code-input').value);
-          if (!data || !data.meta) return toast('Invalid sync code.');
-          mergeIncomingState(data);
-          $('sync-import-box').classList.add('hidden');
-          toast('Progress synced!');
-        } catch {
-          toast('Invalid sync code.');
-        }
-      });
-
-      // =========================================================
-      // AUTOMATIC CLOUD SYNC (FIRESTORE)
-      // =========================================================
-      let cloudDb = null;
-      let cloudUser = null;
-      let cloudUnsub = null;
-      let pushTimer = null;
-      let applyingRemote = false;
-
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'duogcse-default';
-
-      function getSyncRoomId() {
-        try {
-          const saved = localStorage.getItem(STORE.ROOM);
-          if (saved && saved.trim()) return saved.trim();
-        } catch {}
-        const fallback = 'default-room';
-        try { localStorage.setItem(STORE.ROOM, fallback); } catch {}
-        return fallback;
-      }
-
-      function setSyncStatus(msg) {
-        const el = $('sync-status-label');
-        if (el) el.textContent = msg;
-        const modalEl = $('modal-sync-status');
-        if (modalEl) modalEl.textContent = msg.replace(/^Auto-sync:\s*/i, '');
-      }
-
-      function mergeIncomingState(data) {
-        if (!data || !data.meta) return;
-        applyingRemote = true;
-        try {
-          if (Array.isArray(data.subjects) && data.subjects.length) {
-            subjects = data.subjects;
-            try { localStorage.setItem(STORE.SUBJ, JSON.stringify(subjects)); } catch {}
-          }
-          if (Array.isArray(data.cards)) {
-            const byId = new Map(cards.map(c => [c.id, c]));
-            data.cards.forEach(c => byId.set(c.id, c));
-            cards = Array.from(byId.values());
-            try { localStorage.setItem(STORE.CARDS, JSON.stringify(cards)); } catch {}
-          }
-          if (Array.isArray(data.weaknesses)) {
-            const byId = new Map(weaknesses.map(w => [w.id, w]));
-            data.weaknesses.forEach(w => byId.set(w.id, w));
-            weaknesses = Array.from(byId.values());
-            try { localStorage.setItem(STORE.WEAK, JSON.stringify(weaknesses)); } catch {}
-          }
-          if (data.plans && typeof data.plans === 'object') {
-            plans = { ...plans, ...data.plans };
-            try { localStorage.setItem(STORE.PLANS, JSON.stringify(plans)); } catch {}
-          }
-
-          meta = {
-            ...meta,
-            ...data.meta,
-            xp: Math.max(meta.xp || 0, data.meta.xp || 0),
-            streak: Math.max(meta.streak || 0, data.meta.streak || 0),
-            completed: { ...(meta.completed || {}), ...(data.meta.completed || {}) },
-          };
-          try { localStorage.setItem(STORE.META, JSON.stringify(meta)); } catch {}
-
-          syncHdr();
-          fillSelects();
-          renderPath();
-          renderDecks();
-          renderManage();
-          renderWeak();
-          renderLeaderboard();
-        } finally {
-          applyingRemote = false;
-        }
-      }
-
-      async function pushCloudState() {
-        if (!cloudDb || !cloudUser) return;
-        const roomId = getSyncRoomId();
-        const ref = window.__duoCloud.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'sync_rooms', roomId);
-        try {
-          setSyncStatus('Auto-sync: Saving...');
-          await window.__duoCloud.setDoc(ref, {
-            v: 1,
-            updatedAt: Date.now(),
-            updatedBy: cloudUser.uid,
-            subjects,
-            cards,
-            weaknesses,
-            plans,
-            meta,
-          }, { merge: true });
-          setSyncStatus(`Auto-sync: Saved to "${roomId}"`);
-        } catch (err) {
-          setSyncStatus('Auto-sync: Offline / Error');
-        }
-      }
-
-      function scheduleCloudPush() {
-        if (applyingRemote || !cloudDb || !cloudUser) return;
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => { pushCloudState(); }, 600);
-      }
-
-      function subscribeSyncRoom() {
-        if (!cloudDb || !cloudUser || !window.__duoCloud) return;
-        if (typeof cloudUnsub === 'function') {
-          cloudUnsub();
-          cloudUnsub = null;
-        }
-        const roomId = getSyncRoomId();
-        if ($('sync-room-input')) $('sync-room-input').value = roomId;
-        if ($('modal-sync-room-input')) $('modal-sync-room-input').value = roomId;
-        if ($('sync-user-id')) $('sync-user-id').textContent = `ID: ${cloudUser.uid}`;
-
-        const ref = window.__duoCloud.doc(cloudDb, 'artifacts', appId, 'public', 'data', 'sync_rooms', roomId);
-        setSyncStatus(`Auto-sync: Live (${roomId})`);
-
-        cloudUnsub = window.__duoCloud.onSnapshot(
-          ref,
-          (snap) => {
-            if (snap.exists()) {
-              const data = snap.data();
-              if (data && data.updatedBy !== cloudUser.uid) {
-                mergeIncomingState(data);
-                setSyncStatus(`Auto-sync: Updated from another device`);
-              }
-            } else {
-              pushCloudState();
-            }
-          },
-          () => {
-            setSyncStatus('Auto-sync: Unavailable (local only)');
-          }
-        );
-      }
-
-      async function initAutoSync() {
-        const sdk = window.__duoCloud;
-        if (!sdk || typeof __firebase_config === 'undefined') {
-          if ($('sync-room-input')) $('sync-room-input').value = getSyncRoomId();
-          setSyncStatus('Auto-sync: Local mode (use Sync Code)');
-          return;
-        }
-        try {
-          const config = JSON.parse(__firebase_config);
-          const app = sdk.initializeApp(config);
-          const auth = sdk.getAuth(app);
-          cloudDb = sdk.getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await sdk.signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await sdk.signInAnonymously(auth);
-          }
-
-          sdk.onAuthStateChanged(auth, (user) => {
-            cloudUser = user;
-            if (user) {
-              subscribeSyncRoom();
-            } else {
-              setSyncStatus('Auto-sync: Signed out');
-            }
-          });
-        } catch {
-          setSyncStatus('Auto-sync: Local mode (use Sync Code)');
-        }
-      }
-
-      $('btn-save-room').addEventListener('click', () => {
-        const raw = ($('sync-room-input').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-');
-        const roomId = raw || 'default-room';
-        try { localStorage.setItem(STORE.ROOM, roomId); } catch {}
-        $('sync-room-input').value = roomId;
-        subscribeSyncRoom();
-        pushCloudState();
-        toast(`Linked to room "${roomId}"`);
-      });
-
-      $('btn-force-sync').addEventListener('click', () => {
-        pushCloudState();
-        toast('Syncing now...');
-      });
-
-      window.__duoStartApp = initAutoSync;
-      if (window.__duoCloud) initAutoSync();
-
-      // Floating Settings & Auto-Sync Modal wiring
-      const openSettingsModal = () => {
-        const roomId = getSyncRoomId();
-        if ($('modal-sync-room-input')) $('modal-sync-room-input').value = roomId;
-        if ($('modal-api-key-input')) $('modal-api-key-input').value = localStorage.getItem(STORE.KEY) || '';
-        if ($('modal-sync-status') && $('sync-status-label')) {
-          $('modal-sync-status').textContent = $('sync-status-label').textContent.replace(/^Auto-sync:\s*/i, '');
-        }
-        syncHdr();
-        $('settings-modal').classList.remove('hidden');
+        persist();
+        playTone(true);
+        renderTop();
+        renderPath();
+        renderQuests();
+        renderLeague();
+        modal.classList.add('hidden');
+        toast(`${msg} +${xp} XP & +${earnedGems} 💎`);
       };
-      const closeSettingsModal = () => $('settings-modal').classList.add('hidden');
 
-      $('btn-floating-settings').addEventListener('click', openSettingsModal);
-      $('close-settings-modal').addEventListener('click', closeSettingsModal);
-      $('settings-modal').addEventListener('click', (e) => {
-        if (e.target === $('settings-modal')) closeSettingsModal();
+      if (mode === 'tf') {
+        kicker.textContent = `${sub.name} · True / False`;
+        title.textContent = 'Exam Statement Sprint';
+        const statements = [
+          { text: sub.fact, answer: true },
+          { text: sub.wrongFact, answer: false },
+        ];
+        let idx = 0;
+        let score = 0;
+        const renderTF = () => {
+          const item = statements[idx];
+          body.innerHTML = `
+            <div class="text-xs font-bold text-[#94A3B8]">Statement ${idx + 1} of ${statements.length}</div>
+            <div class="p-4 rounded-2xl bg-[#0B1218] border-2 border-[#243740] text-sm font-black text-white leading-relaxed">${item.text}</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-tf="true" class="py-3 rounded-2xl bg-[#58CC02] text-white text-xs font-black duo-btn shadow-[0_4px_0_#3E9400]">TRUE</button>
+              <button type="button" data-tf="false" class="py-3 rounded-2xl bg-[#FF4B4B] text-white text-xs font-black duo-btn shadow-[0_4px_0_#B82B2B]">FALSE</button>
+            </div>
+          `;
+          body.querySelectorAll('[data-tf]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const picked = btn.dataset.tf === 'true';
+              const ok = picked === item.answer;
+              if (ok) { score++; playTone(true); toast('Correct!'); }
+              else { playTone(false); toast('Not quite — check mark scheme!', true); }
+              idx++;
+              if (idx >= statements.length) {
+                finishGame(score >= 1 ? 15 : 8, score >= 1 ? 10 : 5, `Score ${score}/${statements.length}`);
+              } else {
+                renderTF();
+              }
+            });
+          });
+        };
+        renderTF();
+        return;
+      }
+
+      if (mode === 'scramble') {
+        const target = (sub.scramble || 'EXAM').toUpperCase();
+        const letters = target.split('').sort(() => Math.random() - 0.5);
+        let built = [];
+        kicker.textContent = `${sub.name} · Scramble`;
+        title.textContent = 'Unscramble Key Term';
+        const renderScramble = () => {
+          body.innerHTML = `
+            <div class="text-xs font-bold text-[#94A3B8]">Spell the ${sub.name} GCSE keyword</div>
+            <div class="min-h-[48px] p-3 rounded-2xl bg-[#0B1218] border-2 border-[#38BDF8]/50 flex items-center justify-center gap-1.5 flex-wrap">
+              ${built.length ? built.map((ch) => `<span class="px-2.5 py-1 rounded-lg bg-[#1CB0F6] text-white text-xs font-black">${ch}</span>`).join('') : '<span class="text-xs text-[#7C929E]">Tap letters below</span>'}
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center">
+              ${letters.map((ch, i) => `<button type="button" data-idx="${i}" class="px-3 py-2 rounded-xl bg-[#131F24] border-2 border-[#243740] text-xs font-black text-white duo-btn">${ch}</button>`).join('')}
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button type="button" id="scramble-clear" class="px-4 py-2.5 rounded-xl bg-[#1E2E36] text-xs font-black text-[#CBD5E1] duo-btn">Clear</button>
+              <button type="button" id="scramble-check" class="flex-1 py-2.5 rounded-xl bg-[#58CC02] text-white text-xs font-black duo-btn shadow-[0_3px_0_#3E9400]">Check Word</button>
+            </div>
+          `;
+          body.querySelectorAll('[data-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.idx);
+              built.push(letters[i]);
+              letters.splice(i, 1);
+              renderScramble();
+            });
+          });
+          $('scramble-clear').addEventListener('click', () => {
+            openMiniGame('scramble', activeGameNodeId);
+          });
+          $('scramble-check').addEventListener('click', () => {
+            const guess = built.join('');
+            if (guess === target) {
+              finishGame(18, 12, `Solved ${target}!`);
+            } else {
+              playTone(false);
+              toast(`Hint: starts with "${target[0]}"`, true);
+            }
+          });
+        };
+        renderScramble();
+        return;
+      }
+
+      // Default: Match pairs
+      kicker.textContent = `${sub.name} · Match`;
+      title.textContent = 'Pair Term & Exam Meaning';
+      const pairs = [
+        { id: 'a', left: sub.term, right: 'Core GCSE concept' },
+        { id: 'b', left: sub.wrongTerm, right: 'Contrast term' },
+      ];
+      let pickedLeft = null;
+      let matched = new Set();
+      const renderMatch = () => {
+        body.innerHTML = `
+          <div class="text-xs font-bold text-[#94A3B8]">Match both pairs to clear (${matched.size}/${pairs.length})</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-2">
+              ${pairs.map((p) => {
+                const done = matched.has(p.id);
+                const sel = pickedLeft === p.id;
+                return `<button type="button" data-left="${p.id}" ${done ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-xs font-black text-left duo-btn ${done ? 'bg-[#1A3316] border-[#58CC02] text-[#7CE02A]' : sel ? 'bg-[#102A3A] border-[#38BDF8] text-white' : 'bg-[#0B1218] border-[#243740] text-white'}">${p.left}</button>`;
+              }).join('')}
+            </div>
+            <div class="space-y-2">
+              ${pairs.map((p) => {
+                const done = matched.has(p.id);
+                return `<button type="button" data-right="${p.id}" ${done ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-xs font-bold text-left duo-btn ${done ? 'bg-[#1A3316] border-[#58CC02] text-[#7CE02A]' : 'bg-[#0B1218] border-[#243740] text-[#CBD5E1] hover:border-[#38BDF8]'}">${p.right}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        body.querySelectorAll('[data-left]').forEach((b) => b.addEventListener('click', () => {
+          pickedLeft = b.dataset.left;
+          renderMatch();
+        }));
+        body.querySelectorAll('[data-right]').forEach((b) => b.addEventListener('click', () => {
+          if (!pickedLeft) { toast('Pick a term on the left first', true); return; }
+          if (pickedLeft === b.dataset.right) {
+            matched.add(pickedLeft);
+            pickedLeft = null;
+            playTone(true);
+            if (matched.size === pairs.length) {
+              finishGame(15, 10, 'All pairs matched!');
+            } else {
+              renderMatch();
+            }
+          } else {
+            pickedLeft = null;
+            playTone(false);
+            toast('Mismatch — try again!', true);
+            renderMatch();
+          }
+        }));
+      };
+      renderMatch();
+    }
+
+    function openNodeSheet(id, title, stepNum, totalSteps, gameMode = '') {
+      pendingNode = { id, title, gameMode };
+      $('node-sheet-kicker').textContent = gameMode
+        ? `MINI-GAME · STEP ${stepNum} OF ${totalSteps}`
+        : `LESSON ${stepNum} OF ${totalSteps}`;
+      $('node-sheet-title').textContent = title;
+      $('node-sheet-start').textContent = gameMode ? 'PLAY +15 XP' : 'START +25 XP';
+      $('node-sheet').classList.remove('hidden');
+    }
+
+    function startLesson(nodeId, title) {
+      if (state.hearts <= 0) {
+        toast('Out of ❤️ hearts! Refill in More → Shop.', true);
+        return;
+      }
+      const sub = getSubject();
+      const custom = state.aiQuestions[sub.id] || [];
+      const bank = [...custom, ...sub.qs];
+      lesson = {
+        nodeId,
+        title,
+        idx: 0,
+        correct: 0,
+        combo: 0,
+        picked: null,
+        checked: false,
+        qs: bank.slice(0, 3),
+      };
+      $('lesson-modal').classList.remove('hidden');
+      renderLessonStep();
+    }
+
+    function renderLessonStep() {
+      if (!lesson) return;
+      const total = lesson.qs.length;
+      $('lesson-prog').style.width = `${Math.round((lesson.idx / total) * 100)}%`;
+      const comboEl = $('lesson-combo');
+      if (lesson.combo >= 2) {
+        comboEl.textContent = `COMBO x${lesson.combo}`;
+        comboEl.classList.remove('hidden');
+      } else {
+        comboEl.classList.add('hidden');
+      }
+
+      if (lesson.idx >= total) {
+        renderLessonSummary();
+        return;
+      }
+
+      const q = lesson.qs[lesson.idx];
+      $('lesson-stage').innerHTML = `
+        <div class="space-y-5">
+          <div class="space-y-2">
+            <div class="text-xs font-black uppercase tracking-wider text-[#38BDF8]">${lesson.title} · ${q.prompt}</div>
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#1A3316] border-2 border-[#58CC02]/50 flex items-center justify-center text-2xl shrink-0">🦉</div>
+              <div class="relative flex-1 bg-[#131F24] border-2 border-[#243740] rounded-3xl px-4 py-3.5 text-lg font-black text-white leading-snug">${q.sentence}</div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            ${q.options.map((o) => `<button type="button" data-lesson-opt="${encodeURIComponent(o)}" class="duo-option w-full p-4 rounded-2xl border-2 text-left text-sm font-extrabold duo-btn ${lesson.picked === o ? 'bg-[#102A3A] border-[#1CB0F6] text-white' : 'bg-[#131F24] border-[#243740] text-[#E2E8F0]'}">${o}</button>`).join('')}
+          </div>
+        </div>
+        <div class="pt-4">
+          <div id="lesson-fb" class="hidden mb-3 p-4 rounded-2xl font-extrabold text-sm"></div>
+          <button id="lesson-check-btn" type="button" class="w-full py-3.5 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_5px_0_#3E9400]">${lesson.checked ? 'CONTINUE' : 'CHECK'}</button>
+        </div>
+      `;
+      $('lesson-check-btn').addEventListener('click', submitLesson);
+    }
+
+    function pickOpt(opt) {
+      if (!lesson || lesson.checked) return;
+      lesson.picked = opt;
+      renderLessonStep();
+    }
+
+    function submitLesson() {
+      if (!lesson) return;
+      if (lesson.checked) {
+        lesson.idx++;
+        lesson.picked = null;
+        lesson.checked = false;
+        renderLessonStep();
+        return;
+      }
+      if (!lesson.picked) {
+        toast('Pick an answer first!', true);
+        return;
+      }
+      const q = lesson.qs[lesson.idx];
+      const ok = lesson.picked === q.answer;
+      lesson.checked = true;
+      const fb = $('lesson-fb');
+      fb.classList.remove('hidden');
+      if (ok) {
+        lesson.correct++;
+        lesson.combo++;
+        playTone(true);
+        fb.className = 'mb-3 p-4 rounded-2xl font-extrabold text-sm bg-[#1A3316] border border-[#58CC02] text-[#7CE02A]';
+        fb.textContent = '✓ Nice job! Keep your combo going.';
+      } else {
+        lesson.combo = 0;
+        state.hearts = Math.max(0, state.hearts - 1);
+        persist();
+        renderTop();
+        playTone(false);
+        fb.className = 'mb-3 p-4 rounded-2xl font-extrabold text-sm bg-[#33131E] border border-[#FB7185] text-[#FDA4AF]';
+        fb.textContent = `✕ Answer: ${q.answer}`;
+      }
+      const btn = $('lesson-check-btn');
+      if (btn) btn.textContent = 'CONTINUE';
+    }
+
+    function renderLessonSummary() {
+      if (!lesson) return;
+      $('lesson-prog').style.width = '100%';
+      const passed = lesson.correct >= Math.ceil(lesson.qs.length / 2);
+      $('lesson-stage').innerHTML = `
+        <div class="my-auto text-center space-y-4">
+          <div class="text-6xl">${passed ? '🦉' : '💪'}</div>
+          <div class="text-2xl font-black text-white">${passed ? 'Lesson complete!' : 'Keep practising!'}</div>
+          <div class="text-sm font-bold text-[#94A3B8]">Score: ${lesson.correct} / ${lesson.qs.length}</div>
+        </div>
+        <div class="pt-4">
+          <button id="after-lesson-btn" type="button" class="w-full py-3.5 rounded-2xl bg-[#58CC02] text-white text-sm font-black duo-btn shadow-[0_4px_0_#46A302]">
+            ${passed ? 'CLAIM & PLAY MINI-GAME' : 'BACK TO PATH'}
+          </button>
+        </div>
+      `;
+      $('after-lesson-btn').addEventListener('click', () => afterLesson(passed));
+    }
+
+    function afterLesson(passed) {
+      if (!lesson) { $('lesson-modal').classList.add('hidden'); return; }
+      const sub = getSubject();
+      if (passed) {
+        const boosted = state.xpBoostUntil && Date.now() < state.xpBoostUntil;
+        let earnedXp = boosted ? 38 : 25;
+        if (state.boosts > 0) {
+          state.boosts--;
+          earnedXp += 15;
+        }
+        state.xp += earnedXp;
+        state.gems += 15;
+        state.streak += 1;
+        state.lessonsDone += 1;
+        state.completed[lesson.nodeId] = true;
+        state.subjectXp = state.subjectXp || {};
+        state.subjectXp[sub.id] = (state.subjectXp[sub.id] || 0) + earnedXp;
+      }
+      const nextMode = ['match', 'tf', 'scramble'][(state.gameRot++) % 3];
+      lesson = null;
+      persist();
+      renderTop();
+      renderPath();
+      renderQuests();
+      renderLeague();
+      $('lesson-modal').classList.add('hidden');
+      if (passed) openMiniGame(nextMode);
+    }
+
+    // Event delegation for dynamically rendered path, chests & subject pickers
+    document.addEventListener('click', (e) => {
+      const subBtn = e.target.closest('[data-select-subject]');
+      if (subBtn) { selectSubject(subBtn.dataset.selectSubject); return; }
+      const nodeBtn = e.target.closest('[data-node-id]');
+      if (nodeBtn) {
+        openNodeSheet(
+          nodeBtn.dataset.nodeId,
+          decodeURIComponent(nodeBtn.dataset.nodeTitle || ''),
+          Number(nodeBtn.dataset.nodeStep || 1),
+          Number(nodeBtn.dataset.nodeTotal || 1),
+          nodeBtn.dataset.nodeGame || ''
+        );
+        return;
+      }
+      const chestBtn = e.target.closest('[data-chest-id]');
+      if (chestBtn) {
+        openChest(
+          chestBtn.dataset.chestId,
+          Number(chestBtn.dataset.chestIdx || 0),
+          chestBtn.dataset.chestUnlocked === 'true'
+        );
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-jump-unit]');
+      if (jumpBtn) {
+        jumpToUnit(Number(jumpBtn.dataset.jumpUnit || 0));
+        return;
+      }
+      const topicsBtn = e.target.closest('[data-open-topics]');
+      if (topicsBtn) {
+        openTopicsModal(topicsBtn.dataset.openTopics || 'topics');
+        return;
+      }
+      const optBtn = e.target.closest('[data-lesson-opt]');
+      if (optBtn) {
+        pickOpt(decodeURIComponent(optBtn.dataset.lessonOpt || ''));
+      }
+    });
+
+    let topicsTab = 'topics';
+    let expandedTopicUnit = 0;
+    let topicsFilter = '';
+
+    function showLoadingSplash(label, cb) {
+      const el = $('loading-splash');
+      $('loading-title').textContent = `LOADING ${label.toUpperCase()}...`;
+      el.classList.remove('hidden');
+      setTimeout(() => {
+        el.classList.add('hidden');
+        if (typeof cb === 'function') cb();
+      }, 650);
+    }
+
+    function jumpToUnit(uIdx) {
+      const sub = getSubject();
+      const unit = sub.units[uIdx] || sub.units[0];
+      showLoadingSplash(sub.name, () => {
+        $('unit-kicker').textContent = `SECTION 1, UNIT ${uIdx + 1}`;
+        $('unit-title').textContent = unit.title;
+        toast(`Jumped to ${unit.title}`);
+      });
+    }
+
+    function openTopicsModal(tab = 'topics') {
+      topicsTab = tab;
+      expandedTopicUnit = 0;
+      topicsFilter = '';
+      if ($('topics-search-input')) $('topics-search-input').value = '';
+      renderTopicsModal();
+      $('topics-modal').classList.remove('hidden');
+    }
+
+    function renderTopicsModal() {
+      const sub = getSubject();
+      $('topics-title').textContent = `${sub.icon} ${sub.name} · ${state.board}`;
+      const gTab = $('topics-tab-grades');
+      const tTab = $('topics-tab-topics');
+      gTab.className = `py-3 border-b-2 ${topicsTab === 'grades' ? 'text-[#38BDF8] border-[#38BDF8]' : 'text-[#7C929E] border-transparent'}`;
+      tTab.className = `py-3 border-b-2 ${topicsTab === 'topics' ? 'text-[#38BDF8] border-[#38BDF8]' : 'text-[#7C929E] border-transparent'}`;
+
+      if (topicsTab === 'grades') {
+        const tiers = [
+          { grade: 'Grades 1–3', desc: `${sub.name} foundations & core definitions`, target: '5' },
+          { grade: 'Grades 4–6', desc: `${sub.name} standard ${state.board} exam methods`, target: '6' },
+          { grade: 'Grades 7–9', desc: `${sub.name} higher-tier reasoning & proofs`, target: '9' },
+        ];
+        $('topics-list').innerHTML = tiers.map((t) => {
+          const active = state.targetGrade === t.target;
+          return `
+            <button type="button" data-pick-grade="${t.target}" class="w-full p-4 rounded-2xl border-2 text-left duo-btn ${active ? 'bg-[#102A3A] border-[#38BDF8]' : 'bg-[#131F24] border-[#243740]'}">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-black text-white">${t.grade}</div>
+                ${active ? '<span class="text-[10px] font-black text-[#38BDF8]">SELECTED</span>' : ''}
+              </div>
+              <div class="text-xs font-bold text-[#94A3B8] mt-1">${t.desc}</div>
+            </button>
+          `;
+        }).join('');
+        $('topics-list').querySelectorAll('[data-pick-grade]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.targetGrade = btn.dataset.pickGrade;
+            if ($('ai-grade')) $('ai-grade').value = state.targetGrade;
+            persist();
+            renderTop();
+            $('topics-modal').classList.add('hidden');
+            toast(`${sub.name}: Target set to Grade ${state.targetGrade}`);
+          });
+        });
+        return;
+      }
+
+      const extra = state.extraSteps[sub.id] || [];
+      const qFilter = (topicsFilter || '').trim().toLowerCase();
+      const unitsToShow = sub.units.map((u, uIdx) => ({
+        title: u.title,
+        steps: uIdx === 0 && extra.length ? [...u.steps, ...extra] : [...u.steps],
+        uIdx,
+      })).filter((u) => {
+        if (!qFilter) return true;
+        return u.title.toLowerCase().includes(qFilter) || u.steps.some((s) => s.toLowerCase().includes(qFilter));
       });
 
-      $('modal-save-room').addEventListener('click', () => {
-        const raw = ($('modal-sync-room-input').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-');
-        const roomId = raw || 'default-room';
-        try { localStorage.setItem(STORE.ROOM, roomId); } catch {}
-        if ($('sync-room-input')) $('sync-room-input').value = roomId;
-        $('modal-sync-room-input').value = roomId;
-        subscribeSyncRoom();
-        pushCloudState();
-        toast(`Linked to room "${roomId}"`);
-      });
+      const unitsHtml = unitsToShow.map((u) => {
+        const uIdx = u.uIdx;
+        const doneCount = u.steps.filter((_, i) => state.completed[`${sub.id}-u${uIdx}-s${i}`]).length;
+        const pct = Math.round((doneCount / u.steps.length) * 100);
+        const isOpen = !!qFilter || expandedTopicUnit === uIdx;
+        const nextIdx = u.steps.findIndex((_, i) => !state.completed[`${sub.id}-u${uIdx}-s${i}`]);
+        return `
+          <div class="bg-[#131F24] border-2 ${isOpen ? 'border-[#38BDF8]' : 'border-[#243740]'} rounded-2xl overflow-hidden">
+            <button type="button" data-toggle-unit="${uIdx}" class="w-full p-4 flex items-center gap-3 text-left">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${sub.color}">${sub.icon}</div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-black text-white truncate">${u.title}</div>
+                <div class="mt-1.5 flex items-center gap-2">
+                  <div class="flex-1 h-2 rounded-full bg-[#0B1218] overflow-hidden">
+                    <div class="h-full bg-[#58CC02]" style="width:${Math.max(8, pct)}%"></div>
+                  </div>
+                  <span class="text-[11px] font-bold text-[#94A3B8]">${doneCount}/${u.steps.length}</span>
+                </div>
+              </div>
+            </button>
+            ${isOpen ? `
+              <div class="divide-y divide-[#243740] border-t border-[#243740] bg-[#0F191E]">
+                ${u.steps.map((step, sIdx) => {
+                  if (qFilter && !step.toLowerCase().includes(qFilter) && !u.title.toLowerCase().includes(qFilter)) return '';
+                  const id = `${sub.id}-u${uIdx}-s${sIdx}`;
+                  const done = !!state.completed[id];
+                  const isCurrent = !done && sIdx === nextIdx;
+                  return `
+                    <button type="button" data-launch-step="${id}" data-launch-title="${encodeURIComponent(step)}" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#16242B] ${isCurrent ? 'bg-[#162A20] border-l-4 border-[#58CC02]' : ''}">
+                      <span class="text-xs font-extrabold ${isCurrent ? 'text-white' : 'text-[#E2E8F0]'}">${step}</span>
+                      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${done ? 'bg-[#58CC02] text-white' : isCurrent ? 'border-2 border-[#58CC02] text-[#7CE02A]' : 'border-2 border-[#38BDF8] text-[#38BDF8]'}">${done ? '✓' : isCurrent ? '◎' : '›'}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
 
-      $('modal-force-sync').addEventListener('click', () => {
-        pushCloudState();
-        toast('Syncing now...');
-      });
+      const refreshCard = `
+        <button type="button" data-refresh-topic="1" class="w-full p-4 rounded-2xl bg-[#131F24] border-2 border-[#243740] hover:border-[#38BDF8] flex items-center gap-3 text-left duo-btn">
+          <div class="w-11 h-11 rounded-xl bg-[#1E2E36] flex items-center justify-center text-xl shrink-0">↻</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-black text-white">Daily Refresh</div>
+            <div class="text-[11px] font-bold text-[#94A3B8]">Mixed ${sub.name} exam review</div>
+          </div>
+        </button>
+      `;
 
-      $('modal-copy-sync').addEventListener('click', () => {
+      $('topics-list').innerHTML = (unitsHtml || '<div class="text-center text-xs font-bold text-[#7C929E] py-6">No matching topics found.</div>') + refreshCard;
+
+      $('topics-list').querySelectorAll('[data-toggle-unit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          expandedTopicUnit = Number(btn.dataset.toggleUnit);
+          renderTopicsModal();
+        });
+      });
+      $('topics-list').querySelectorAll('[data-launch-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.launchStep;
+          const title = decodeURIComponent(btn.dataset.launchTitle || '');
+          $('topics-modal').classList.add('hidden');
+          showLoadingSplash(sub.name, () => startLesson(id, title));
+        });
+      });
+      const refBtn = $('topics-list').querySelector('[data-refresh-topic]');
+      if (refBtn) {
+        refBtn.addEventListener('click', () => {
+          $('topics-modal').classList.add('hidden');
+          showLoadingSplash(sub.name, () => startLesson(`${sub.id}-refresh`, `${sub.name} Daily Refresh`));
+        });
+      }
+    }
+
+    async function personalizeWithAI() {
+      const status = $('ai-coach-status');
+      const boardEl = $('ai-board');
+      const gradeEl = $('ai-grade');
+      const weakEl = $('ai-weak-topics');
+      if (boardEl) state.board = boardEl.value;
+      if (gradeEl) state.targetGrade = gradeEl.value;
+      if (weakEl) state.weakTopics = weakEl.value.trim();
+
+      const sub = getSubject();
+      const rawTopics = (state.weakTopics || `${sub.term}, ${sub.scramble}, Exam Technique`)
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      if (state.apiKey) {
+        if (status) status.textContent = 'Generating live Gemini GCSE questions...';
         try {
-          const code = encodeSyncPayload();
-          const helper = document.createElement('textarea');
-          helper.value = code;
-          helper.setAttribute('readonly', '');
-          helper.style.position = 'fixed';
-          helper.style.opacity = '0';
-          document.body.appendChild(helper);
-          helper.select();
-          document.execCommand('copy');
-          helper.remove();
-          $('modal-sync-code-input').value = code;
-          toast('Sync code copied!');
-        } catch {
-          toast('Could not generate sync code.');
+          const prompt = `Create 1 GCSE ${sub.name} multiple-choice question for ${state.board} target grade ${state.targetGrade} focusing on ${rawTopics.join(', ')}. Return ONLY JSON: {"prompt":"...","sentence":"...","options":["...","...","..."],"answer":"..."}`;
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+              }),
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              const parsed = JSON.parse(jsonMatch[0]);
+              if (parsed?.sentence && Array.isArray(parsed?.options) && parsed?.answer) {
+                state.aiQuestions[sub.id] = [parsed, ...(state.aiQuestions[sub.id] || [])].slice(0, 12);
+              }
+            }
+          }
+        } catch (err) {
+          if (status) status.textContent = 'Using offline GCSE curriculum generator...';
         }
-      });
+      }
 
-      $('modal-apply-sync').addEventListener('click', () => {
-        try {
-          const data = decodeSyncPayload($('modal-sync-code-input').value);
-          if (!data || !data.meta) return toast('Invalid sync code.');
-          mergeIncomingState(data);
-          closeSettingsModal();
-          toast('Progress synced!');
-        } catch {
-          toast('Invalid sync code.');
-        }
-      });
+      const added = rawTopics.slice(0, 3).flatMap((t) => [
+        `${t}: Key Definitions`,
+        `${t}: Worked Example`,
+        `${t}: Required Practical / Trace`,
+        `${t}: Exam Question & Mark Scheme`,
+      ]);
+      state.extraSteps[sub.id] = [...(state.extraSteps[sub.id] || []), ...added];
+      const generatedQs = rawTopics.slice(0, 3).flatMap((t) => [
+        {
+          prompt: `${state.board} Grade ${state.targetGrade} · Definition`,
+          sentence: `Which statement accurately defines ${t} for ${sub.name}?`,
+          options: [
+            `Core ${state.board} specification principle & units`,
+            'Unrelated everyday slang',
+            'Deprecated syllabus rule',
+          ],
+          answer: `Core ${state.board} specification principle & units`,
+        },
+        {
+          prompt: `${state.board} Grade ${state.targetGrade} · Mark Scheme`,
+          sentence: `To earn full marks on a ${t} calculation/explanation, you must:`,
+          options: [
+            'Show working, formula & SI units',
+            'Write only a final number',
+            'Skip the conclusion',
+          ],
+          answer: 'Show working, formula & SI units',
+        },
+      ]);
+      state.aiQuestions[sub.id] = [...generatedQs, ...(state.aiQuestions[sub.id] || [])].slice(0, 12);
+      persist();
+      renderTop();
+      renderPath();
+      if (status) status.textContent = `✓ Added ${added.length} curriculum lessons & ${generatedQs.length} exam questions across ${rawTopics.join(', ')}.`;
+      toast(`Added ${added.length} AI curriculum lessons!`);
+    }
 
-      $('modal-open-api').addEventListener('click', () => {
-        closeSettingsModal();
-        $('api-modal').classList.remove('hidden');
-      $('modal-save-api-key').addEventListener('click', () => {
-        const val = ($('modal-api-key-input').value || '').trim();
-        if (val) {
-          localStorage.setItem(STORE.KEY, val);
-          toast('Gemini API key saved!');
-        } else {
-          localStorage.removeItem(STORE.KEY);
-          toast('Gemini API key cleared.');
-        }
-        syncHdr();
-      });
+    function buyShop(type, cost) {
+      if (state.gems < cost) { toast('Not enough 💎 Gems!', true); return; }
+      state.gems -= cost;
+      if (type === 'hearts') state.hearts = MAX_HEARTS;
+      if (type === 'freeze') state.freezes++;
+      if (type === 'boost') state.boosts++;
+      persist(); playTone(true); renderTop(); toast('Purchased!');
+    }
 
-      $('modal-open-guide').addEventListener('click', () => {
-        closeSettingsModal();
-        if (typeof renderGuideStep === 'function') renderGuideStep('path');
-        $('guide-modal').classList.remove('hidden');
-      });
+    function renderQuests() {
+      const qs = [
+        { title: 'Complete 2 GCSE lessons', cur: Math.min(2, state.lessonsDone), goal: 2, reward: '+30 💎' },
+        { title: 'Win 1 topic mini-game', cur: Math.min(1, state.gamesDone), goal: 1, reward: '+20 💎' },
+        { title: 'Open 1 treasure chest', cur: Math.min(1, state.claimedChests.length), goal: 1, reward: '+25 XP' },
+      ];
+      $('quests-container').innerHTML = qs.map((q) => `
+        <div class="bg-[#131F24] border-2 border-[#243740] rounded-3xl p-4 space-y-2">
+          <div class="flex justify-between text-sm font-extrabold"><span>${q.title}</span><span class="text-[#38BDF8]">${q.reward}</span></div>
+          <div class="h-3 rounded-full bg-[#0B1218] overflow-hidden"><div class="h-full bg-[#58CC02]" style="width:${Math.round((q.cur / q.goal) * 100)}%"></div></div>
+          <div class="text-[11px] font-bold text-[#94A3B8]">${q.cur} / ${q.goal}</div>
+        </div>
+      `).join('');
+    }
 
-      $('modal-open-more').addEventListener('click', () => {
-        closeSettingsModal();
-        setTab('more');
-      });
-      });
+    function renderLeague() {
+      const rows = [
+        { name: 'You', xp: state.xp, me: true },
+        { name: 'AQA_Ace', xp: 160 },
+        { name: 'Bio_9', xp: 110 },
+        { name: 'Calc_Sam', xp: 75 },
+      ].sort((a, b) => b.xp - a.xp);
+      $('league-container').innerHTML = rows.map((r, i) => `
+        <div class="px-4 py-3 flex justify-between ${r.me ? 'bg-[#1A3316]' : ''}">
+          <div class="flex gap-3"><span class="w-5 font-black text-[#94A3B8]">${i + 1}</span><span class="font-extrabold text-sm">${r.name}</span></div>
+          <span class="font-black text-xs text-[#7CE02A]">${r.xp} XP</span>
+        </div>
+      `).join('');
+    }
 
-      // Prevent double-tap and multi-touch pinch zoom on mobile browsers
-      let lastTouchEnd = 0;
-      document.addEventListener('touchend', (e) => {
-        const now = Date.now();
-        if (now - lastTouchEnd <= 300) {
-          e.preventDefault();
-        }
-        lastTouchEnd = now;
-      }, { passive: false });
-      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    // Wiring
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.view;
+        ['path', 'quests', 'leagues', 'practice', 'more'].forEach((id) => $(`view-${id}`).classList.toggle('hidden', id !== v));
+        document.querySelectorAll('.nav-tab').forEach((b) => {
+          const on = b.dataset.view === v;
+          b.className = `nav-tab py-1.5 rounded-2xl flex flex-col items-center text-[11px] ${on ? 'font-black text-[#7CE02A] duo-nav-active' : 'font-bold text-[#7C929E]'}`;
+        });
+      });
+    });
 
-      syncHdr(); fillSelects(); drawPomo(); setTab('path');
-      if (!meta.seenGuide) { renderGuideStep('path'); $('guide-modal').classList.remove('hidden'); }
-    })();
+    $('btn-course-picker').addEventListener('click', openCourseModal);
+    $('course-x').addEventListener('click', () => $('course-modal').classList.add('hidden'));
+    $('topics-x').addEventListener('click', () => $('topics-modal').classList.add('hidden'));
+    $('topics-search-toggle').addEventListener('click', () => {
+      const wrap = $('topics-search-wrap');
+      wrap.classList.toggle('hidden');
+      if (!wrap.classList.contains('hidden')) $('topics-search-input').focus();
+    });
+    $('topics-search-input').addEventListener('input', (e) => {
+      topicsFilter = e.target.value || '';
+      renderTopicsModal();
+    });
+    $('topics-tab-grades').addEventListener('click', () => { topicsTab = 'grades'; renderTopicsModal(); });
+    $('topics-tab-topics').addEventListener('click', () => { topicsTab = 'topics'; renderTopicsModal(); });
+    $('btn-banner-topics').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTopicsModal('topics');
+    });
+    $('unit-banner').addEventListener('click', (e) => {
+      if (e.target.closest('#btn-ai-personalize')) return;
+      openTopicsModal('topics');
+    });
+    $('btn-ai-personalize').addEventListener('click', () => {
+      document.querySelector('[data-view="practice"]').click();
+    });
+    $('btn-add-steps').addEventListener('click', personalizeWithAI);
+    $('btn-run-ai-coach').addEventListener('click', personalizeWithAI);
+    $('btn-game-match').addEventListener('click', () => openMiniGame('match'));
+    $('btn-game-tf').addEventListener('click', () => openMiniGame('tf'));
+    $('btn-game-scramble').addEventListener('click', () => openMiniGame('scramble'));
+    $('shop-hearts').addEventListener('click', () => buyShop('hearts', 30));
+    $('shop-freeze').addEventListener('click', () => buyShop('freeze', 50));
+    $('shop-boost').addEventListener('click', () => buyShop('boost', 40));
+    $('cfg-api-key').value = state.apiKey || '';
+    $('ai-board').value = state.board || 'AQA';
+    $('ai-grade').value = state.targetGrade || '8';
+    $('ai-weak-topics').value = state.weakTopics || '';
+    $('btn-save-cfg').addEventListener('click', () => {
+      state.apiKey = $('cfg-api-key').value.trim();
+      persist(); toast('Gemini API key saved');
+    });
+    $('btn-reset-all').addEventListener('click', () => {
+      state = defaultState(); persist(); renderTop(); renderPath(); renderQuests(); renderLeague(); toast('Reset complete');
+    });
+    $('node-sheet-start').addEventListener('click', () => {
+      $('node-sheet').classList.add('hidden');
+      if (!pendingNode) return;
+      if (pendingNode.gameMode) {
+        openMiniGame(pendingNode.gameMode, pendingNode.id);
+      } else {
+        startLesson(pendingNode.id, pendingNode.title);
+      }
+    });
+    $('chest-upgrade').addEventListener('click', () => {
+      if (!activeChest || activeChest.tierIdx >= CHEST_TIERS.length - 1) return;
+      if (state.gems < 15) { toast('Need 15 💎 to upgrade chest!', true); return; }
+      state.gems -= 15;
+      activeChest.tierIdx++;
+      activeChest.upgraded = true;
+      persist(); playTone(true); renderTop(); renderChestModal();
+    });
+    $('chest-ok').addEventListener('click', () => {
+      if (activeChest) {
+        const tier = CHEST_TIERS[activeChest.tierIdx];
+        const pack = activeChest.rewardPack || CHEST_REWARD_PACKS[0];
+        const bonusGems = Math.round(tier.gems * pack.gemMult);
+        const bonusXp = Math.round(tier.xp * pack.xpMult);
+        state.gems += bonusGems;
+        state.xp += bonusXp;
+        state.subjectXp = state.subjectXp || {};
+        state.subjectXp[getSubject().id] = (state.subjectXp[getSubject().id] || 0) + bonusXp;
+        if (pack.boostMins) state.xpBoostUntil = Math.max(state.xpBoostUntil || 0, Date.now() + pack.boostMins * 60 * 1000);
+        if (pack.freezes) state.freezes = (state.freezes || 0) + pack.freezes;
+        if (pack.refillHearts) state.hearts = MAX_HEARTS;
+        if (!state.claimedChests.includes(activeChest.chestId)) state.claimedChests.push(activeChest.chestId);
+        activeChest = null;
+        persist(); playTone(true); renderTop(); renderPath(); renderQuests(); renderLeague();
+        toast(`Claimed +${bonusGems} 💎 & +${bonusXp} XP!`);
+      }
+      $('chest-modal').classList.add('hidden');
+    });
+    $('lesson-x').addEventListener('click', () => $('lesson-modal').classList.add('hidden'));
+    $('game-x').addEventListener('click', () => $('game-modal').classList.add('hidden'));
+
+    renderTop(); renderPath(); renderQuests(); renderLeague();
   </script>
 </body>
 </html>
