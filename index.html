@@ -144,6 +144,9 @@
         <div class="px-2.5 py-1.5 rounded-xl bg-[#2D1219] border border-[#5C1F2D] text-[#FF4B4B]">
           ❤️ <span id="top-hearts">5</span>
         </div>
+        <button id="btn-top-settings" type="button" class="w-9 h-9 rounded-xl bg-[#131F24] border border-[#243740] flex items-center justify-center text-base duo-btn" title="Settings" aria-label="Settings">
+          ⚙️
+        </button>
       </div>
     </div>
   </header>
@@ -1298,14 +1301,16 @@
       startLesson({ id: 'mistakes', title: 'Mistakes Review', xp: 15 }, qs);
     });
     $('btn-more-topics').addEventListener('click', () => $('btn-switch-subject').click());
-    $('btn-more-settings').addEventListener('click', () => {
+    const openSettingsModal = () => {
       $('set-board').value = state.board;
       $('set-grade').value = state.targetGrade;
       $('set-sound').checked = !!state.settings.sound;
       $('set-snow').checked = !!state.settings.snow;
       $('set-api-key').value = state.settings.apiKey || '';
       $('settings-modal').classList.remove('hidden');
-    });
+    };
+    $('btn-top-settings').addEventListener('click', openSettingsModal);
+    $('btn-more-settings').addEventListener('click', openSettingsModal);
     $('settings-close').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
     $('settings-save').addEventListener('click', () => {
       state.board = $('set-board').value;
