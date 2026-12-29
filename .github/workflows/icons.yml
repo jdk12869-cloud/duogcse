@@ -7,11 +7,13 @@ contents: write
 build-icons:
 runs-on: ubuntu-latest
 steps:
-- uses: actions/checkout@v4
-- name: Generate PNG icons and commit
+- name: Checkout repository
+uses: actions/checkout@v4
+​- name: Create icon generator script
 run: |
-python3 - << 'PY'
-import zlib, struct, subprocess, os
+cat << 'EOF' > make_icons.py
+import zlib
+import struct
 ​def make_png(size):
 w = h = size
 glyph = [
@@ -37,19 +39,27 @@ if on:
 raw.extend((255, 255, 255, 255))
 else:
 raw.extend((88, 204, 2, 255))
-def chunk(tag, data):
+​def chunk(tag, data):
 crc = zlib.crc32(tag + data) & 0xFFFFFFFF
 return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
-ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+​ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
 idat = zlib.compress(bytes(raw), 9)
 return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
 ​with open("icon-192.png", "wb") as f:
 f.write(make_png(192))
 with open("icon-512.png", "wb") as f:
 f.write(make_png(512))
-PY
+EOF
+​- name: Generate PNG icons
+run: python3 make_icons.py
+​- name: Remove temporary script
+run: rm -f make_icons.py
+​- name: Commit and push icons
+run: |
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add icon-192.png icon-512.png
-git diff --cached --quiet || git commit -m "Add DuoGCSE PWA icons"
+if ! git diff --cached --quiet; then
+git commit -m "Add DuoGCSE PWA icons"
 git push
+fi
