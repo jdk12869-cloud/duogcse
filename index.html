@@ -39,12 +39,16 @@
     };
   </script>
   <style>
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
     body {
       background: #F7FBF2;
       color: #1D291C;
       -webkit-font-smoothing: antialiased;
       padding-bottom: env(safe-area-inset-bottom);
-      touch-action: manipulation;
+      touch-action: pan-y;
     }
     button, a, [role="button"], .path-node-btn, #study-card-box {
       touch-action: manipulation;
@@ -1042,6 +1046,17 @@
           $('install-modal').classList.remove('hidden');
         }
       });
+
+      // Prevent double-tap and multi-touch pinch zoom on mobile browsers
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
       syncHdr(); fillSelects(); drawPomo(); setTab('path');
       if (!meta.seenGuide) { renderGuideStep('path'); $('guide-modal').classList.remove('hidden'); }
