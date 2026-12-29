@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#58CC02" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
   <title>DuoGCSE — GCSE Study Path</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -198,6 +199,140 @@
           </div>
         </div>
         <div id="realm-pills" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-base font-extrabold text-ink">Mock Exams Trail</h2>
+            <p id="path-progress" class="text-xs font-semibold text-muted">0 / 5 steps completed</p>
+          </div>
+          <span id="path-pct" class="px-3 py-1 rounded-full bg-[#F1FCE7] border border-[#A5E86A] text-[#46A302] text-xs font-extrabold tabular-nums">0%</span>
+        </div>
+        <div class="relative w-full h-[500px] mx-auto max-w-md">
+          <svg id="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="path-nodes-layer" class="relative z-10 w-full h-full"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CARDS -->
+    <section id="tab-cards" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between bg-surface border-2 border-line rounded-2xl p-2 shadow-card">
+        <div class="flex gap-1">
+          <button type="button" id="fc-view-decks" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-ink">Decks</button>
+          <button type="button" id="fc-view-study" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Study</button>
+          <button type="button" id="fc-view-manage" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Add / Edit</button>
+        </div>
+      </div>
+
+      <div id="fc-decks-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div id="fc-study-panel" class="hidden max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs">
+          <select id="study-deck-select" class="bg-white border-2 border-line rounded-xl px-3 py-1.5 font-bold text-ink"></select>
+          <span class="font-bold text-secondary"><span id="study-remaining">0</span> left</span>
+        </div>
+        <div id="study-card-box" class="bg-surface border-2 border-line rounded-3xl shadow-card min-h-[260px] p-7 flex flex-col justify-between cursor-pointer select-none">
+          <div class="flex justify-between text-xs">
+            <span id="study-card-subj" class="font-extrabold text-brand">Subject</span>
+            <span id="study-card-type" class="px-2 py-0.5 rounded-lg bg-[#F1FCE7] text-[10px] font-bold uppercase text-secondary">Q&amp;A</span>
+          </div>
+          <div class="my-6 text-center space-y-4">
+            <div id="study-front" class="text-lg font-bold text-ink leading-relaxed"></div>
+            <div id="study-back" class="hidden text-sm font-semibold text-[#2D6A00] bg-[#E5FAD1] border-2 border-[#A5E86A] rounded-2xl p-4 whitespace-pre-wrap"></div>
+          </div>
+          <div id="study-hint" class="text-center text-xs font-semibold text-muted">Tap card to reveal answer</div>
+        </div>
+        <div id="study-show-wrap" class="flex justify-center">
+          <button type="button" id="study-show-btn" class="px-8 py-3 rounded-2xl bg-brand duo-btn text-white text-sm font-extrabold">Show Answer</button>
+        </div>
+        <div id="study-rate-controls" class="hidden grid grid-cols-4 gap-2">
+          <button type="button" data-q="1" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-rose-200 text-rose-600 text-xs font-extrabold">Again</button>
+          <button type="button" data-q="2" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-amber-200 text-amber-600 text-xs font-extrabold">Hard</button>
+          <button type="button" data-q="3" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">Good</button>
+          <button type="button" data-q="4" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-sky-600 text-xs font-extrabold">Easy</button>
+        </div>
+      </div>
+
+      <div id="fc-manage-panel" class="hidden space-y-4">
+        <form id="card-form" class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink">Add New Flashcard</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="cf-subject" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
+            <select id="cf-type" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold">
+              <option value="qa">Standard Q&amp;A</option>
+              <option value="cloze">Cloze {{c1::answer}}</option>
+            </select>
+          </div>
+          <textarea id="cf-front" rows="2" required placeholder="Front / Question..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+          <textarea id="cf-back" rows="2" placeholder="Back / Answer..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Save Card</button>
+        </form>
+        <div id="manage-cards-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI -->
+    <section id="tab-ai" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card flex flex-col h-[500px] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">AI GCSE Tutor</h2>
+          <button type="button" id="ai-clear-chat" class="text-xs font-bold text-secondary hover:text-ink">Clear</button>
+        </div>
+        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F7FBF2]">
+          <div class="bg-white border-2 border-line rounded-2xl p-3 text-xs text-secondary max-w-[90%]">Ask any GCSE question or paste an answer for mark-scheme feedback!</div>
+        </div>
+        <form id="ai-chat-form" class="p-3 border-t border-line flex gap-2 bg-white">
+          <input id="ai-chat-input" type="text" required placeholder="Ask your tutor..." class="flex-1 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
+          <button type="submit" id="ai-chat-send" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Send</button>
+        </form>
+      </div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+        <h2 class="text-sm font-extrabold">AI Flashcard Generator</h2>
+        <select id="gen-subject" class="w-full bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
+        <textarea id="gen-input" rows="4" placeholder="Enter a topic or paste revision notes..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+        <button type="button" id="btn-gen-cards" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Generate 3 Flashcards</button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="btn-gen-summary" class="py-2 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-bold">Bullet Summary</button>
+          <button type="button" id="btn-gen-quiz" class="py-2 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-bold">3-Q Mini Mock</button>
+        </div>
+        <pre id="gen-out" class="hidden bg-[#F7FBF2] border-2 border-line rounded-2xl p-3 font-sans text-xs whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: MORE -->
+    <section id="tab-more" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold">Focus Timer</h2>
+              <p id="pomo-status" class="text-xs font-semibold text-brand">Ready</p>
+            </div>
+            <div class="flex p-1 bg-[#F1FCE7] rounded-xl gap-1">
+              <button type="button" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white shadow-sm">25m</button>
+              <button type="button" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-secondary">5m</button>
+            </div>
+          </div>
+          <div class="text-center py-1"><span id="pomo-timer" class="font-mono text-5xl font-bold tabular-nums">25:00</span></div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="pomo-start" class="py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Start</button>
+            <button type="button" id="pomo-pause" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-secondary">Pause</button>
+            <button type="button" id="pomo-reset" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-muted">Reset</button>
+          </div>
+        </div>
+
+        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
+          <h2 class="text-sm font-extrabold">Preferences &amp; Quick Log</h2>
+          <label class="flex items-center justify-between text-xs font-semibold text-secondary cursor-pointer">
+            <span>Include Economics (OCR J205)</span>
+            <input id="toggle-econ" type="checkbox" class="accent-[#58CC02] w-4 h-4" />
+          </label>
+          <div class="flex gap-2">
+            <button type="button" id="btn-log-15m" class="flex-1 py-2.5 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">+15m (+15 XP)</button>
+            <button type="button" id="btn-checkin-streak" class="flex-1"></div>
       </div>
 
       <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5">
