@@ -4,15 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#58CC02" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="DuoGCSE" />
-  <title>DuoGCSE — Calm GCSE Study Quests</title>
+  <title>DuoGCSE — GCSE Study Path</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -22,366 +20,702 @@
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            canvas: '#F6FBF8', surface: '#FFFFFF', ink: '#0F241A',
-            secondary: '#476256', muted: '#7D968B', line: '#D7E8DF',
-            brand: '#059669', 'brand-hover': '#047857',
+            canvas: '#F7FBF2',
+            surface: '#FFFFFF',
+            ink: '#1D291C',
+            secondary: '#4B5B4A',
+            muted: '#7A8C79',
+            line: '#DCE8D6',
+            brand: '#58CC02',
+            'brand-hover': '#46A302',
+            'brand-dark': '#46A302',
+            'duo-blue': '#1CB0F6',
+            'duo-gold': '#FFC800',
+            'duo-orange': '#FF9600',
           },
           boxShadow: {
-            card: '0 1px 3px rgba(15, 36, 26, 0.05), 0 1px 2px rgba(15, 36, 26, 0.03)',
-            elevated: '0 14px 32px -8px rgba(15, 36, 26, 0.12), 0 4px 12px -2px rgba(15, 36, 26, 0.05)',
+            card: '0 2px 0 rgba(220, 232, 214, 0.9), 0 4px 12px rgba(29, 41, 28, 0.04)',
+            elevated: '0 14px 32px -8px rgba(29, 41, 28, 0.14), 0 4px 12px -2px rgba(29, 41, 28, 0.06)',
           }
         }
       }
     };
   </script>
   <style>
-    body { background: #F6FBF8; color: #0F241A; -webkit-font-smoothing: antialiased; padding-bottom: env(safe-area-inset-bottom); }
-    .cloze-blank { display: inline-block; min-width: 72px; padding: 0 10px; border-radius: 8px; border: 1px dashed #059669; background: #ECFDF5; color: #047857; font-family: 'JetBrains Mono', monospace; font-weight: 600; margin: 0 3px; }
-    .cloze-revealed { display: inline-block; padding: 0 8px; border-radius: 8px; border: 1px solid #A7F3D0; background: #D1FAE5; color: #065F46; font-weight: 600; margin: 0 3px; }
-    .path-node-btn { transition: transform 0.16s ease, box-shadow 0.16s ease; }
-    .path-node-btn:hover { transform: translateY(-2px) scale(1.03); }
-    .dot-live { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
+    body {
+      background: #F7FBF2;
+      color: #1D291C;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .cloze-blank {
+      display: inline-block;
+      min-width: 72px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 2px dashed #58CC02;
+      background: #F1FCE7;
+      color: #46A302;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+    .cloze-revealed {
+      display: inline-block;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 2px solid #A5E86A;
+      background: #E5FAD1;
+      color: #2D6A00;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+    .duo-btn {
+      box-shadow: 0 4px 0 #46A302;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .duo-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #46A302;
+    }
+    .path-node-btn {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .path-node-btn:hover { transform: translateY(-3px) scale(1.06); }
+    .path-node-btn:active { transform: translateY(2px) scale(0.96); }
+    .path-node-current { animation: duo-pulse 2s infinite ease-in-out; }
+    @keyframes duo-pulse {
+      0%, 100% { box-shadow: 0 6px 0 #46A302, 0 0 0 0 rgba(88, 204, 2, 0.45); }
+      50% { box-shadow: 0 6px 0 #46A302, 0 0 0 12px rgba(88, 204, 2, 0); }
+    }
+    @keyframes fade-slide-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate { animation: fade-slide-in 0.22s ease-out; }
+    @keyframes modal-pop {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop { animation: modal-pop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes xp-float {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      30% { opacity: 1; transform: translate(-50%, -24px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
+    }
+    .xp-burst {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 16px;
+      color: #58CC02;
+      text-shadow: 0 2px 0 #FFFFFF, 0 3px 8px rgba(70, 163, 2, 0.35);
+      animation: xp-float 0.95s ease-out forwards;
+    }
+    @keyframes flame-flicker {
+      0%, 100% { transform: scale(1) rotate(-3deg); }
+      50% { transform: scale(1.15) rotate(3deg); }
+    }
+    .flame-anim { display: inline-block; animation: flame-flicker 1.4s infinite ease-in-out; }
+    .dot-live { box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.28); }
   </style>
 </head>
 <body class="bg-canvas text-ink font-sans min-h-screen flex flex-col">
 
+  <!-- ERROR BANNER -->
+  <div id="err-banner" class="hidden fixed top-16 inset-x-4 z-50 bg-rose-50 border-2 border-rose-300 text-rose-800 text-xs font-semibold px-4 py-2.5 rounded-xl shadow-elevated"></div>
+
   <!-- HEADER -->
-  <header class="bg-surface/95 backdrop-blur-md border-b border-line sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-4 min-w-0">
-        <div class="flex items-center gap-2.5 shrink-0">
-          <div class="w-8 h-8 rounded-xl bg-brand text-white flex items-center justify-center font-bold text-sm shadow-sm">G</div>
-          <div class="leading-tight">
-            <div class="font-bold text-sm tracking-tight text-ink">DuoGCSE</div>
-            <div class="text-[11px] text-muted hidden sm:block">Calm Quests</div>
-          </div>
-        </div>
-        <nav class="hidden md:flex items-center p-1 bg-emerald-50/80 border border-line rounded-xl gap-1">
-          <button type="button" data-tab="path" class="nav-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-ink shadow-sm">Path</button>
-          <button type="button" data-tab="cards" class="nav-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-secondary hover:text-ink">Cards</button>
-          <button type="button" data-tab="ai" class="nav-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-secondary hover:text-ink">AI</button>
-          <button type="button" data-tab="more" class="nav-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-secondary hover:text-ink">More</button>
-        </nav>
+  <header class="bg-surface/95 backdrop-blur-md border-b-2 border-line sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand duo-btn text-white font-extrabold text-base flex items-center justify-center shrink-0">G</div>
+        <span class="font-extrabold text-[16px] tracking-tight">DuoGCSE</span>
       </div>
+
+      <nav class="hidden md:flex items-center p-1 bg-[#F1FCE7] border-2 border-line rounded-2xl gap-1">
+        <button type="button" data-tab="path" class="nav-btn px-4 py-1.5 text-xs font-semibold rounded-xl bg-white text-ink shadow-sm">Path</button>
+        <button type="button" data-tab="cards" class="nav-btn px-4 py-1.5 text-xs font-medium rounded-xl text-secondary">Cards</button>
+        <button type="button" data-tab="ai" class="nav-btn px-4 py-1.5 text-xs font-medium rounded-xl text-secondary">AI</button>
+        <button type="button" data-tab="more" class="nav-btn px-4 py-1.5 text-xs font-medium rounded-xl text-secondary">More</button>
+      </nav>
+
       <div class="flex items-center gap-2 shrink-0">
-        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200/80 rounded-full text-xs">
-          <span class="text-emerald-700 font-semibold tabular-nums" id="hdr-xp">0 XP</span>
-          <span class="text-emerald-300">·</span>
-          <span class="text-emerald-800 font-medium tabular-nums" id="hdr-streak">0d</span>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 bg-[#FFF8DB] border-2 border-[#FFE066] rounded-full text-xs shadow-sm">
+          <span class="flame-anim">🔥</span>
+          <span class="text-[#B37400] font-extrabold tabular-nums" id="hdr-streak">0d</span>
+          <span class="text-[#E5C100]">·</span>
+          <span class="text-[#46A302] font-extrabold tabular-nums" id="hdr-xp">0 XP</span>
         </div>
-        <button type="button" id="open-guide-btn" class="px-3 py-1.5 bg-white hover:bg-emerald-50 border border-line rounded-full text-xs font-medium text-secondary">Guide</button>
-        <button type="button" id="open-api-modal" class="flex items-center gap-2 px-3 py-1.5 bg-white hover:bg-emerald-50 border border-line rounded-full text-xs font-medium shadow-sm">
+        <button type="button" id="open-guide-btn" class="px-3 py-1.5 bg-white hover:bg-[#F1FCE7] border-2 border-line rounded-full text-xs font-bold text-secondary">Guide</button>
+        <button type="button" id="open-api-modal" class="flex items-center gap-2 px-3 py-1.5 bg-white hover:bg-[#F1FCE7] border-2 border-line rounded-full text-xs font-bold shadow-sm">
           <span id="api-status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-          <span id="api-status-text" class="text-secondary">API Key</span>
+          <span id="api-status-text" class="text-secondary hidden sm:inline">API Key</span>
         </button>
       </div>
     </div>
-    <nav class="md:hidden flex border-t border-line bg-emerald-50/70 px-2 py-1.5 gap-1">
-      <button type="button" data-tab="path" class="nav-btn flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-ink shadow-sm">Path</button>
-      <button type="button" data-tab="cards" class="nav-btn flex-1 py-2 text-xs font-medium rounded-lg text-secondary">Cards</button>
-      <button type="button" data-tab="ai" class="nav-btn flex-1 py-2 text-xs font-medium rounded-lg text-secondary">AI</button>
-      <button type="button" data-tab="more" class="nav-btn flex-1 py-2 text-xs font-medium rounded-lg text-secondary">More</button>
+
+    <nav class="md:hidden flex border-t border-line bg-[#F1FCE7]/80 px-2 py-1.5 gap-1">
+      <button type="button" data-tab="path" class="nav-btn flex-1 py-1.5 text-xs font-semibold rounded-xl bg-white text-ink shadow-sm">Path</button>
+      <button type="button" data-tab="cards" class="nav-btn flex-1 py-1.5 text-xs font-medium rounded-xl text-secondary">Cards</button>
+      <button type="button" data-tab="ai" class="nav-btn flex-1 py-1.5 text-xs font-medium rounded-xl text-secondary">AI</button>
+      <button type="button" data-tab="more" class="nav-btn flex-1 py-1.5 text-xs font-medium rounded-xl text-secondary">More</button>
     </nav>
   </header>
 
-  <div id="error-banner" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3">
-    <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-3">
-      <span id="error-banner-text">Something went wrong.</span>
-      <button type="button" id="dismiss-error-btn" class="text-rose-600 font-semibold">Dismiss</button>
-    </div>
-  </div>
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-medium shadow-elevated bg-ink text-white"></div>
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full text-xs font-bold bg-ink text-white shadow-elevated"></div>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
+
     <!-- TAB 1: PATH -->
     <section id="tab-path" class="tab-panel space-y-5">
-      <div class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-brand">Active Quest Realm</span>
-            <h1 id="active-realm-title" class="text-xl sm:text-2xl font-bold text-ink mt-0.5">Computer Science</h1>
-            <p id="active-realm-plan" class="text-xs text-secondary mt-1">Mock Exams trail · Complete each step to earn XP.</p>
+      <!-- STREAK RESTORE BANNER (Shown only when a streak was lost) -->
+      <div id="streak-restore-banner" class="hidden bg-[#FFF8DB] border-2 border-[#FFE066] rounded-3xl shadow-card p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">💔</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-[#B37400]">Streak Broken! Restore your <span id="restore-target-days">0</span>-day streak</h3>
+              <p class="text-[11px] font-semibold text-[#8A5A00]">Earn <strong id="restore-xp-needed">100</strong> XP today through heavy revision (steps, cards, or focus sessions) to earn it back.</p>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-personalise-path" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold">AI Plan Steps</button>
-            <button type="button" id="btn-reset-realm" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-line text-secondary text-xs font-medium">Reset Steps</button>
+          <span id="restore-progress-label" class="px-3 py-1 rounded-full bg-white border border-[#FFE066] text-[#B37400] text-xs font-extrabold tabular-nums">0 / 100 XP</span>
+        </div>
+        <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-[#FFE066]">
+          <div id="restore-progress-bar" class="h-full bg-[#FF9600] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Active Quest Realm</span>
+            <h1 id="realm-title" class="text-2xl font-extrabold text-ink mt-0.5">Computer Science</h1>
+            <p class="text-xs text-secondary mt-0.5">Complete each Mock Exams step to earn +25 XP and lock in mark schemes.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btn-ai-plan" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">AI Plan Steps</button>
+            <button type="button" id="btn-reset-steps" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F1FCE7] border-2 border-line text-secondary text-xs font-bold">Reset</button>
           </div>
         </div>
         <div id="realm-pills" class="flex gap-2 overflow-x-auto pb-1"></div>
-        <div id="quest-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <div class="bg-surface border border-line rounded-2xl shadow-card p-5 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5">
+        <div class="flex items-center justify-between mb-2">
           <div>
-            <h2 class="text-base font-bold text-ink">Mock Exams</h2>
-            <p id="path-progress-label" class="text-xs text-muted">0 / 5 steps completed</p>
+            <h2 class="text-base font-extrabold text-ink">Mock Exams Trail</h2>
+            <p id="path-progress" class="text-xs font-semibold text-muted">0 / 5 steps completed</p>
           </div>
-          <span id="path-ai-badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">Personalised by Gemini</span>
+          <span id="path-pct" class="px-3 py-1 rounded-full bg-[#F1FCE7] border border-[#A5E86A] text-[#46A302] text-xs font-extrabold tabular-nums">0%</span>
         </div>
-        <div class="relative w-full max-w-xl mx-auto">
-          <svg viewBox="0 0 420 560" class="w-full h-[520px] sm:h-[560px] block select-none pointer-events-none" aria-hidden="true">
-            <path id="path-spine-dotted" d="" fill="none" stroke="#B7DEC9" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round" />
-            <path id="path-spine-done" d="" fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" />
-          </svg>
-          <div id="path-nodes-layer" class="absolute inset-0 z-10"></div>
+        <div class="relative w-full h-[500px] mx-auto max-w-md">
+          <svg id="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="path-nodes-layer" class="relative z-10 w-full h-full"></div>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: CARDS -->
-    <section id="tab-cards" class="tab-panel hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-surface border border-line rounded-2xl shadow-card px-4 py-3">
-        <div class="flex items-center p-1 bg-emerald-50/80 border border-line rounded-xl gap-1">
-          <button type="button" id="fc-view-decks" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm">Decks</button>
-          <button type="button" id="fc-view-study" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-secondary">Study</button>
-          <button type="button" id="fc-view-manage" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-secondary">Add / Edit</button>
+    <section id="tab-cards" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between bg-surface border-2 border-line rounded-2xl p-2 shadow-card">
+        <div class="flex gap-1">
+          <button type="button" id="fc-view-decks" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-ink">Decks</button>
+          <button type="button" id="fc-view-study" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Study</button>
+          <button type="button" id="fc-view-manage" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Add / Edit</button>
         </div>
       </div>
+
       <div id="fc-decks-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      <div id="fc-study-panel" class="hidden max-w-2xl mx-auto space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <select id="study-deck-select" class="bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium"></select>
-          <div class="text-secondary"><span id="study-remaining" class="font-bold text-ink tabular-nums">0</span> left</div>
+
+      <div id="fc-study-panel" class="hidden max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs">
+          <select id="study-deck-select" class="bg-white border-2 border-line rounded-xl px-3 py-1.5 font-bold text-ink"></select>
+          <span class="font-bold text-secondary"><span id="study-remaining">0</span> left</span>
         </div>
-        <div id="study-card-box" class="bg-surface border border-line rounded-2xl shadow-elevated min-h-[280px] p-7 flex flex-col justify-between cursor-pointer select-none">
-          <div class="flex items-center justify-between text-xs">
-            <span id="study-card-subject" class="px-2.5 py-1 rounded-full bg-emerald-50 font-semibold text-emerald-800">--</span>
-            <span id="study-card-type" class="text-[11px] font-mono text-muted uppercase">Q&A</span>
+        <div id="study-card-box" class="bg-surface border-2 border-line rounded-3xl shadow-card min-h-[260px] p-7 flex flex-col justify-between cursor-pointer select-none">
+          <div class="flex justify-between text-xs">
+            <span id="study-card-subj" class="font-extrabold text-brand">Subject</span>
+            <span id="study-card-type" class="px-2 py-0.5 rounded-lg bg-[#F1FCE7] text-[10px] font-bold uppercase text-secondary">Q&amp;A</span>
           </div>
-          <div class="my-8 text-center space-y-4">
-            <div id="study-card-front" class="text-xl font-semibold text-ink">No due cards right now.</div>
-            <div id="study-card-divider" class="hidden border-t border-line w-16 mx-auto"></div>
-            <div id="study-card-back" class="hidden text-base text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 whitespace-pre-wrap"></div>
+          <div class="my-6 text-center space-y-4">
+            <div id="study-front" class="text-lg font-bold text-ink leading-relaxed"></div>
+            <div id="study-back" class="hidden text-sm font-semibold text-[#2D6A00] bg-[#E5FAD1] border-2 border-[#A5E86A] rounded-2xl p-4 whitespace-pre-wrap"></div>
           </div>
-          <div class="text-center text-xs text-muted">Tap card to reveal</div>
+          <div id="study-hint" class="text-center text-xs font-semibold text-muted">Tap card to reveal answer</div>
         </div>
-        <div id="study-rate-controls" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button type="button" data-q="1" class="rate-btn py-3 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-bold">Again <span id="int-1" class="block font-mono font-normal text-[11px]">10m</span></button>
-          <button type="button" data-q="2" class="rate-btn py-3 rounded-xl bg-white border border-amber-200 text-amber-700 text-xs font-bold">Hard <span id="int-2" class="block font-mono font-normal text-[11px]">1d</span></button>
-          <button type="button" data-q="3" class="rate-btn py-3 rounded-xl bg-white border border-emerald-200 text-emerald-700 text-xs font-bold">Good <span id="int-3" class="block font-mono font-normal text-[11px]">3d</span></button>
-          <button type="button" data-q="4" class="rate-btn py-3 rounded-xl bg-white border border-teal-200 text-teal-700 text-xs font-bold">Easy <span id="int-4" class="block font-mono font-normal text-[11px]">6d</span></button>
+        <div id="study-show-wrap" class="flex justify-center">
+          <button type="button" id="study-show-btn" class="px-8 py-3 rounded-2xl bg-brand duo-btn text-white text-sm font-extrabold">Show Answer</button>
         </div>
-        <div id="study-show-btn-wrap" class="flex justify-center">
-          <button type="button" id="study-show-answer" class="px-8 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">Show Answer</button>
+        <div id="study-rate-controls" class="hidden grid grid-cols-4 gap-2">
+          <button type="button" data-q="1" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-rose-200 text-rose-600 text-xs font-extrabold">Again</button>
+          <button type="button" data-q="2" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-amber-200 text-amber-600 text-xs font-extrabold">Hard</button>
+          <button type="button" data-q="3" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">Good</button>
+          <button type="button" data-q="4" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-sky-600 text-xs font-extrabold">Easy</button>
         </div>
       </div>
+
       <div id="fc-manage-panel" class="hidden space-y-4">
-        <form id="card-form" class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <select id="cf-subject" class="bg-white border border-line rounded-xl px-3 py-2 text-xs"></select>
-            <select id="cf-type" class="bg-white border border-line rounded-xl px-3 py-2 text-xs"><option value="qa">Standard Q&A</option><option value="cloze">Cloze</option></select>
+        <form id="card-form" class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink">Add New Flashcard</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="cf-subject" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
+            <select id="cf-type" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold">
+              <option value="qa">Standard Q&amp;A</option>
+              <option value="cloze">Cloze {{c1::answer}}</option>
+            </select>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <textarea id="cf-front" rows="2" required placeholder="Front / Question" class="bg-emerald-50/40 border border-line rounded-xl px-3 py-2 text-xs"></textarea>
-            <textarea id="cf-back" rows="2" placeholder="Back / Answer" class="bg-emerald-50/40 border border-line rounded-xl px-3 py-2 text-xs"></textarea>
-          </div>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-brand text-white text-xs font-semibold">Save Card</button>
+          <textarea id="cf-front" rows="2" required placeholder="Front / Question..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+          <textarea id="cf-back" rows="2" placeholder="Back / Answer..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Save Card</button>
         </form>
-        <div class="bg-surface border border-line rounded-2xl shadow-card overflow-hidden">
-          <div class="px-5 py-3 border-b border-line flex items-center justify-between bg-emerald-50/50">
-            <select id="manage-filter-subj" class="bg-white border border-line rounded-lg px-3 py-1.5 text-xs"></select>
-            <span id="manage-card-count" class="text-xs text-muted">0 cards</span>
-          </div>
-          <div class="overflow-x-auto max-h-[340px]">
-            <table class="w-full text-left border-collapse text-xs">
-              <tbody id="manage-cards-tbody" class="divide-y divide-line/60"></tbody>
-            </table>
-          </div>
-        </div>
+        <div id="manage-cards-list" class="space-y-2"></div>
       </div>
     </section>
 
     <!-- TAB 3: AI -->
-    <section id="tab-ai" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-6 bg-surface border border-line rounded-2xl shadow-card flex flex-col h-[500px] overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-line flex items-center justify-between bg-emerald-50/50">
-          <h2 class="text-sm font-semibold text-ink">AI GCSE Tutor</h2>
-          <button type="button" id="ai-clear-chat" class="text-xs text-secondary">Clear</button>
+    <section id="tab-ai" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card flex flex-col h-[500px] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">AI GCSE Tutor</h2>
+          <button type="button" id="ai-clear-chat" class="text-xs font-bold text-secondary hover:text-ink">Clear</button>
         </div>
-        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-4 space-y-3 bg-canvas/60">
-          <div class="bg-white border border-line rounded-2xl p-3.5 text-xs text-secondary max-w-[90%]">Ask any GCSE question or paste an answer for mark-scheme feedback.</div>
+        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F7FBF2]">
+          <div class="bg-white border-2 border-line rounded-2xl p-3 text-xs text-secondary max-w-[90%]">Ask any GCSE question or paste an answer for mark-scheme feedback!</div>
         </div>
-        <form id="ai-chat-form" class="p-3 border-t border-line bg-white flex gap-2">
-          <input id="ai-chat-input" type="text" required placeholder="Ask a GCSE question..." class="flex-1 bg-emerald-50/40 border border-line rounded-xl px-3.5 py-2 text-xs" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-brand text-white text-xs font-semibold">Send</button>
+        <form id="ai-chat-form" class="p-3 border-t border-line flex gap-2 bg-white">
+          <input id="ai-chat-input" type="text" required placeholder="Ask your tutor..." class="flex-1 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
+          <button type="submit" id="ai-chat-send" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Send</button>
         </form>
       </div>
-      <div class="lg:col-span-6 space-y-4">
-        <div class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-3">
-          <h2 class="text-sm font-semibold text-ink">Generate Flashcards</h2>
-          <div class="grid grid-cols-3 gap-2">
-            <select id="gen-subject" class="bg-white border border-line rounded-xl px-2 py-2 text-xs"></select>
-            <select id="gen-type" class="bg-white border border-line rounded-xl px-2 py-2 text-xs"><option value="qa">Q&A</option><option value="cloze">Cloze</option></select>
-            <select id="gen-count" class="bg-white border border-line rounded-xl px-2 py-2 text-xs"><option value="3">3 Cards</option><option value="5" selected>5 Cards</option></select>
-          </div>
-          <textarea id="gen-input" rows="3" placeholder="Topic or revision notes..." class="w-full bg-emerald-50/40 border border-line rounded-xl px-3 py-2 text-xs"></textarea>
-          <button type="button" id="btn-gen-cards" class="w-full py-2.5 rounded-xl bg-brand text-white text-xs font-semibold">Generate & Add to Deck</button>
-          <div id="gen-status" class="hidden text-xs text-secondary"></div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+        <h2 class="text-sm font-extrabold">AI Flashcard Generator</h2>
+        <select id="gen-subject" class="w-full bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
+        <textarea id="gen-input" rows="4" placeholder="Enter a topic or paste revision notes..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+        <button type="button" id="btn-gen-cards" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Generate 3 Flashcards</button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="btn-gen-summary" class="py-2 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-bold">Bullet Summary</button>
+          <button type="button" id="btn-gen-quiz" class="py-2 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-bold">3-Q Mini Mock</button>
         </div>
-        <div class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-3">
-          <h2 class="text-sm font-semibold text-ink">Summary & 3-Q Mini Mock</h2>
-          <div class="flex gap-2">
-            <button type="button" id="btn-gen-summary" class="flex-1 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">Summary</button>
-            <button type="button" id="btn-gen-quiz" class="flex-1 py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">3-Q Mock</button>
-          </div>
-          <pre id="gen-notes-output" class="hidden bg-emerald-50/50 border border-line rounded-xl p-3.5 text-xs whitespace-pre-wrap max-h-44 overflow-y-auto"></pre>
-        </div>
+        <pre id="gen-out" class="hidden bg-[#F7FBF2] border-2 border-line rounded-2xl p-3 font-sans text-xs whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
       </div>
     </section>
 
     <!-- TAB 4: MORE -->
     <section id="tab-more" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-4">
+        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <div><h2 class="text-sm font-semibold">Focus Timer</h2><p id="pomo-status" class="text-xs text-brand font-medium">Ready</p></div>
-            <div class="flex p-1 bg-emerald-50 rounded-xl gap-1">
-              <button type="button" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white shadow-sm">25m</button>
-              <button type="button" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg text-xs font-medium text-secondary">5m</button>
+            <div>
+              <h2 class="text-sm font-extrabold">Focus Timer</h2>
+              <p id="pomo-status" class="text-xs font-semibold text-brand">Ready</p>
+            </div>
+            <div class="flex p-1 bg-[#F1FCE7] rounded-xl gap-1">
+              <button type="button" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white shadow-sm">25m</button>
+              <button type="button" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-secondary">5m</button>
             </div>
           </div>
-          <div class="text-center py-2"><span id="pomo-timer" class="font-mono text-4xl font-semibold tabular-nums">25:00</span></div>
+          <div class="text-center py-1"><span id="pomo-timer" class="font-mono text-5xl font-bold tabular-nums">25:00</span></div>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="pomo-start" class="py-2 rounded-xl bg-brand text-white text-xs font-semibold">Start</button>
-            <button type="button" id="pomo-pause" class="py-2 rounded-xl border border-line text-secondary text-xs">Pause</button>
-            <button type="button" id="pomo-reset" class="py-2 rounded-xl border border-line text-muted text-xs">Reset</button>
+            <button type="button" id="pomo-start" class="py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Start</button>
+            <button type="button" id="pomo-pause" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-secondary">Pause</button>
+            <button type="button" id="pomo-reset" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-muted">Reset</button>
           </div>
         </div>
-        <div class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-4">
-          <h2 class="text-sm font-semibold">Preferences</h2>
-          <label class="flex items-center justify-between text-xs text-secondary cursor-pointer">
+
+        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
+          <h2 class="text-sm font-extrabold">Preferences &amp; Quick Log</h2>
+          <label class="flex items-center justify-between text-xs font-semibold text-secondary cursor-pointer">
             <span>Include Economics (OCR J205)</span>
-            <input id="toggle-econ" type="checkbox" class="accent-emerald-600 w-4 h-4" />
+            <input id="toggle-econ" type="checkbox" class="accent-[#58CC02] w-4 h-4" />
           </label>
           <div class="flex gap-2">
-            <button type="button" id="btn-log-15m" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">+15m Focus</button>
-            <button type="button" id="btn-checkin-streak" class="px-3.5 py-2 rounded-xl border border-line text-xs">+1 Streak</button>
+            <button type="button" id="btn-log-15m" class="flex-1 py-2.5 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">+15m (+15 XP)</button>
+            <button type="button" id="btn-checkin-streak" class="flex-1 py-2.5 rounded-xl bgss="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-base font-extrabold text-ink">Mock Exams Trail</h2>
+            <p id="path-progress" class="text-xs font-semibold text-muted">0 / 5 steps completed</p>
           </div>
+          <span id="path-pct" class="px-3 py-1 rounded-full bg-[#F1FCE7] border border-[#A5E86A] text-[#46A302] text-xs font-extrabold tabular-nums">0%</span>
+        </div>
+        <div class="relative w-full h-[500px] mx-auto max-w-md">
+          <svg id="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="path-nodes-layer" class="relative z-10 w-full h-full"></div>
         </div>
       </div>
-      <div class="bg-surface border border-line rounded-2xl shadow-card p-5 space-y-3">
-        <h2 class="text-sm font-semibold">Weakness Log</h2>
-        <form id="weak-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="weak-topic-input" type="text" required placeholder="Missed topic..." class="sm:col-span-6 bg-emerald-50/40 border border-line rounded-xl px-3 py-2 text-xs" />
-          <select id="weak-subj-input" class="sm:col-span-4 bg-white border border-line rounded-xl px-3 py-2 text-xs"></select>
-          <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-brand text-white text-xs font-semibold">Add</button>
+    </section>
+
+    <!-- TAB 2: CARDS -->
+    <section id="tab-cards" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between bg-surface border-2 border-line rounded-2xl p-2 shadow-card">
+        <div class="flex gap-1">
+          <button type="button" id="fc-view-decks" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-ink">Decks</button>
+          <button type="button" id="fc-view-study" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Study</button>
+          <button type="button" id="fc-view-manage" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Add / Edit</button>
+        </div>
+      </div>
+
+      <div id="fc-decks-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div id="fc-study-panel" class="hidden max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs">
+          <select id="study-deck-select" class="bg-white border-2 border-line rounded-xl px-3 py-1.5 font-bold text-ink"></select>
+          <span class="font-bold text-secondary"><span id="study-remaining">0</span> left</span>
+        </div>
+        <div id="study-card-box" class="bg-surface border-2 border-line rounded-3xl shadow-card min-h-[260px] p-7 flex flex-col justify-between cursor-pointer select-none">
+          <div class="flex justify-between text-xs">
+            <span id="study-card-subj" class="font-extrabold text-brand">Subject</span>
+            <span id="study-card-type" class="px-2 py-0.5 rounded-lg bg-[#F1FCE7] text-[10px] font-bold uppercase text-secondary">Q&amp;A</span>
+          </div>
+          <div class="my-6 text-center space-y-4">
+            <div id="study-front" class="text-lg font-bold text-ink leading-relaxed"></div>
+            <div id="study-back" class="hidden text-sm font-semibold text-[#2D6A00] bg-[#E5FAD1] border-2 border-[#A5E86A] rounded-2xl p-4 whitespace-pre-wrap"></div>
+          </div>
+          <div id="study-hint" class="text-center text-xs font-semibold text-muted">Tap card to reveal answer</div>
+        </div>
+        <div id="study-show-wrap" class="flex justify-center">
+          <button type="button" id="study-show-btn" class="px-8 py-3 rounded-2xl bg-brand duo-btn text-white text-sm font-extrabold">Show Answer</button>
+        </div>
+        <div id="study-rate-controls" class="hidden grid grid-cols-4 gap-2">
+          <button type="button" data-q="1" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-rose-200 text-rose-600 text-xs font-extrabold">Again</button>
+          <button type="button" data-q="2" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-amber-200 text-amber-600 text-xs font-extrabold">Hard</button>
+          <button type="button" data-q="3" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">Good</button>
+          <button type="button" data-q="4" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-sky-600 text-xs font-extrabold">Easy</button>
+        </div>
+      </div>
+
+      <div id="fc-manage-panel" class="hidden space-y-4">
+        <form id="card-form" class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink">Add New Flashcard</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="cf-subject" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
+            <select id="cf-type" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold">
+              <option value="qa">Standard Q&amp;A</option>
+              <option value="cloze">Cloze {{c1::answer}}</option>
+            </select>
+          </div>
+          <textarea id="cf-front" rows="2" required placeholder="Front / Question..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+          <textarea id="cf-back" rows="2" placeholder="Back / Answer..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Save Card</button>
         </form>
-        <div id="weak-list" class="divide-y divide-line/70 text-xs"></div>
+        <div id="manage-cards-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI -->
+    <section id="tab-ai" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card flex flex-col h-[500px] overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">AI GCSE Tutor</h2>
+          <button type="button" id="ai-clear-chat" class="text-xs font-bold text-secondary hover:text-ink">Clear</button>
+        </div>
+        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F7FBF2]">
+          <div class="bg-white border-2 border-line rounded-2xl p-3 text-xs text-secondary max-w-[90%]">Ask any GCSE question or paste an answer for mark-scheme feedback!</div>
+        </div>
+        <form id="ai-chat-form" class="p-3 border-t border-line flex gap-2 bg-white">
+          <input id="ai-chat-input" type="text" required placeholder="Ask your tutor..." class="flex-1 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
+          <button type="submit" id="ai-chat-send" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Send</button>
+        </form>
+      </div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+        <h2 class="text-sm font-extrabold">AI Flashcard Generator</h2>
+        <select id="gen-subject" class="w-full bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
+        <textarea id="gen-input" rows="4" placeholder="Enter a topic or paste revision notes..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
+        <button type="button" id="btn-gen-cards" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Generate 3 Flashcards</button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="btn-gen-summary" class="py-2 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-bold">Bullet Summary</button>
+          <button type="button" id="btn-gen-quiz" class="py-2 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-bold">3-Q Mini Mock</button>
+        </div>
+        <pre id="gen-out" class="hidden bg-[#F7FBF2] border-2 border-line rounded-2xl p-3 font-sans text-xs whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: MORE -->
+    <section id="tab-more" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold">Focus Timer</h2>
+              <p id="pomo-status" class="text-xs font-semibold text-brand">Ready</p>
+            </div>
+            <div class="flex p-1 bg-[#F1FCE7] rounded-xl gap-1">
+              <button type="button" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white shadow-sm">25m</button>
+              <button type="button" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-secondary">5m</button>
+            </div>
+          </div>
+          <div class="text-center py-1"><span id="pomo-timer" class="font-mono text-5xl font-bold tabular-nums">25:00</span></div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="pomo-start" class="py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Start</button>
+            <button type="button" id="pomo-pause" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-secondary">Pause</button>
+            <button type="button" id="pomo-reset" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-muted">Reset</button>
+          </div>
+        </div>
+
+        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
+          <h2 class="text-sm font-extrabold">Preferences &amp; Quick Log</h2>
+          <label class="flex items-center justify-between text-xs font-semibold text-secondary cursor-pointer">
+            <span>Include Economics (OCR J205)</span>
+            <input id="toggle-econ" type="checkbox" class="accent-[#58CC02] w-4 h-4" />
+          </label>
+          <div class="flex gap-2">
+            <button type="button" id="btn-log-15m" class="flex-1 py-2.5 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">+15m (+15 XP)</button>
+            <button type="button" id="btn-checkin-streak" class="flex-1 py-2.5 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-extrabold">+1 Streak 🔥</button>
+          </div>
+          <button type="button" id="btn-sim-lost-streak" class="w-full py-2 rounded-xl bg-white hover:bg-rose-50 border-2 border-line text-muted hover:text-rose-600 text-[11px] font-bold">Test Streak Restore Challenge</button>
+        </div>
+      </div>
+
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
+        <h2 class="text-sm font-extrabold">Weakness Log</h2>
+        <form id="weak-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="weak-topic-input" type="text" required placeholder="Missed topic from mock..." class="sm:col-span-6 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
+          <select id="weak-subj-input" class="sm:col-span-4 bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
+          <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Add</button>
+        </form>
+        <div id="weak-list" class="space-y-2"></div>
+      </div>
+
+      <!-- FAKE LEADERBOARD & LEAGUES -->
+      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand">Weekly League</span>
+            <h2 id="lb-league-name" class="text-lg font-extrabold text-ink">Bronze League</h2>
+            <p id="lb-next-tier" class="text-xs font-semibold text-muted">Earn 150 XP to reach Silver League</p>
+          </div>
+          <span id="lb-my-rank-pill" class="px-3.5 py-1.5 rounded-full bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-extrabold tabular-nums">Rank #--</span>
+        </div>
+        <div class="w-full h-2.5 bg-[#F1FCE7] rounded-full overflow-hidden border border-line">
+          <div id="lb-league-bar" class="h-full bg-brand rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="lb-list" class="space-y-2"></div>
       </div>
     </section>
   </main>
 
   <!-- STEP RUNNER DRAWER -->
-  <div id="step-drawer" class="fixed inset-0 z-40 hidden bg-ink/35 flex justify-end">
-    <div class="w-full max-w-md bg-surface h-full shadow-elevated p-6 flex flex-col justify-between gap-5 overflow-y-auto">
-      <div class="space-y-4">
-        <div class="flex items-start justify-between border-b border-line pb-4">
-          <div><span id="drawer-realm" class="text-[11px] font-semibold uppercase text-brand">Realm</span><h3 id="drawer-title" class="text-lg font-bold mt-0.5">Step</h3></div>
-          <button type="button" id="close-drawer" class="w-8 h-8 rounded-lg hover:bg-emerald-50 text-secondary font-semibold">✕</button>
+  <div id="step-drawer" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span id="drawer-badge" class="text-[11px] font-extrabold uppercase text-brand">Step</span>
+          <h3 id="drawer-title" class="text-lg font-extrabold text-ink">Title</h3>
         </div>
-        <p id="drawer-focus" class="text-sm text-secondary leading-relaxed"></p>
-        <textarea id="drawer-notes" rows="4" placeholder="Write 2–3 bullet points from memory..." class="w-full bg-emerald-50/40 border border-line rounded-xl p-3 text-xs"></textarea>
+        <button type="button" id="close-drawer" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
       </div>
-      <div class="flex gap-2.5 pt-3 border-t border-line">
-        <button type="button" id="drawer-go-cards" class="flex-1 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">Open Cards</button>
-        <button type="button" id="drawer-complete" class="flex-1 py-2.5 rounded-xl bg-brand text-white text-xs font-semibold">Complete (+25 XP)</button>
-      </div>
+      <p id="drawer-task" class="text-xs text-secondary leading-relaxed bg-[#F7FBF2] border border-line rounded-2xl p-3.5"></p>
+      <textarea id="drawer-notes" rows="3" placeholder="Jot key formula or mark-scheme points..." class="w-full bg-white border-2 border-line rounded-2xl px-3 py-2 text-xs"></textarea>
+      <button type="button" id="drawer-complete" class="w-full py-3 rounded-2xl bg-brand duo-btn text-white text-sm font-extrabold">Mark Complete (+25 XP)</button>
     </div>
   </div>
 
-  <!-- GUIDE MODAL -->
-  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-ink/40 flex items-center justify-center p-4">
-    <div class="bg-surface border border-line rounded-2xl shadow-elevated w-full max-w-md p-6 space-y-4">
+  <!-- GUIDE MODAL (FULL FUNCTION TUTORIAL) -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-lg p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-line pb-3">
-        <h3 class="text-base font-bold">Quick Start Guide</h3>
-        <button type="button" id="close-guide-btn" class="text-muted font-semibold">✕</button>
+        <div>
+          <h3 class="text-base font-extrabold text-ink">DuoGCSE Full Guide</h3>
+          <p class="text-[11px] text-muted">Learn every feature in 30 seconds</p>
+        </div>
+        <button type="button" id="close-guide-btn" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
       </div>
-      <ol class="space-y-2.5 text-xs text-secondary list-decimal pl-4 leading-relaxed">
-        <li><strong class="text-ink">Pick a subject realm</strong> at the top of Path, then tap any node on the green trail.</li>
-        <li><strong class="text-ink">Add your Gemini API key</strong> (top-right) to personalise your Mock Exams steps.</li>
-        <li><strong class="text-ink">Install as an app</strong> from your tablet browser menu for full-screen study.</li>
-      </ol>
-      <button type="button" id="start-guide-btn" class="w-full py-2.5 rounded-xl bg-brand text-white text-xs font-semibold">Got it, let's study</button>
+      <div class="flex gap-1.5 overflow-x-auto pb-1">
+        <button type="button" data-g="path" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white shrink-0">Path</button>
+        <button type="button" data-g="cards" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">Cards</button>
+        <button type="button" data-g="ai" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">AI</button>
+        <button type="button" data-g="more" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">More</button>
+        <button type="button" data-g="api" class="guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0">API Key</button>
+      </div>
+      <div id="guide-body" class="text-xs text-secondary leading-relaxed space-y-2.5 min-h-[135px] bg-[#F7FBF2] border border-line rounded-2xl p-4"></div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="guide-prev-btn" class="px-4 py-2.5 rounded-xl border-2 border-line text-xs font-bold text-secondary">Back</button>
+        <button type="button" id="guide-next-btn" class="flex-1 py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Next →</button>
+      </div>
     </div>
   </div>
 
   <!-- API KEY MODAL -->
-  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-ink/40 flex items-center justify-center p-4">
-    <div class="bg-surface border border-line rounded-2xl shadow-elevated w-full max-w-md p-6 space-y-4">
+  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-line pb-3">
-        <h3 class="text-sm font-bold">Gemini API Key</h3>
-        <button type="button" id="close-api-modal" class="text-muted font-semibold">✕</button>
+        <h3 class="text-base font-extrabold text-ink">Gemini API Key</h3>
+        <button type="button" id="close-api-modal" class="w-8 h-8 rounded-xl hover:bg-[#F1FCE7] text-muted font-bold">✕</button>
       </div>
-      <input id="api-key-input" type="password" placeholder="AIzaSy..." class="w-full bg-emerald-50/40 border border-line rounded-xl px-3.5 py-2 font-mono text-xs" />
-      <select id="api-model-select" class="w-full bg-white border border-line rounded-xl px-3 py-2 text-xs">
-        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-      </select>
-      <div class="flex items-center justify-between pt-1">
-        <button type="button" id="clear-api-key" class="text-xs text-rose-600">Clear</button>
-        <div class="flex gap-2">
-          <button type="button" id="cancel-api-modal" class="px-3.5 py-2 rounded-xl border border-line text-xs">Cancel</button>
-          <button type="button" id="save-api-key" class="px-4 py-2 rounded-xl bg-brand text-white text-xs font-semibold">Save & Personalise</button>
-        </div>
-      </div>
+      <p class="text-xs text-secondary">Paste your Gemini key (`AIzaSy...`). It stays strictly inside your browser.</p>
+      <input id="api-key-input" type="password" placeholder="AIzaSy..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 font-mono text-xs" />
+      <button type="button" id="save-api-key" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Save Key</button>
     </div>
   </div>
 
   <script>
+    window.addEventListener('error', (e) => {
+      const b = document.getElementById('err-banner');
+      if (b) { b.textContent = 'Error: ' + e.message; b.classList.remove('hidden'); }
+    });
+
     (function () {
-      const STORE = { SUBJECTS: 'dg_s', CARDS: 'dg_c', WEAK: 'dg_w', META: 'dg_m', PLANS: 'dg_p', KEY: 'retainos_gemini_key', MODEL: 'retainos_gemini_model' };
-      const DEF_S = [
+      const $ = (id) => document.getElementById(id);
+      const STORE = {
+        SUBJ: 'duo_subj_v2',
+        CARDS: 'duo_cards_v2',
+        WEAK: 'duo_weak_v2',
+        META: 'duo_meta_v2',
+        PLANS: 'duo_plans_v2',
+        KEY: 'duo_gemini_key',
+      };
+
+      const load = (k, fb) => {
+        try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; }
+      };
+      const save = (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+      };
+
+      const DEFAULT_SUBJECTS = [
         { id: 'cs', name: 'Computer Science', board: 'OCR J277' },
         { id: 'bio', name: 'Biology', board: 'AQA' },
         { id: 'chem', name: 'Chemistry', board: 'AQA' },
         { id: 'phys', name: 'Physics', board: 'AQA' },
         { id: 'maths', name: 'Maths', board: 'GCSE' },
         { id: 'geo', name: 'Geography', board: 'AQA' },
-        { id: 'eng', name: 'English Language', board: 'AQA' },
+        { id: 'eng-lit', name: 'English Lit', board: 'AQA' },
+        { id: 'eng-lang', name: 'English Lang', board: 'AQA' },
         { id: 'econ', name: 'Economics', board: 'OCR J205', optional: true },
       ];
-      const DEF_C = [
-        { id: 'c1', subjectId: 'cs', type: 'qa', front: 'Role of the MAR in Von Neumann architecture?', back: 'Holds the memory address of the next instruction or data.', reps: 0, interval: 0, ease: 2.5, due: Date.now() - 1000 },
-        { id: 'c2', subjectId: 'cs', type: 'cloze', front: 'The {{c1::Program Counter}} tracks the next instruction address.', back: 'Incremented during fetch.', reps: 0, interval: 0, ease: 2.5, due: Date.now() - 1000 },
-        { id: 'c3', subjectId: 'bio', type: 'qa', front: 'Why do enzymes denature at high temperatures?', back: 'Bonds holding the active site shape break permanently.', reps: 0, interval: 0, ease: 2.5, due: Date.now() - 1000 },
-        { id: 'c4', subjectId: 'phys', type: 'cloze', front: 'Specific heat capacity: ΔE = {{c1::m × c × Δθ}}', back: 'Energy in Joules.', reps: 0, interval: 0, ease: 2.5, due: Date.now() - 1000 },
+
+      const DEFAULT_CARDS = [
+        { id: 'c1', subjectId: 'cs', type: 'qa', front: 'What does the MAR hold in Von Neumann architecture?', back: 'The memory address of the next instruction or data.', reps: 0, interval: 0, due: 0 },
+        { id: 'c2', subjectId: 'cs', type: 'cloze', front: 'The {{c1::Program Counter}} holds the address of the next instruction.', back: 'Incremented after each fetch.', reps: 0, interval: 0, due: 0 },
+        { id: 'c3', subjectId: 'phys', type: 'cloze', front: 'SHC equation: ΔE = {{c1::m × c × Δθ}}', back: 'Energy = mass × SHC × temp change', reps: 0, interval: 0, due: 0 },
       ];
-      const DEF_W = [{ id: 'w1', subjectId: 'phys', topic: 'Specific heat capacity unit conversions' }];
-      const DEF_M = { activeRealm: 'cs', xp: 0, streak: 1, showEcon: true, seenGuide: false, completed: {} };
-      const COORDS = [{ x: 50, y: 10 }, { x: 74, y: 30 }, { x: 50, y: 50 }, { x: 26, y: 70 }, { x: 50, y: 90 }];
 
-      const load = (k, f) => { try { const r = localStorage.getItem(k); return r ? (JSON.parse(r) ?? JSON.parse(JSON.stringify(f))) : JSON.parse(JSON.stringify(f)); } catch { return JSON.parse(JSON.stringify(f)); } };
-      const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+      const DEFAULT_PLANS = {
+        cs: { steps: [
+          { title: 'Past Paper P1', badge: 'MOCK', task: 'Do 15 mins of OCR J277 Paper 1 systems architecture questions.' },
+          { title: 'FDE Cycle Recall', badge: 'RECALL', task: 'Write out MAR, MDR, PC, and Accumulator roles from memory.' },
+          { title: 'Networks Drill', badge: 'DRILL', task: 'Compare star vs mesh topologies with 2 pros and 2 cons.' },
+          { title: 'SQL & Logic', badge: 'SKILL', task: 'Practice SELECT/FROM/WHERE and 2-input truth tables.' },
+          { title: 'Timed 6-Marker', badge: 'BOSS', task: 'Write a 6-mark ethics/environmental answer under 8 minutes.' },
+        ]}
+      };
 
-      let subjects = load(STORE.SUBJECTS, DEF_S);
-      let cards = load(STORE.CARDS, DEF_C);
-      let weaknesses = load(STORE.WEAK, DEF_W);
-      let meta = Object.assign(JSON.parse(JSON.stringify(DEF_M)), load(STORE.META, DEF_M));
-      let plans = load(STORE.PLANS, {});
+      const COORDS = [{x:50,y:10},{x:22,y:30},{x:78,y:50},{x:25,y:70},{x:50,y:90}];
 
-      const $ = (id) => document.getElementById(id);
-      const showError = (m) => { $('error-banner-text').textContent = m; $('error-banner').classList.remove('hidden'); };
-      window.addEventListener('error', (e) => showError(e.message || 'Script error'));
-      $('dismiss-error-btn').addEventListener('click', () => $('error-banner').classList.add('hidden'));
+      let subjects = load(STORE.SUBJ, DEFAULT_SUBJECTS);
+      let cards = load(STORE.CARDS, DEFAULT_CARDS);
+      let weaknesses = load(STORE.WEAK, []);
+      let plans = load(STORE.PLANS, DEFAULT_PLANS);
+      const TODAY_KEY = () => new Date().toISOString().slice(0, 10);
+      const RESTORE_TARGET_XP = 100;
+      let meta = load(STORE.META, { xp: 0, streak: 1, showEcon: true, activeRealm: 'cs', seenGuide: false, completed: {}, lastStudyDate: TODAY_KEY(), lostStreak: 0, restoreXp: 0, restoreDate: '' });
 
-      let tmr; const toast = (m) => { $('toast').textContent = m; $('toast').classList.remove('hidden'); clearTimeout(tmr); tmr = setTimeout(() => $('toast').classList.add('hidden'), 2400); };
+      // Check if user missed a day since last study date
+      (function checkStreakStatus() {
+        const today = TODAY_KEY();
+        if (!meta.lastStudyDate) { meta.lastStudyDate = today; return; }
+        const diffDays = Math.floor((new Date(today + 'T00:00:00') - new Date(meta.lastStudyDate + 'T00:00:00')) / 86400000);
+        if (diffDays >= 2 && meta.streak > 1) {
+          meta.lostStreak = meta.streak;
+          meta.streak = 0;
+          meta.restoreXp = 0;
+          meta.restoreDate = today;
+          save(STORE.META, meta);
+        } else if (meta.lostStreak > 0 && meta.restoreDate !== today) {
+          meta.restoreXp = 0;
+          meta.restoreDate = today;
+          save(STORE.META, meta);
+        }
+      })();
+
+      function addXp(amount, el) {
+        meta.xp += amount;
+        meta.lastStudyDate = TODAY_KEY();
+        if (meta.lostStreak > 0) {
+          if (meta.restoreDate !== TODAY_KEY()) { meta.restoreXp = 0; meta.restoreDate = TODAY_KEY(); }
+          meta.restoreXp = (meta.restoreXp || 0) + amount;
+          if (meta.restoreXp >= RESTORE_TARGET_XP) {
+            meta.streak = meta.lostStreak + 1;
+            const restored = meta.lostStreak;
+            meta.lostStreak = 0;
+            meta.restoreXp = 0;
+            toast(`🔥 STREAK RESTORED! Back to ${meta.streak}d (was ${restored}d)!`);
+            spawnXpBurst(50, $('hdr-streak'));
+          }
+        } else if (meta.streak === 0) {
+          meta.streak = 1;
+        }
+        save(STORE.META, meta);
+        syncHdr();
+        spawnXpBurst(amount, el);
+      }
+
       const visSubj = () => subjects.filter(s => meta.showEcon || !s.optional);
       const getSubj = (id) => subjects.find(s => s.id === id) || subjects[0];
-      const defPlan = (s) => ({
-        summary: `${s.board} Mock Exams quest · Active recall over passive reading.`, ai: false,
-        steps: [
-          { title: 'Plan personalised', badge: 'START', focus: `Set your target grade and key ${s.name} topics.` },
-          { title: 'Read summary', badge: 'NOTES', focus: `Scan core definitions and ${s.board} command words.` },
-          { title: 'Flashcards', badge: 'SRS', focus: `Review due ${s.name} cards.` },
-          { title: 'Recall drill', badge: 'DRILL', focus: 'Write 3 facts from memory.' },
-          { title: 'Mock check', badge: 'BOSS', focus: 'Answer one timed exam question.' },
-        ],
-      });
+
+      let tmr;
+      const toast = (m) => {
+        $('toast').textContent = m;
+        $('toast').classList.remove('hidden');
+        clearTimeout(tmr);
+        tmr = setTimeout(() => $('toast').classList.add('hidden'), 2400);
+      };
+
+      function spawnXpBurst(amount, el) {
+        const b = document.createElement('div');
+        b.className = 'xp-burst';
+        b.textContent = `+${amount} XP`;
+        const rect = el ? el.getBoundingClientRect() : { left: window.innerWidth / 2, top: 88, width: 0 };
+        b.style.left = `${rect.left + rect.width / 2}px`;
+        b.style.top = `${Math.max(40, rect.top)}px`;
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 980);
+      }
+
+      function syncHdr() {
+        $('hdr-streak').textContent = `${meta.streak}d`;
+        $('hdr-xp').textContent = `${meta.xp} XP`;
+        const hasKey = !!localStorage.getItem(STORE.KEY);
+        $('api-status-dot').className = hasKey ? 'w-2 h-2 rounded-full bg-brand dot-live' : 'w-2 h-2 rounded-full bg-rose-500';
+        const banner = $('streak-restore-banner');
+        if (banner) {
+          if (meta.lostStreak > 0) {
+            const cur = Math.min(RESTORE_TARGET_XP, meta.restoreXp || 0);
+            const pct = Math.round((cur / RESTORE_TARGET_XP) * 100);
+            banner.classList.remove('hidden');
+            $('restore-target-days').textContent = meta.lostStreak;
+            $('restore-xp-needed').textContent = Math.max(0, RESTORE_TARGET_XP - cur);
+            $('restore-progress-label').textContent = `${cur} / ${RESTORE_TARGET_XP} XP`;
+            $('restore-progress-bar').style.width = `${pct}%`;
+          } else {
+            banner.classList.add('hidden');
+          }
+        }
+      }
+
+      function fillSelects() {
+        const opts = visSubj().map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        ['study-deck-select', 'cf-subject', 'gen-subject', 'weak-subj-input'].forEach(id => {
+          const el = $(id);
+          if (!el) return;
+          el.innerHTML = id === 'study-deck-select' ? `<option value="ALL">All Subjects</option>${opts}` : opts;
+        });
+      }
 
       function setTab(t) {
-        document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-        $(`tab-${t}`).classList.remove('hidden');
+        document.querySelectorAll('.tab-panel').forEach(el => { el.classList.add('hidden'); el.classList.remove('tab-animate'); });
+        const target = $(`tab-${t}`);
+        target.classList.remove('hidden');
+        void target.offsetWidth;
+        target.classList.add('tab-animate');
         document.querySelectorAll('.nav-btn').forEach(b => {
           const on = b.dataset.tab === t;
           b.classList.toggle('bg-white', on); b.classList.toggle('text-ink', on); b.classList.toggle('shadow-sm', on);
@@ -389,93 +723,52 @@
         });
         if (t === 'path') renderPath();
         if (t === 'cards') renderDecks();
-        if (t === 'more') renderWeak();
+        if (t === 'more') { renderWeak(); renderLeaderboard(); }
       }
       document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
-      function syncHdr() {
-        $('hdr-xp').textContent = `${meta.xp} XP`;
-        $('hdr-streak').textContent = `${meta.streak}d`;
-        const k = localStorage.getItem(STORE.KEY) || '';
-        $('api-status-dot').className = k ? 'w-2 h-2 rounded-full bg-emerald-500 dot-live' : 'w-2 h-2 rounded-full bg-rose-500';
-        $('api-status-text').textContent = k ? 'API Ready' : 'API Key';
-      }
-
-      async function callGemini(prompt, sys = '') {
-        const key = (localStorage.getItem(STORE.KEY) || '').trim();
-        if (!key) { $('api-modal').classList.remove('hidden'); throw new Error('Add a Gemini API key first.'); }
-        const model = localStorage.getItem(STORE.MODEL) || 'gemini-2.5-flash';
-        const body = { contents: [{ parts: [{ text: prompt }] }] };
-        if (sys) body.systemInstruction = { parts: [{ text: sys }] };
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-        });
-        if (!res.ok) throw new Error(`Gemini error (${res.status})`);
-        const data = await res.json();
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      }
-
-      async function personaliseRealm() {
-        const s = getSubj(meta.activeRealm);
-        toast(`Personalising ${s.name}...`);
-        try {
-          const raw = await callGemini(`Create a 5-step GCSE Mock Exams quest for ${s.name} (${s.board}). Return ONLY JSON: {"summary":"...","steps":[{"title":"...","badge":"...","focus":"..."}]}`);
-          const p = JSON.parse(raw.replace(/```json|```/g, '').trim());
-          if (Array.isArray(p.steps) && p.steps.length >= 5) {
-            plans[s.id] = { summary: String(p.summary), ai: true, steps: p.steps.slice(0, 5) };
-            save(STORE.PLANS, plans); renderPath(); toast('Steps personalised!');
-          }
-        } catch (err) {
-          plans[s.id] = { ...defPlan(s), ai: true, summary: `${s.board} tailored drill · High-mark traps.` };
-          save(STORE.PLANS, plans); renderPath(); toast(`Fallback used: ${err.message}`);
+      function getPlan(subjId) {
+        if (!plans[subjId]) {
+          const s = getSubj(subjId);
+          plans[subjId] = { steps: [
+            { title: 'Topic Audit', badge: 'START', task: `List your 3 weakest ${s.name} topics.` },
+            { title: 'Key Terms', badge: 'RECALL', task: `Blurting exercise for core ${s.board} definitions.` },
+            { title: 'Exam Drill', badge: 'DRILL', task: 'Complete 3 short-answer past paper questions.' },
+            { title: 'Mark Scheme', badge: 'CHECK', task: 'Highlight missing keywords in green pen.' },
+            { title: 'Boss Question', badge: 'BOSS', task: 'Attempt one extended-response question timed.' },
+          ]};
+          save(STORE.PLANS, plans);
         }
+        return plans[subjId];
       }
 
-      let drawerIdx = 0;
       function renderPath() {
-        const vis = visSubj(); if (!vis.length) return;
-        if (!vis.some(s => s.id === meta.activeRealm)) meta.activeRealm = vis[0].id;
-        const subj = getSubj(meta.activeRealm);
-        const plan = plans[subj.id] || defPlan(subj);
-        const doneMap = (meta.completed && meta.completed[subj.id]) || {};
-
-        $('active-realm-title').textContent = subj.name;
-        $('active-realm-plan').textContent = plan.summary;
-        $('path-ai-badge').classList.toggle('hidden', !plan.ai);
-
+        const s = getSubj(meta.activeRealm);
+        $('realm-title').textContent = `${s.name} (${s.board})`;
         const pills = $('realm-pills'); pills.innerHTML = '';
-        vis.forEach(s => {
-          const b = document.createElement('button');
-          b.type = 'button'; b.textContent = s.name;
-          b.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border ${s.id === subj.id ? 'bg-brand text-white border-brand' : 'bg-white text-secondary border-line'}`;
-          b.addEventListener('click', () => { meta.activeRealm = s.id; save(STORE.META, meta); renderPath(); });
-          pills.appendChild(b);
+        visSubj().forEach(x => {
+          const on = x.id === meta.activeRealm;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border-2 transition ${on ? 'bg-brand border-brand-dark text-white shadow-sm' : 'bg-white border-line text-secondary hover:bg-[#F1FCE7]'}`;
+          btn.textContent = x.name;
+          btn.addEventListener('click', () => { meta.activeRealm = x.id; save(STORE.META, meta); renderPath(); });
+          pills.appendChild(btn);
         });
 
+        const plan = getPlan(meta.activeRealm);
+        const doneMap = (meta.completed && meta.completed[meta.activeRealm]) || {};
         const doneCount = plan.steps.filter((_, i) => doneMap[i]).length;
-        const due = cards.filter(c => c.subjectId === subj.id && (c.reps === 0 || c.due <= Date.now())).length;
-        $('path-progress-label').textContent = `${doneCount} / ${plan.steps.length} steps completed`;
-        $('quest-cards').innerHTML = `
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between">
-            <div><div class="text-[11px] font-semibold uppercase text-emerald-700">Quest 1 · Trail</div><div class="text-xs font-bold mt-0.5">${doneCount}/${plan.steps.length} done</div></div>
-            <button type="button" id="q-next" class="px-3 py-1.5 rounded-lg bg-brand text-white text-xs font-semibold">Continue</button>
-          </div>
-          <div class="bg-white border border-line rounded-xl p-3.5 flex items-center justify-between">
-            <div><div class="text-[11px] font-semibold uppercase text-muted">Quest 2 · SRS</div><div class="text-xs font-bold mt-0.5">${due} cards due</div></div>
-            <button type="button" id="q-srs" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">Study</button>
-          </div>`;
-        $('q-next').addEventListener('click', () => openDrawer(Math.max(0, plan.steps.findIndex((_, i) => !doneMap[i]))));
-        $('q-srs').addEventListener('click', () => { setTab('cards'); setFcView('study'); });
+        $('path-progress').textContent = `${doneCount} / ${plan.steps.length} steps completed`;
+        $('path-pct').textContent = `${Math.round((doneCount / plan.steps.length) * 100)}%`;
 
-        const pts = COORDS.map(c => ({ x: (c.x / 100) * 420, y: (c.y / 100) * 560 }));
-        let d = `M ${pts[0].x} ${pts[0].y}`, doneD = '';
-        for (let i = 1; i < pts.length; i++) {
-          const a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
-          d += ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
-          if (doneMap[i - 1] && doneMap[i]) doneD += (doneD ? ' ' : `M ${a.x} ${a.y} `) + `C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
+        const svg = $('path-svg');
+        let d = `M ${COORDS[0].x} ${COORDS[0].y}`;
+        for (let i = 1; i < COORDS.length; i++) {
+          const prev = COORDS[i-1], cur = COORDS[i], midY = (prev.y + cur.y) / 2;
+          d += ` C ${prev.x} ${midY}, ${cur.x} ${midY}, ${cur.x} ${cur.y}`;
         }
-        $('path-spine-dotted').setAttribute('d', d);
-        $('path-spine-done').setAttribute('d', doneD);
+        svg.innerHTML = `<path d="${d}" fill="none" stroke="#DCE8D6" stroke-width="2.5" stroke-linecap="round"/>`;
 
         const layer = $('path-nodes-layer'); layer.innerHTML = '';
         const firstInc = plan.steps.findIndex((_, i) => !doneMap[i]);
@@ -485,180 +778,322 @@
           w.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5';
           w.style.left = `${c.x}%`; w.style.top = `${c.y}%`;
           const btn = document.createElement('button'); btn.type = 'button';
-          btn.className = `path-node-btn w-16 h-16 rounded-full flex flex-col items-center justify-center border-4 shadow-elevated ${isDone ? 'bg-brand border-emerald-200 text-white' : isCur ? 'bg-white border-brand text-brand ring-4 ring-emerald-200/70' : 'bg-white border-line text-secondary'}`;
-          btn.innerHTML = `<span class="text-sm font-bold">${isDone ? '✓' : idx + 1}</span><span class="text-[9px] font-bold uppercase">${step.badge}</span>`;
+          btn.className = `path-node-btn w-16 h-16 rounded-full flex flex-col items-center justify-center border-4 ${isDone ? 'bg-brand border-[#A5E86A] text-white shadow-[0_6px_0_#46A302]' : isCur ? 'bg-brand border-white text-white path-node-current' : 'bg-white border-line text-secondary shadow-[0_5px_0_#DCE8D6]'}`;
+          btn.innerHTML = `<span class="text-sm font-extrabold">${isDone ? '✓' : idx + 1}</span><span class="text-[9px] font-extrabold uppercase">${step.badge}</span>`;
           btn.addEventListener('click', () => openDrawer(idx));
-          const lbl = document.createElement('span'); lbl.className = 'px-2.5 py-0.5 rounded-full bg-white border border-line text-[11px] font-semibold whitespace-nowrap'; lbl.textContent = step.title;
+          const lbl = document.createElement('span');
+          lbl.className = 'px-2.5 py-0.5 rounded-full bg-white border-2 border-line text-[11px] font-bold whitespace-nowrap shadow-xs';
+          lbl.textContent = step.title;
           w.appendChild(btn); w.appendChild(lbl); layer.appendChild(w);
         });
       }
 
-      $('btn-personalise-path').addEventListener('click', personaliseRealm);
-      $('btn-reset-realm').addEventListener('click', () => {
-        delete (meta.completed || {})[meta.activeRealm]; delete plans[meta.activeRealm];
-        save(STORE.META, meta); save(STORE.PLANS, plans); renderPath(); toast('Steps reset.');
-      });
-
-      function openDrawer(i) {
-        drawerIdx = i; const s = getSubj(meta.activeRealm), p = plans[s.id] || defPlan(s), st = p.steps[i] || p.steps[0];
-        $('drawer-realm').textContent = `${s.name} · Step ${i + 1}`; $('drawer-title').textContent = st.title;
-        $('drawer-focus').textContent = st.focus; $('drawer-notes').value = '';
+      let drawerIdx = 0;
+      function openDrawer(idx) {
+        drawerIdx = idx;
+        const step = getPlan(meta.activeRealm).steps[idx];
+        $('drawer-badge').textContent = `Step ${idx + 1} · ${step.badge}`;
+        $('drawer-title').textContent = step.title;
+        $('drawer-task').textContent = step.task;
+        $('drawer-notes').value = '';
         $('step-drawer').classList.remove('hidden');
       }
       const closeDrawer = () => $('step-drawer').classList.add('hidden');
       $('close-drawer').addEventListener('click', closeDrawer);
-      $('step-drawer').addEventListener('click', (e) => { if (e.target === $('step-drawer')) closeDrawer(); });
-      $('drawer-go-cards').addEventListener('click', () => { closeDrawer(); setTab('cards'); setFcView('study'); });
       $('drawer-complete').addEventListener('click', () => {
         meta.completed = meta.completed || {}; meta.completed[meta.activeRealm] = meta.completed[meta.activeRealm] || {};
-        if (!meta.completed[meta.activeRealm][drawerIdx]) { meta.completed[meta.activeRealm][drawerIdx] = true; meta.xp += 25; }
+        if (!meta.completed[meta.activeRealm][drawerIdx]) {
+          meta.completed[meta.activeRealm][drawerIdx] = true;
+          addXp(25, $('hdr-xp'));
+        }
         save(STORE.META, meta); syncHdr(); closeDrawer(); renderPath(); toast('Step complete! +25 XP');
       });
+      $('btn-reset-steps').addEventListener('click', () => {
+        if (meta.completed) delete meta.completed[meta.activeRealm];
+        save(STORE.META, meta); renderPath(); toast('Steps reset.');
+      });
 
+      // Flashcards
       function setFcView(v) {
-        ['decks', 'study', 'manage'].forEach(x => {
-          $(`fc-${x}-panel`).classList.toggle('hidden', x !== v);
-          $(`fc-view-${x}`).className = x === v ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-ink shadow-sm' : 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-secondary';
+        ['decks','study','manage'].forEach(k => {
+          $(`fc-${k}-panel`).classList.toggle('hidden', k !== v);
+          $(`fc-view-${k}`).className = k === v ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-ink' : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary';
         });
-        if (v === 'decks') renderDecks(); if (v === 'study') loadQueue(); if (v === 'manage') renderManage();
+        if (v === 'decks') renderDecks();
+        if (v === 'study') loadQueue();
+        if (v === 'manage') renderManage();
       }
-      ['decks', 'study', 'manage'].forEach(v => $(`fc-view-${v}`).addEventListener('click', () => setFcView(v)));
+      $('fc-view-decks').addEventListener('click', () => setFcView('decks'));
+      $('fc-view-study').addEventListener('click', () => setFcView('study'));
+      $('fc-view-manage').addEventListener('click', () => setFcView('manage'));
 
       function renderDecks() {
         const g = $('fc-decks-panel'); g.innerHTML = '';
         visSubj().forEach(s => {
-          const sc = cards.filter(c => c.subjectId === s.id), due = sc.filter(c => c.reps === 0 || c.due <= Date.now()).length;
-          const d = document.createElement('div'); d.className = 'bg-surface border border-line rounded-2xl shadow-card p-5 space-y-4';
-          d.innerHTML = `<div><div class="text-sm font-bold">${s.name}</div><div class="text-xs text-muted">${s.board} · ${sc.length} total · <span class="text-brand font-semibold">${due} due</span></div></div><button type="button" data-s="${s.id}" class="ds w-full py-2 rounded-xl bg-brand text-white text-xs font-semibold">Study</button>`;
-          g.appendChild(d);
+          const list = cards.filter(c => c.subjectId === s.id);
+          const due = list.filter(c => c.due <= Date.now()).length;
+          const div = document.createElement('div');
+          div.className = 'bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3';
+          div.innerHTML = `<div class="flex justify-between"><h3 class="text-sm font-extrabold">${s.name}</h3><span class="text-xs font-bold text-brand">${due} due</span></div><p class="text-xs text-muted">${list.length} cards total</p><button type="button" class="w-full py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Study</button>`;
+          div.querySelector('button').addEventListener('click', () => { $('study-deck-select').value = s.id; setFcView('study'); });
+          g.appendChild(div);
         });
-        g.querySelectorAll('.ds').forEach(b => b.addEventListener('click', () => { $('study-deck-select').value = b.dataset.s; setFcView('study'); }));
       }
 
-      let queue = [], cur = null, shown = false;
-      const cloze = (t, r) => t.replace(/\{\{c\d+::(.*?)\}\}/g, (_, a) => r ? `<span class="cloze-revealed">${a}</span>` : `<span class="cloze-blank">[...]</span>`);
-      const sm2 = (c, q) => {
-        let { reps, interval, ease } = c;
-        if (q === 1) return { reps: 0, interval: 0, ease: Math.max(1.3, ease - 0.2), due: Date.now() + 600000, label: '10m' };
-        interval = reps === 0 ? (q === 2 ? 1 : q === 3 ? 2 : 4) : Math.max(1, Math.round(interval * (q === 2 ? 1.2 : q === 3 ? ease : ease * 1.3)));
-        return { reps: reps + 1, interval, ease: Math.max(1.3, ease + (q === 2 ? -0.15 : q === 4 ? 0.15 : 0)), due: Date.now() + interval * 86400000, label: `${interval}d` };
-      };
-      const loadQueue = () => { const s = $('study-deck-select').value; queue = cards.filter(c => (s === 'ALL' || c.subjectId === s) && (c.reps === 0 || c.due <= Date.now())); showCard(); };
-      const showCard = () => {
-        shown = false; $('study-remaining').textContent = queue.length;
-        $('study-rate-controls').classList.add('hidden'); $('study-card-divider').classList.add('hidden'); $('study-card-back').classList.add('hidden');
-        if (!queue.length) { cur = null; $('study-card-front').textContent = 'All caught up!'; $('study-show-btn-wrap').classList.add('hidden'); return; }
-        cur = queue[0]; $('study-card-subject').textContent = getSubj(cur.subjectId).name; $('study-card-type').textContent = cur.type.toUpperCase();
-        $('study-card-front').innerHTML = cur.type === 'cloze' ? cloze(cur.front, false) : cur.front;
-        $('study-show-btn-wrap').classList.remove('hidden'); [1,2,3,4].forEach(q => $('int-' + q).textContent = sm2(cur, q).label);
-      };
-      const flip = () => {
-        if (!cur || shown) return; shown = true;
-        if (cur.type === 'cloze') $('study-card-front').innerHTML = cloze(cur.front, true);
-        if (cur.back) { $('study-card-divider').classList.remove('hidden'); $('study-card-back').textContent = cur.back; $('study-card-back').classList.remove('hidden'); }
-        $('study-show-btn-wrap').classList.add('hidden'); $('study-rate-controls').classList.remove('hidden');
-      };
-      $('study-deck-select').addEventListener('change', loadQueue); $('study-card-box').addEventListener('click', flip); $('study-show-answer').addEventListener('click', flip);
+      let queue = [], cur = null, flipped = false;
+      const clozeHtml = (t, rev) => t.replace(/\{\{c\d+::(.*?)\}\}/g, (_, a) => rev ? `<span class="cloze-revealed">${a}</span>` : `<span class="cloze-blank">[...]</span>`);
+      function loadQueue() {
+        const sel = $('study-deck-select').value;
+        queue = cards.filter(c => (sel === 'ALL' || c.subjectId === sel) && c.due <= Date.now());
+        showCard();
+      }
+      function showCard() {
+        flipped = false; $('study-remaining').textContent = queue.length;
+        $('study-back').classList.add('hidden'); $('study-rate-controls').classList.add('hidden');
+        if (!queue.length) { $('study-front').textContent = 'All caught up! Add more cards or generate with AI.'; $('study-show-wrap').classList.add('hidden'); return; }
+        cur = queue[0];
+        $('study-card-subj').textContent = getSubj(cur.subjectId).name;
+        $('study-card-type').textContent = cur.type.toUpperCase();
+        $('study-front').innerHTML = cur.type === 'cloze' ? clozeHtml(cur.front, false) : cur.front;
+        $('study-show-wrap').classList.remove('hidden');
+      }
+      function flipCard() {
+        if (!cur || flipped) return; flipped = true;
+        if (cur.type === 'cloze') $('study-front').innerHTML = clozeHtml(cur.front, true);
+        $('study-back').textContent = cur.back || ''; $('study-back').classList.toggle('hidden', !cur.back);
+        $('study-show-wrap').classList.add('hidden'); $('study-rate-controls').classList.remove('hidden');
+      }
+      $('study-deck-select').addEventListener('change', loadQueue);
+      $('study-card-box').addEventListener('click', flipCard);
+      $('study-show-btn').addEventListener('click', flipCard);
       document.querySelectorAll('.rate-btn').forEach(b => b.addEventListener('click', () => {
-        if (!cur || !shown) return; const q = +b.dataset.q, r = sm2(cur, q), i = cards.findIndex(c => c.id === cur.id);
+        const q = Number(b.dataset.q);
+        const i = cards.findIndex(x => x.id === cur.id);
+        const r = q === 1 ? { reps: 0, interval: 0, due: Date.now() + 60000 } : { reps: cur.reps + 1, interval: q === 2 ? 1 : q === 3 ? 3 : 6, due: Date.now() + (q === 2 ? 1 : q === 3 ? 3 : 6) * 86400000 };
         if (i > -1) { cards[i] = { ...cards[i], ...r }; save(STORE.CARDS, cards); }
-        queue.shift(); if (q === 1) queue.push({ ...cur, reps: 0, interval: 0 }); else { meta.xp += 10; save(STORE.META, meta); syncHdr(); }
+        queue.shift(); if (q === 1) queue.push({ ...cur, reps: 0, interval: 0 }); else { addXp(10, b); }
         showCard();
       }));
-
-      function renderManage() {
-        const f = $('manage-filter-subj').value, list = f === 'ALL' ? cards : cards.filter(c => c.subjectId === f);
-        $('manage-card-count').textContent = `${list.length} cards`;
-        const tb = $('manage-cards-tbody'); tb.innerHTML = '';
-        list.forEach(c => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td class="py-2.5 px-4 font-medium">${getSubj(c.subjectId).name}</td><td class="py-2.5 px-3 truncate max-w-[160px]">${c.front}</td><td class="py-2.5 px-3 truncate max-w-[160px] text-secondary">${c.back || '—'}</td><td class="py-2.5 px-4 text-right"><button type="button" data-d="${c.id}" class="dc text-rose-600">Del</button></td>`;
-          tb.appendChild(tr);
-        });
-        tb.querySelectorAll('.dc').forEach(b => b.addEventListener('click', () => { cards = cards.filter(x => x.id !== b.dataset.d); save(STORE.CARDS, cards); renderManage(); }));
-      }
-      $('manage-filter-subj').addEventListener('change', renderManage);
-      $('card-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        cards.unshift({ id: 'c' + Date.now(), subjectId: $('cf-subject').value, type: $('cf-type').value, front: $('cf-front').value.trim(), back: $('cf-back').value.trim(), reps: 0, interval: 0, ease: 2.5, due: Date.now() - 1000 });
-        save(STORE.CARDS, cards); e.target.reset(); renderManage(); toast('Card added.');
-      });
-
-      const pushChat = (r, t) => { const d = document.createElement('div'); d.className = r === 'u' ? 'bg-brand text-white rounded-2xl px-4 py-2 text-xs ml-auto max-w-[85%]' : 'bg-white border border-line rounded-2xl px-4 py-2 text-xs mr-auto max-w-[90%] whitespace-pre-wrap'; d.textContent = t; $('ai-chat-log').appendChild(d); };
-      $('ai-clear-chat').addEventListener('click', () => $('ai-chat-log').innerHTML = '');
-      $('ai-chat-form').addEventListener('submit', async (e) => {
-        e.preventDefault(); const m = $('ai-chat-input').value.trim(); if (!m) return; $('ai-chat-input').value = ''; pushChat('u', m);
-        try { pushChat('a', await callGemini(m, 'You are a concise UK GCSE tutor.')); } catch (err) { pushChat('a', err.message); }
-      });
-      $('btn-gen-cards').addEventListener('click', async () => {
-        const topic = $('gen-input').value.trim(); if (!topic) return toast('Enter a topic.');
-        $('gen-status').classList.remove('hidden'); $('gen-status').textContent = 'Generating...';
-        try {
-          const raw = await callGemini(`Create ${$('gen-count').value} GCSE ${$('gen-type').value} flashcards about "${topic}". Return ONLY JSON array [{"front":"...","back":"..."}].`);
-          const arr = JSON.parse(raw.replace(/```json|```/g, '').trim());
-          arr.forEach((it, i) => cards.unshift({ id: 'ai' + Date.now() + i, subjectId: $('gen-subject').value, type: $('gen-type').value, front: it.front, back: it.back, reps: 0, interval: 0, ease: 2.5, due: Date.now() - 1000 }));
-          save(STORE.CARDS, cards); $('gen-status').textContent = `Added ${arr.length} cards!`;
-        } catch (err) { $('gen-status').textContent = err.message; }
-      });
-      const runNotes = async (mode) => {
-        const t = $('gen-input').value.trim(); if (!t) return toast('Enter a topic.');
-        $('gen-notes-output').classList.remove('hidden'); $('gen-notes-output').textContent = 'Generating...';
-        try { $('gen-notes-output').textContent = await callGemini(mode === 'summary' ? `Concise GCSE bullet summary for: ${t}` : `3-question GCSE mini mock with answers for: ${t}`); }
-        catch (err) { $('gen-notes-output').textContent = err.message; }
-      };
-      $('btn-gen-summary').addEventListener('click', () => runNotes('summary'));
-      $('btn-gen-quiz').addEventListener('click', () => runNotes('quiz'));
-
-      let pm = 25, ps = 1500, pi = null;
-      const drawPomo = () => { $('pomo-timer').textContent = `${String(Math.floor(ps / 60)).padStart(2, '0')}:${String(ps % 60).padStart(2, '0')}`; };
-      $('pomo-mode-25').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 25; ps = 1500; drawPomo(); });
-      $('pomo-mode-5').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 5; ps = 300; drawPomo(); });
-      $('pomo-start').addEventListener('click', () => { if (pi) return; $('pomo-status').textContent = 'Running'; pi = setInterval(() => { if (ps > 0) { ps--; drawPomo(); } else { clearInterval(pi); pi = null; meta.xp += 30; save(STORE.META, meta); syncHdr(); toast('+30 XP!'); } }, 1000); });
+      $('pomo-start').addEventListener('click', () => { if (pi) return; $('pomo-status').textContent = 'Running'; pi = setInterval(() => { if (ps > 0) { ps--; drawPomo(); } else { clearInterval(pi); pi = null; addXp(30, $('hdr-xp')); toast('+30 XP!'); } }, 1000); });
       $('pomo-pause').addEventListener('click', () => { clearInterval(pi); pi = null; $('pomo-status').textContent = 'Paused'; });
       $('pomo-reset').addEventListener('click', () => { clearInterval(pi); pi = null; ps = pm * 60; drawPomo(); $('pomo-status').textContent = 'Ready'; });
 
       $('toggle-econ').checked = meta.showEcon;
       $('toggle-econ').addEventListener('change', (e) => { meta.showEcon = e.target.checked; save(STORE.META, meta); fillSelects(); renderPath(); });
-      $('btn-log-15m').addEventListener('click', () => { meta.xp += 15; save(STORE.META, meta); syncHdr(); toast('+15 XP'); });
-      $('btn-checkin-streak').addEventListener('click', () => { meta.streak += 1; save(STORE.META, meta); syncHdr(); toast('Streak +1!'); });
-
-      function renderWeak() {
-        const l = $('weak-list'); l.innerHTML = weaknesses.length ? '' : '<div class="py-3 text-muted">None logged.</div>';
-        weaknesses.forEach(w => {
-          const r = document.createElement('div'); r.className = 'py-2.5 flex justify-between gap-2';
-          r.innerHTML = `<span><strong>${w.topic}</strong> · ${getSubj(w.subjectId).name}</span><button type="button" data-id="${w.id}" class="dw text-rose-600">Remove</button>`;
-          l.appendChild(r);
-        });
-        l.querySelectorAll('.dw').forEach(b => b.addEventListener('click', () => { weaknesses = weaknesses.filter(x => x.id !== b.dataset.id); save(STORE.WEAK, weaknesses); renderWeak(); }));
+      $('btn-log-15m').addEventListener('click', () => { addXp(15, $('btn-log-15m')); toast('+15 XP'); });
+      $('btn-checkin-streak').addEventListener('click', () => { meta.streak += 1; meta.lastStudyDate = TODAY_KEY(); save(STORE.META, meta); syncHdr(); spawnXpBurst(5, $('hdr-streak')); toast('Streak +1!'); });
+      $('btn-sim-lost-streak').addEventListener('click', () => {
+        if (meta.streak > 0) { meta.lostStreak = meta.streak; meta.streak = 0; } else if (!meta.lostStreak) { meta.lostStreak = 7; }
+        meta.restoreXp = 0; meta.restoreDate = TODAY_KEY();
+        save(STORE.META, meta); syncHdr(); setTab('path');
+        toast(`Streak Restore active! Earn ${RESTORE_TARGET_XP} XP today.`);
+      });
       }
-      $('weak-form').addEventListener('submit', (e) => { e.preventDefault(); weaknesses.unshift({ id: 'w' + Date.now(), subjectId: $('weak-subj-input').value, topic: $('weak-topic-input').value.trim() }); save(STORE.WEAK, weaknesses); $('weak-topic-input').value = ''; renderWeak(); });
-
-      $('open-guide-btn').addEventListener('click', () => $('guide-modal').classList.remove('hidden'));
-      $('close-guide-btn').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
-      $('start-guide-btn').addEventListener('click', () => { meta.seenGuide = true; save(STORE.META, meta); $('guide-modal').classList.add('hidden'); });
-      $('open-api-modal').addEventListener('click', () => { $('api-key-input').value = localStorage.getItem(STORE.KEY) || ''; $('api-modal').classList.remove('hidden'); });
-      const hideApi = () => $('api-modal').classList.add('hidden');
-      $('close-api-modal').addEventListener('click', hideApi); $('cancel-api-modal').addEventListener('click', hideApi);
-      $('clear-api-key').addEventListener('click', () => { localStorage.removeItem(STORE.KEY); $('api-key-input').value = ''; syncHdr(); });
-      $('save-api-key').addEventListener('click', async () => {
-        const k = $('api-key-input').value.trim();
-        if (k) localStorage.setItem(STORE.KEY, k); else localStorage.removeItem(STORE.KEY);
-        localStorage.setItem(STORE.MODEL, $('api-model-select').value);
-        syncHdr(); hideApi(); if (k) await personaliseRealm();
+      $('card-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        cards.unshift({ id: 'c' + Date.now(), subjectId: $('cf-subject').value, type: $('cf-type').value, front: $('cf-front').value.trim(), back: $('cf-back').value.trim(), reps: 0, interval: 0, due: 0 });
+        save(STORE.CARDS, cards); $('card-form').reset(); renderManage(); toast('Card saved!');
       });
 
-      function fillSelects() {
-        const fill = (id, all = false) => {
-          const el = $(id); el.innerHTML = all ? '<option value="ALL">All Subjects</option>' : '';
-          visSubj().forEach(s => el.innerHTML += `<option value="${s.id}">${s.name}</option>`);
-        };
-        fill('study-deck-select', true); fill('manage-filter-subj', true);
-        fill('cf-subject'); fill('gen-subject'); fill('weak-subj-input');
+      // Gemini AI
+      async function callGemini(prompt) {
+        const key = localStorage.getItem(STORE.KEY);
+        if (!key) { $('api-modal').classList.remove('hidden'); throw new Error('Add your Gemini API key first.'); }
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) throw new Error(data?.error?.message || 'AI error');
+        return txt;
       }
 
+      $('btn-ai-plan').addEventListener('click', async () => {
+        const s = getSubj(meta.activeRealm); toast('Personalising steps...');
+        try {
+          const raw = await callGemini(`Create 5 concise GCSE mock exam revision steps for ${s.name} (${s.board}). Return ONLY a JSON array of 5 objects with keys "title" (max 3 words), "badge" (1 word), "task" (1 sentence).`);
+          const arr = JSON.parse(raw.replace(/```json|```/g, '').trim());
+          if (Array.isArray(arr) && arr.length === 5) { plans[meta.activeRealm] = { steps: arr }; save(STORE.PLANS, plans); renderPath(); toast('Steps updated!'); }
+        } catch (err) { toast(err.message); }
+      });
+
+      $('ai-clear-chat').addEventListener('click', () => { $('ai-chat-log').innerHTML = ''; });
+      $('ai-chat-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = $('ai-chat-input').value.trim(); if (!msg) return; $('ai-chat-input').value = '';
+        const log = $('ai-chat-log');
+        log.innerHTML += `<div class="bg-brand text-white rounded-2xl p-3 text-xs ml-auto max-w-[85%] font-semibold">${msg}</div>`;
+        try {
+          const reply = await callGemini(`You are a friendly UK GCSE tutor. Answer concisely: ${msg}`);
+          log.innerHTML += `<div class="bg-white border-2 border-line rounded-2xl p-3 text-xs max-w-[90%] whitespace-pre-wrap">${reply}</div>`;
+          log.scrollTop = log.scrollHeight;
+        } catch (err) { toast(err.message); }
+      });
+
+      $('btn-gen-cards').addEventListener('click', async () => {
+        const txt = $('gen-input').value.trim(); if (!txt) return toast('Enter a topic first.');
+        try {
+          const raw = await callGemini(`Generate 3 GCSE flashcards for ${getSubj($('gen-subject').value).name} about: ${txt}. Return ONLY a JSON array of objects with "front" and "back".`);
+          const arr = JSON.parse(raw.replace(/```json|```/g, '').trim());
+          arr.forEach((it, i) => cards.unshift({ id: 'ai' + Date.now() + i, subjectId: $('gen-subject').value, type: 'qa', front: it.front, back: it.back, reps: 0, interval: 0, due: 0 }));
+          save(STORE.CARDS, cards); toast(`Added ${arr.length} cards!`);
+        } catch (err) { toast(err.message); }
+      });
+
+      $('btn-gen-summary').addEventListener('click', async () => {
+        const txt = $('gen-input').value.trim(); if (!txt) return toast('Enter a topic first.');
+        $('gen-out').classList.remove('hidden'); $('gen-out').textContent = 'Generating...';
+        try { $('gen-out').textContent = await callGemini(`Summarize in 5 crisp GCSE bullet points: ${txt}`); } catch (e) { $('gen-out').textContent = e.message; }
+      });
+      $('btn-gen-quiz').addEventListener('click', async () => {
+        const txt = $('gen-input').value.trim(); if (!txt) return toast('Enter a topic first.');
+        $('gen-out').classList.remove('hidden'); $('gen-out').textContent = 'Generating...';
+        try { $('gen-out').textContent = await callGemini(`Create a 3-question GCSE mini mock with answers at the bottom for: ${txt}`); } catch (e) { $('gen-out').textContent = e.message; }
+      });
+
+      // Pomodoro & Preferences & Weakness
+      let pm = 25, ps = 1500, pi = null;
+      const drawPomo = () => { $('pomo-timer').textContent = `${String(Math.floor(ps/60)).padStart(2,'0')}:${String(ps%60).padStart(2,'0')}`; };
+      $('pomo-mode-25').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 25; ps = 1500; drawPomo(); });
+      $('pomo-mode-5').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 5; ps = 300; drawPomo(); });
+      $('pomo-start').addEventListener('click', () => { if (pi) return; $('pomo-status').textContent = 'Running'; pi = setInterval(() => { if (ps > 0) { ps--; drawPomo(); } else { clearInterval(pi); pi = null; meta.xp += 30; save(STORE.META, meta); syncHdr(); spawnXpBurst(30, $('hdr-xp')); toast('+30 XP!'); } }, 1000); });
+      $('pomo-pause').addEventListener('click', () => { clearInterval(pi); pi = null; $('pomo-status').textContent = 'Paused'; });
+      $('pomo-reset').addEventListener('click', () => { clearInterval(pi); pi = null; ps = pm * 60; drawPomo(); $('pomo-status').textContent = 'Ready'; });
+
+      $('toggle-econ').checked = meta.showEcon;
+      $('toggle-econ').addEventListener('change', (e) => { meta.showEcon = e.target.checked; save(STORE.META, meta); fillSelects(); renderPath(); });
+      $('btn-log-15m').addEventListener('click', () => { meta.xp += 15; save(STORE.META, meta); syncHdr(); spawnXpBurst(15, $('btn-log-15m')); toast('+15 XP'); });
+      $('btn-checkin-streak').addEventListener('click', () => { meta.streak += 1; save(STORE.META, meta); syncHdr(); spawnXpBurst(5, $('hdr-streak')); toast('Streak +1!'); });
+
+      function renderWeak() {
+        const l = $('weak-list'); l.innerHTML = '';
+        weaknesses.forEach(w => {
+          const d = document.createElement('div');
+          d.className = 'flex justify-between items-center bg-[#F7FBF2] border border-line rounded-xl px-3 py-2 text-xs';
+          d.innerHTML = `<span><strong class="text-brand">${getSubj(w.subjectId).name}:</strong> ${w.topic}</span><button type="button" class="text-rose-500 font-bold">✕</button>`;
+          d.querySelector('button').addEventListener('click', () => { weaknesses = weaknesses.filter(x => x.id !== w.id); save(STORE.WEAK, weaknesses); renderWeak(); });
+          l.appendChild(d);
+        });
+      }
+
+      const LEAGUES = [
+        { name: 'Bronze', min: 0, icon: '🥉' },
+        { name: 'Silver', min: 150, icon: '🥈' },
+        { name: 'Gold', min: 350, icon: '🥇' },
+        { name: 'Emerald', min: 650, icon: '💚' },
+        { name: 'Obsidian', min: 1000, icon: '🖤' },
+        { name: 'Diamond', min: 1500, icon: '💎' },
+      ];
+
+      const FAKE_RIVALS = [
+        { name: 'Maya K.', avatar: '🦊', xp: 45, streak: 4 },
+        { name: 'Noah T.', avatar: '🐼', xp: 110, streak: 7 },
+        { name: 'Priya S.', avatar: '🦉', xp: 185, streak: 12 },
+        { name: 'Leo B.', avatar: '🐸', xp: 260, streak: 9 },
+        { name: 'Chloe W.', avatar: '🐧', xp: 340, streak: 15 },
+        { name: 'Samir A.', avatar: '🐯', xp: 490, streak: 21 },
+        { name: 'Hannah R.', avatar: '🐨', xp: 680, streak: 28 },
+        { name: 'Daniel M.', avatar: '🦁', xp: 920, streak: 34 },
+        { name: 'Zara H.', avatar: '🦄', xp: 1250, streak: 42 },
+      ];
+
+      function renderLeaderboard() {
+        const listEl = $('lb-list');
+        if (!listEl) return;
+
+        let curTier = LEAGUES[0], nextTier = LEAGUES[1];
+        for (let i = 0; i < LEAGUES.length; i++) {
+          if (meta.xp >= LEAGUES[i].min) {
+            curTier = LEAGUES[i];
+            nextTier = LEAGUES[i + 1] || null;
+          }
+        }
+
+        $('lb-league-name').textContent = `${curTier.icon} ${curTier.name} League`;
+        if (nextTier) {
+          const pct = Math.min(100, Math.round(((meta.xp - curTier.min) / (nextTier.min - curTier.min)) * 100));
+          $('lb-next-tier').textContent = `${nextTier.min - meta.xp} XP to reach ${nextTier.icon} ${nextTier.name} League`;
+          $('lb-league-bar').style.width = `${pct}%`;
+        } else {
+          $('lb-next-tier').textContent = 'Top league reached! Keep defending #1.';
+          $('lb-league-bar').style.width = '100%';
+        }
+
+        const board = [
+          ...FAKE_RIVALS.map(r => ({ ...r, isMe: false })),
+          { name: 'You', avatar: '⚡', xp: meta.xp, streak: meta.streak, isMe: true },
+        ].sort((a, b) => b.xp - a.xp);
+
+        const myRank = board.findIndex(p => p.isMe) + 1;
+        $('lb-my-rank-pill').textContent = `Rank #${myRank}`;
+
+        listEl.innerHTML = '';
+        board.forEach((p, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 text-xs transition ${
+            p.isMe
+              ? 'bg-[#F1FCE7] border-brand text-ink shadow-sm'
+              : 'bg-white border-line text-secondary'
+          }`;
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 text-center font-extrabold text-sm shrink-0">${medal}</span>
+              <span class="text-lg shrink-0">${p.avatar}</span>
+              <div class="truncate">
+                <div class="font-extrabold ${p.isMe ? 'text-[#2D6A00]' : 'text-ink'} truncate">${p.name} ${p.isMe ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-brand text-white text-[9px] uppercase">You</span>' : ''}</div>
+                <div class="text-[10px] font-semibold text-muted">🔥 ${p.streak}d streak</div>
+              </div>
+            </div>
+            <span class="font-extrabold tabular-nums ${p.isMe ? 'text-[#46A302]' : 'text-ink'} shrink-0">${p.xp} XP</span>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+      $('weak-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        weaknesses.unshift({ id: 'w' + Date.now(), subjectId: $('weak-subj-input').value, topic: $('weak-topic-input').value.trim() });
+        save(STORE.WEAK, weaknesses); $('weak-topic-input').value = ''; renderWeak(); toast('Logged!');
+      });
+
+      // Full 5-Tab Guide Modal
+      const GUIDE_ORDER = ['path', 'cards', 'ai', 'more', 'api'];
+      const GUIDE_CONTENT = {
+        path: `<p class="font-extrabold text-ink text-sm">1. Quest Path & Realms</p><ul class="list-disc pl-4 space-y-1.5"><li>Tap any <strong>Subject pill</strong> to switch your active realm.</li><li>The pulsing <strong>Duolingo green node</strong> is your next step. Tap it to open the Step Drawer and earn <strong>+25 XP</strong>.</li><li>Use <strong>AI Plan Steps</strong> to generate custom Mock Exams steps for your subject.</li></ul>`,
+        cards: `<p class="font-extrabold text-ink text-sm">2. SM-2 Flashcards</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Decks:</strong> Shows how many cards are due for each subject.</li><li><strong>Study:</strong> Tap a card to reveal the answer, then rate <em>Again / Hard / Good / Easy</em>. Every remembered card gives <strong>+10 XP</strong>.</li><li><strong>Add / Edit:</strong> Create Q&amp;A or Cloze cards (use <code>{{c1::answer}}</code> to hide a word).</li></ul>`,
+        ai: `<p class="font-extrabold text-ink text-sm">3. AI Tutor &amp; Generator</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>AI GCSE Tutor:</strong> Ask any question or paste a practice answer for mark-scheme feedback.</li><li><strong>Generate 3 Flashcards:</strong> Turn any topic or notes straight into study cards.</li><li><strong>Summary &amp; 3-Q Mock:</strong> One-tap bullet notes or a quick exam drill.</li></ul>`,
+        more: `<p class="font-extrabold text-ink text-sm">4. Focus Timer, Streak &amp; Weakness Log</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Focus Timer:</strong> Run a 25m Pomodoro or 5m break to earn <strong>+30 XP</strong>.</li><li><strong>Preferences:</strong> Toggle Economics (OCR J205), log +15m focus, or check in your daily <strong>Streak 🔥</strong>.</li><li><strong>Weakness Log:</strong> Save missed topics from mocks to drill later.</li></ul>`,
+        api: `<p class="font-extrabold text-ink text-sm">5. Setting Up Your Gemini API Key</p><ul class="list-disc pl-4 space-y-1.5"><li>Tap the <strong>API Key</strong> pill in the top-right corner.</li><li>Paste your Gemini key (<code>AIzaSy...</code>) and tap <strong>Save Key</strong>.</li><li>Your key stays strictly in your own browser on this device.</li></ul>`,
+      };
+      let guideIdx = 0;
+      function renderGuideStep(key) {
+        guideIdx = Math.max(0, GUIDE_ORDER.indexOf(key));
+        const curKey = GUIDE_ORDER[guideIdx];
+        $('guide-body').innerHTML = GUIDE_CONTENT[curKey];
+        document.querySelectorAll('.guide-tab-btn').forEach(b => {
+          const on = b.dataset.g === curKey;
+          b.className = on ? 'guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand text-white shrink-0' : 'guide-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-secondary shrink-0';
+        });
+        $('guide-prev-btn').disabled = guideIdx === 0;
+        $('guide-prev-btn').classList.toggle('opacity-40', guideIdx === 0);
+        $('guide-next-btn').textContent = guideIdx === GUIDE_ORDER.length - 1 ? "Got it, let's study!" : 'Next →';
+      }
+      document.querySelectorAll('.guide-tab-btn').forEach(b => b.addEventListener('click', () => renderGuideStep(b.dataset.g)));
+      $('guide-prev-btn').addEventListener('click', () => { if (guideIdx > 0) renderGuideStep(GUIDE_ORDER[guideIdx - 1]); });
+      $('guide-next-btn').addEventListener('click', () => {
+        if (guideIdx < GUIDE_ORDER.length - 1) renderGuideStep(GUIDE_ORDER[guideIdx + 1]);
+        else { meta.seenGuide = true; save(STORE.META, meta); $('guide-modal').classList.add('hidden'); }
+      });
+      $('open-guide-btn').addEventListener('click', () => { renderGuideStep('path'); $('guide-modal').classList.remove('hidden'); });
+      $('close-guide-btn').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
+
+      $('open-api-modal').addEventListener('click', () => { $('api-key-input').value = localStorage.getItem(STORE.KEY) || ''; $('api-modal').classList.remove('hidden'); });
+      $('close-api-modal').addEventListener('click', () => $('api-modal').classList.add('hidden'));
+      $('save-api-key').addEventListener('click', () => { localStorage.setItem(STORE.KEY, $('api-key-input').value.trim()); $('api-modal').classList.add('hidden'); syncHdr(); toast('API key saved!'); });
+
       syncHdr(); fillSelects(); drawPomo(); setTab('path');
-      if (!meta.seenGuide) $('guide-modal').classList.remove('hidden');
+      if (!meta.seenGuide) { renderGuideStep('path'); $('guide-modal').classList.remove('hidden'); }
     })();
   </script>
 </body>
-</html>
