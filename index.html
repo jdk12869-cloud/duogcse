@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,9 +28,6 @@
             brand: '#58CC02',
             'brand-hover': '#46A302',
             'brand-dark': '#46A302',
-            'duo-blue': '#1CB0F6',
-            'duo-gold': '#FFC800',
-            'duo-orange': '#FF9600',
           },
           boxShadow: {
             card: '0 2px 0 rgba(220, 232, 214, 0.9), 0 4px 12px rgba(29, 41, 28, 0.04)',
@@ -171,7 +167,6 @@
 
     <!-- TAB 1: PATH -->
     <section id="tab-path" class="tab-panel space-y-5">
-      <!-- STREAK RESTORE BANNER (Shown only when a streak was lost) -->
       <div id="streak-restore-banner" class="hidden bg-[#FFF8DB] border-2 border-[#FFE066] rounded-3xl shadow-card p-4 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -201,140 +196,6 @@
           </div>
         </div>
         <div id="realm-pills" class="flex gap-2 overflow-x-auto pb-1"></div>
-      </div>
-
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5">
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h2 class="text-base font-extrabold text-ink">Mock Exams Trail</h2>
-            <p id="path-progress" class="text-xs font-semibold text-muted">0 / 5 steps completed</p>
-          </div>
-          <span id="path-pct" class="px-3 py-1 rounded-full bg-[#F1FCE7] border border-[#A5E86A] text-[#46A302] text-xs font-extrabold tabular-nums">0%</span>
-        </div>
-        <div class="relative w-full h-[500px] mx-auto max-w-md">
-          <svg id="path-svg" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
-          <div id="path-nodes-layer" class="relative z-10 w-full h-full"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: CARDS -->
-    <section id="tab-cards" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between bg-surface border-2 border-line rounded-2xl p-2 shadow-card">
-        <div class="flex gap-1">
-          <button type="button" id="fc-view-decks" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#F1FCE7] text-ink">Decks</button>
-          <button type="button" id="fc-view-study" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Study</button>
-          <button type="button" id="fc-view-manage" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-secondary">Add / Edit</button>
-        </div>
-      </div>
-
-      <div id="fc-decks-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-      <div id="fc-study-panel" class="hidden max-w-xl mx-auto space-y-4">
-        <div class="flex items-center justify-between text-xs">
-          <select id="study-deck-select" class="bg-white border-2 border-line rounded-xl px-3 py-1.5 font-bold text-ink"></select>
-          <span class="font-bold text-secondary"><span id="study-remaining">0</span> left</span>
-        </div>
-        <div id="study-card-box" class="bg-surface border-2 border-line rounded-3xl shadow-card min-h-[260px] p-7 flex flex-col justify-between cursor-pointer select-none">
-          <div class="flex justify-between text-xs">
-            <span id="study-card-subj" class="font-extrabold text-brand">Subject</span>
-            <span id="study-card-type" class="px-2 py-0.5 rounded-lg bg-[#F1FCE7] text-[10px] font-bold uppercase text-secondary">Q&amp;A</span>
-          </div>
-          <div class="my-6 text-center space-y-4">
-            <div id="study-front" class="text-lg font-bold text-ink leading-relaxed"></div>
-            <div id="study-back" class="hidden text-sm font-semibold text-[#2D6A00] bg-[#E5FAD1] border-2 border-[#A5E86A] rounded-2xl p-4 whitespace-pre-wrap"></div>
-          </div>
-          <div id="study-hint" class="text-center text-xs font-semibold text-muted">Tap card to reveal answer</div>
-        </div>
-        <div id="study-show-wrap" class="flex justify-center">
-          <button type="button" id="study-show-btn" class="px-8 py-3 rounded-2xl bg-brand duo-btn text-white text-sm font-extrabold">Show Answer</button>
-        </div>
-        <div id="study-rate-controls" class="hidden grid grid-cols-4 gap-2">
-          <button type="button" data-q="1" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-rose-200 text-rose-600 text-xs font-extrabold">Again</button>
-          <button type="button" data-q="2" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-amber-200 text-amber-600 text-xs font-extrabold">Hard</button>
-          <button type="button" data-q="3" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">Good</button>
-          <button type="button" data-q="4" class="rate-btn py-2.5 rounded-2xl bg-white border-2 border-sky-200 text-sky-600 text-xs font-extrabold">Easy</button>
-        </div>
-      </div>
-
-      <div id="fc-manage-panel" class="hidden space-y-4">
-        <form id="card-form" class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-ink">Add New Flashcard</h3>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="cf-subject" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
-            <select id="cf-type" class="bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold">
-              <option value="qa">Standard Q&amp;A</option>
-              <option value="cloze">Cloze {{c1::answer}}</option>
-            </select>
-          </div>
-          <textarea id="cf-front" rows="2" required placeholder="Front / Question..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
-          <textarea id="cf-back" rows="2" placeholder="Back / Answer..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Save Card</button>
-        </form>
-        <div id="manage-cards-list" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: AI -->
-    <section id="tab-ai" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card flex flex-col h-[500px] overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
-          <h2 class="text-sm font-extrabold">AI GCSE Tutor</h2>
-          <button type="button" id="ai-clear-chat" class="text-xs font-bold text-secondary hover:text-ink">Clear</button>
-        </div>
-        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F7FBF2]">
-          <div class="bg-white border-2 border-line rounded-2xl p-3 text-xs text-secondary max-w-[90%]">Ask any GCSE question or paste an answer for mark-scheme feedback!</div>
-        </div>
-        <form id="ai-chat-form" class="p-3 border-t border-line flex gap-2 bg-white">
-          <input id="ai-chat-input" type="text" required placeholder="Ask your tutor..." class="flex-1 bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs" />
-          <button type="submit" id="ai-chat-send" class="px-4 py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Send</button>
-        </form>
-      </div>
-
-      <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-3">
-        <h2 class="text-sm font-extrabold">AI Flashcard Generator</h2>
-        <select id="gen-subject" class="w-full bg-white border-2 border-line rounded-xl px-3 py-2 text-xs font-semibold"></select>
-        <textarea id="gen-input" rows="4" placeholder="Enter a topic or paste revision notes..." class="w-full bg-[#F7FBF2] border-2 border-line rounded-xl px-3 py-2 text-xs"></textarea>
-        <button type="button" id="btn-gen-cards" class="w-full py-2.5 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Generate 3 Flashcards</button>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" id="btn-gen-summary" class="py-2 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-bold">Bullet Summary</button>
-          <button type="button" id="btn-gen-quiz" class="py-2 rounded-xl bg-[#FFF8DB] border-2 border-[#FFE066] text-[#B37400] text-xs font-bold">3-Q Mini Mock</button>
-        </div>
-        <pre id="gen-out" class="hidden bg-[#F7FBF2] border-2 border-line rounded-2xl p-3 font-sans text-xs whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
-      </div>
-    </section>
-
-    <!-- TAB 4: MORE -->
-    <section id="tab-more" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-extrabold">Focus Timer</h2>
-              <p id="pomo-status" class="text-xs font-semibold text-brand">Ready</p>
-            </div>
-            <div class="flex p-1 bg-[#F1FCE7] rounded-xl gap-1">
-              <button type="button" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white shadow-sm">25m</button>
-              <button type="button" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-secondary">5m</button>
-            </div>
-          </div>
-          <div class="text-center py-1"><span id="pomo-timer" class="font-mono text-5xl font-bold tabular-nums">25:00</span></div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="pomo-start" class="py-2 rounded-xl bg-brand duo-btn text-white text-xs font-extrabold">Start</button>
-            <button type="button" id="pomo-pause" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-secondary">Pause</button>
-            <button type="button" id="pomo-reset" class="py-2 rounded-xl border-2 border-line text-xs font-bold text-muted">Reset</button>
-          </div>
-        </div>
-
-        <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5 space-y-4">
-          <h2 class="text-sm font-extrabold">Preferences &amp; Quick Log</h2>
-          <label class="flex items-center justify-between text-xs font-semibold text-secondary cursor-pointer">
-            <span>Include Economics (OCR J205)</span>
-            <input id="toggle-econ" type="checkbox" class="accent-[#58CC02] w-4 h-4" />
-          </label>
-          <div class="flex gap-2">
-            <button type="button" id="btn-log-15m" class="flex-1 py-2.5 rounded-xl bg-[#F1FCE7] border-2 border-[#A5E86A] text-[#46A302] text-xs font-extrabold">+15m (+15 XP)</button>
-            <button type="button" id="btn-checkin-streak" class="flex-1 py-2.5 rounded-xl bgss="flex gap-2 overflow-x-auto pb-1"></div>
       </div>
 
       <div class="bg-surface border-2 border-line rounded-3xl shadow-card p-5">
@@ -518,7 +379,7 @@
     </div>
   </div>
 
-  <!-- GUIDE MODAL (FULL FUNCTION TUTORIAL) -->
+  <!-- GUIDE MODAL -->
   <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="modal-pop bg-surface border-2 border-line rounded-3xl shadow-elevated w-full max-w-lg p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-line pb-3">
@@ -616,7 +477,10 @@
       let plans = load(STORE.PLANS, DEFAULT_PLANS);
       const TODAY_KEY = () => new Date().toISOString().slice(0, 10);
       const RESTORE_TARGET_XP = 100;
-      let meta = load(STORE.META, { xp: 0, streak: 1, showEcon: true, activeRealm: 'cs', seenGuide: false, completed: {}, lastStudyDate: TODAY_KEY(), lostStreak: 0, restoreXp: 0, restoreDate: '' });
+      let meta = load(STORE.META, {
+        xp: 0, streak: 1, showEcon: true, activeRealm: 'cs', seenGuide: false,
+        completed: {}, lastStudyDate: TODAY_KEY(), lostStreak: 0, restoreXp: 0, restoreDate: ''
+      });
 
       // Check if user missed a day since last study date
       (function checkStreakStatus() {
@@ -800,6 +664,7 @@
       }
       const closeDrawer = () => $('step-drawer').classList.add('hidden');
       $('close-drawer').addEventListener('click', closeDrawer);
+      $('step-drawer').addEventListener('click', (e) => { if (e.target === $('step-drawer')) closeDrawer(); });
       $('drawer-complete').addEventListener('click', () => {
         meta.completed = meta.completed || {}; meta.completed[meta.activeRealm] = meta.completed[meta.activeRealm] || {};
         if (!meta.completed[meta.activeRealm][drawerIdx]) {
@@ -874,20 +739,23 @@
         queue.shift(); if (q === 1) queue.push({ ...cur, reps: 0, interval: 0 }); else { addXp(10, b); }
         showCard();
       }));
-      $('pomo-start').addEventListener('click', () => { if (pi) return; $('pomo-status').textContent = 'Running'; pi = setInterval(() => { if (ps > 0) { ps--; drawPomo(); } else { clearInterval(pi); pi = null; addXp(30, $('hdr-xp')); toast('+30 XP!'); } }, 1000); });
-      $('pomo-pause').addEventListener('click', () => { clearInterval(pi); pi = null; $('pomo-status').textContent = 'Paused'; });
-      $('pomo-reset').addEventListener('click', () => { clearInterval(pi); pi = null; ps = pm * 60; drawPomo(); $('pomo-status').textContent = 'Ready'; });
 
-      $('toggle-econ').checked = meta.showEcon;
-      $('toggle-econ').addEventListener('change', (e) => { meta.showEcon = e.target.checked; save(STORE.META, meta); fillSelects(); renderPath(); });
-      $('btn-log-15m').addEventListener('click', () => { addXp(15, $('btn-log-15m')); toast('+15 XP'); });
-      $('btn-checkin-streak').addEventListener('click', () => { meta.streak += 1; meta.lastStudyDate = TODAY_KEY(); save(STORE.META, meta); syncHdr(); spawnXpBurst(5, $('hdr-streak')); toast('Streak +1!'); });
-      $('btn-sim-lost-streak').addEventListener('click', () => {
-        if (meta.streak > 0) { meta.lostStreak = meta.streak; meta.streak = 0; } else if (!meta.lostStreak) { meta.lostStreak = 7; }
-        meta.restoreXp = 0; meta.restoreDate = TODAY_KEY();
-        save(STORE.META, meta); syncHdr(); setTab('path');
-        toast(`Streak Restore active! Earn ${RESTORE_TARGET_XP} XP today.`);
-      });
+      function renderManage() {
+        const list = $('manage-cards-list');
+        if (!list) return;
+        list.innerHTML = '';
+        cards.forEach(c => {
+          const d = document.createElement('div');
+          d.className = 'flex justify-between items-center bg-surface border-2 border-line rounded-2xl px-4 py-3 text-xs';
+          d.innerHTML = `<div class="min-w-0 pr-3"><div class="font-extrabold text-brand">${getSubj(c.subjectId).name} <span class="text-muted font-semibold uppercase text-[10px]">· ${c.type}</span></div><div class="font-bold text-ink truncate">${c.front}</div></div><button type="button" class="text-rose-500 font-bold shrink-0 px-2 py-1">✕</button>`;
+          d.querySelector('button').addEventListener('click', () => {
+            cards = cards.filter(x => x.id !== c.id);
+            save(STORE.CARDS, cards);
+            renderManage();
+            toast('Card deleted.');
+          });
+          list.appendChild(d);
+        });
       }
       $('card-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -956,14 +824,20 @@
       const drawPomo = () => { $('pomo-timer').textContent = `${String(Math.floor(ps/60)).padStart(2,'0')}:${String(ps%60).padStart(2,'0')}`; };
       $('pomo-mode-25').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 25; ps = 1500; drawPomo(); });
       $('pomo-mode-5').addEventListener('click', () => { clearInterval(pi); pi = null; pm = 5; ps = 300; drawPomo(); });
-      $('pomo-start').addEventListener('click', () => { if (pi) return; $('pomo-status').textContent = 'Running'; pi = setInterval(() => { if (ps > 0) { ps--; drawPomo(); } else { clearInterval(pi); pi = null; meta.xp += 30; save(STORE.META, meta); syncHdr(); spawnXpBurst(30, $('hdr-xp')); toast('+30 XP!'); } }, 1000); });
+      $('pomo-start').addEventListener('click', () => { if (pi) return; $('pomo-status').textContent = 'Running'; pi = setInterval(() => { if (ps > 0) { ps--; drawPomo(); } else { clearInterval(pi); pi = null; addXp(30, $('hdr-xp')); toast('+30 XP!'); } }, 1000); });
       $('pomo-pause').addEventListener('click', () => { clearInterval(pi); pi = null; $('pomo-status').textContent = 'Paused'; });
       $('pomo-reset').addEventListener('click', () => { clearInterval(pi); pi = null; ps = pm * 60; drawPomo(); $('pomo-status').textContent = 'Ready'; });
 
       $('toggle-econ').checked = meta.showEcon;
       $('toggle-econ').addEventListener('change', (e) => { meta.showEcon = e.target.checked; save(STORE.META, meta); fillSelects(); renderPath(); });
-      $('btn-log-15m').addEventListener('click', () => { meta.xp += 15; save(STORE.META, meta); syncHdr(); spawnXpBurst(15, $('btn-log-15m')); toast('+15 XP'); });
-      $('btn-checkin-streak').addEventListener('click', () => { meta.streak += 1; save(STORE.META, meta); syncHdr(); spawnXpBurst(5, $('hdr-streak')); toast('Streak +1!'); });
+      $('btn-log-15m').addEventListener('click', () => { addXp(15, $('btn-log-15m')); toast('+15 XP'); });
+      $('btn-checkin-streak').addEventListener('click', () => { meta.streak += 1; meta.lastStudyDate = TODAY_KEY(); save(STORE.META, meta); syncHdr(); spawnXpBurst(5, $('hdr-streak')); toast('Streak +1!'); });
+      $('btn-sim-lost-streak').addEventListener('click', () => {
+        if (meta.streak > 0) { meta.lostStreak = meta.streak; meta.streak = 0; } else if (!meta.lostStreak) { meta.lostStreak = 7; }
+        meta.restoreXp = 0; meta.restoreDate = TODAY_KEY();
+        save(STORE.META, meta); syncHdr(); setTab('path');
+        toast(`Streak Restore active! Earn ${RESTORE_TARGET_XP} XP today.`);
+      });
 
       function renderWeak() {
         const l = $('weak-list'); l.innerHTML = '';
@@ -1060,10 +934,10 @@
       // Full 5-Tab Guide Modal
       const GUIDE_ORDER = ['path', 'cards', 'ai', 'more', 'api'];
       const GUIDE_CONTENT = {
-        path: `<p class="font-extrabold text-ink text-sm">1. Quest Path & Realms</p><ul class="list-disc pl-4 space-y-1.5"><li>Tap any <strong>Subject pill</strong> to switch your active realm.</li><li>The pulsing <strong>Duolingo green node</strong> is your next step. Tap it to open the Step Drawer and earn <strong>+25 XP</strong>.</li><li>Use <strong>AI Plan Steps</strong> to generate custom Mock Exams steps for your subject.</li></ul>`,
+        path: `<p class="font-extrabold text-ink text-sm">1. Quest Path &amp; Realms</p><ul class="list-disc pl-4 space-y-1.5"><li>Tap any <strong>Subject pill</strong> to switch your active realm.</li><li>The pulsing <strong>Duolingo green node</strong> is your next step. Tap it to open the Step Drawer and earn <strong>+25 XP</strong>.</li><li>Use <strong>AI Plan Steps</strong> to generate custom Mock Exams steps for your subject.</li></ul>`,
         cards: `<p class="font-extrabold text-ink text-sm">2. SM-2 Flashcards</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Decks:</strong> Shows how many cards are due for each subject.</li><li><strong>Study:</strong> Tap a card to reveal the answer, then rate <em>Again / Hard / Good / Easy</em>. Every remembered card gives <strong>+10 XP</strong>.</li><li><strong>Add / Edit:</strong> Create Q&amp;A or Cloze cards (use <code>{{c1::answer}}</code> to hide a word).</li></ul>`,
         ai: `<p class="font-extrabold text-ink text-sm">3. AI Tutor &amp; Generator</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>AI GCSE Tutor:</strong> Ask any question or paste a practice answer for mark-scheme feedback.</li><li><strong>Generate 3 Flashcards:</strong> Turn any topic or notes straight into study cards.</li><li><strong>Summary &amp; 3-Q Mock:</strong> One-tap bullet notes or a quick exam drill.</li></ul>`,
-        more: `<p class="font-extrabold text-ink text-sm">4. Focus Timer, Streak &amp; Weakness Log</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Focus Timer:</strong> Run a 25m Pomodoro or 5m break to earn <strong>+30 XP</strong>.</li><li><strong>Preferences:</strong> Toggle Economics (OCR J205), log +15m focus, or check in your daily <strong>Streak 🔥</strong>.</li><li><strong>Weakness Log:</strong> Save missed topics from mocks to drill later.</li></ul>`,
+        more: `<p class="font-extrabold text-ink text-sm">4. Focus Timer, Streak &amp; Leaderboard</p><ul class="list-disc pl-4 space-y-1.5"><li><strong>Focus Timer:</strong> Run a 25m Pomodoro or 5m break to earn <strong>+30 XP</strong>.</li><li><strong>Streak Restore:</strong> If you lose a streak, earn <strong>100 XP</strong> in one day to snap it back.</li><li><strong>Weekly League:</strong> Climb from Bronze to Diamond against GCSE rivals.</li></ul>`,
         api: `<p class="font-extrabold text-ink text-sm">5. Setting Up Your Gemini API Key</p><ul class="list-disc pl-4 space-y-1.5"><li>Tap the <strong>API Key</strong> pill in the top-right corner.</li><li>Paste your Gemini key (<code>AIzaSy...</code>) and tap <strong>Save Key</strong>.</li><li>Your key stays strictly in your own browser on this device.</li></ul>`,
       };
       let guideIdx = 0;
@@ -1087,9 +961,11 @@
       });
       $('open-guide-btn').addEventListener('click', () => { renderGuideStep('path'); $('guide-modal').classList.remove('hidden'); });
       $('close-guide-btn').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
+      $('guide-modal').addEventListener('click', (e) => { if (e.target === $('guide-modal')) $('guide-modal').classList.add('hidden'); });
 
       $('open-api-modal').addEventListener('click', () => { $('api-key-input').value = localStorage.getItem(STORE.KEY) || ''; $('api-modal').classList.remove('hidden'); });
       $('close-api-modal').addEventListener('click', () => $('api-modal').classList.add('hidden'));
+      $('api-modal').addEventListener('click', (e) => { if (e.target === $('api-modal')) $('api-modal').classList.add('hidden'); });
       $('save-api-key').addEventListener('click', () => { localStorage.setItem(STORE.KEY, $('api-key-input').value.trim()); $('api-modal').classList.add('hidden'); syncHdr(); toast('API key saved!'); });
 
       syncHdr(); fillSelects(); drawPomo(); setTab('path');
@@ -1097,3 +973,4 @@
     })();
   </script>
 </body>
+</html>
